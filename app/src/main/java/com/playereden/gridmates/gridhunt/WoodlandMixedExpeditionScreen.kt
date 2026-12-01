@@ -541,6 +541,12 @@ private fun MixedExpeditionControls(
             enteredCode.length == 4
         ExpeditionVerb.IDENTIFY_LANDMARK -> chosenLandmark != null
     }
+    Text(when (active.verb) {
+        ExpeditionVerb.FIND_SQUARE -> "Read right, then up. Select the matching square."
+        ExpeditionVerb.READ_MARKER -> "Find the marked spot. Enter its square’s four-digit code."
+        ExpeditionVerb.LOCATE_LANDMARK -> "Find the pictured landmark. Enter its square’s four-digit code."
+        ExpeditionVerb.IDENTIFY_LANDMARK -> "Find the clue’s square. Choose the matching landmark."
+    }, color = Muted, fontSize = 12.sp, modifier = Modifier.testTag("mixedActionHelp"))
     when (active.verb) {
         ExpeditionVerb.FIND_SQUARE -> {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp),
