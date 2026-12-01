@@ -1,6 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-D4
+## Authoritative current checkpoint — GH-V47-D5A
+
+- QA651 workflow 46704203097 on D4 checkpoint 4879a7957e75d5b72e960f0b036a0bbb47d45e8c: Android 142845889536, core/build 142845890200, artwork 46704203140 passed. Upgrade 142848079158 failed in verify_save_upgrade.py main line 112 (baseline launch_home BEFORE candidate install), assertion restored Home progress not visible. Activity dump identifies foreground Nexus Launcher ANR window; no app crash log. Baseline fixture seeded; not a demonstrated candidate save regression. Re-run full signed upgrade; do not weaken exact preference or visible Home assertions. QA648 remains last fully green baseline.
+- D5A 7bb0335c878041a48c21b8b397ea5b0608d05b52 adds GeneratedQuickPlayTest goldenSessionResumesAcrossModesAndCompletesFreshReplay: actual QA menu navigation, generated gold wrong/correct input, cancel replacement, switch grid slot, activity recreation, exact resume, complete gold, fresh replay disjoint objectives, confirmed replacement, protected authored/custom preference snapshots, fixture restoration. Authored, not yet executed. Existing D4 navigation accepted by prior general suite but direct generated paths now tested.
+- Next D5B: direct grid/identify/checklist/mixed gameplay acceptance using existing precision controls and map landmark ids; verify menu progress after completion and replacement, correct current mode guidance, error handling, recreation. Capture real generated menu and gameplay screenshots and require evidence. Keep generated path QA-only until accepted. Preserve original historical accomplishments and legacy namespaces; no migration or release.
+- Outstanding actual screenshot pixel inspection, installed launcher label, QA609 provenance, independent newcomer physical comprehension and font/orientation acceptance. Then GH47-E interaction feedback/ambient motion, GH47-F audio, GH47-G release readiness. No merge, release, migration, coastal publication, signing/package/network changes authorized. Maintain direct GitHub development and handoff.
+
+## Historical checkpoint — GH-V47-D4
 
 - QA647 workflow 46688518860 and artwork 46688518535 passed on D2 checkpoint 27845a4d4619086e630377123c1e7721a41d168f. D3 shared gameplay commit 5232ab256fd22b8f6d4cc240c83de41e415bc5b1 passed QA648 workflow 46698302280 and artwork 46698302242. Last fully green baseline QA648; generated screen not navigable in that baseline.
 - D3 reused MapCustomHuntContent via GeneratedQuickPlayScreen; quick mode has no Custom/WorldHuntStore access, restores independent QuickPlayStore slot, validates and commits progression before advancing UI, confirmed replacement, fresh replay, existing renderer/layout/control paths. Custom behavior retained. New generated paths require direct runtime tests.
