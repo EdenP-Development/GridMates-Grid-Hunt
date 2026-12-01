@@ -2,6 +2,7 @@ package com.playereden.gridmates.gridhunt
 
 import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -108,4 +109,103 @@ class GeneratedQuickPlayTest {
             }
         }
     }
+
+    @Test fun generatedTrailCompletes() = exerciseGeneratedMode("grid")
+    @Test fun generatedChecklistCompletes() = exerciseGeneratedMode("checklist")
+    @Test fun generatedIdentifyCompletes() = exerciseGeneratedMode("identify")
+    @Test fun generatedMixedCompletes() = exerciseGeneratedMode("mixed")
+
+    private fun exerciseGeneratedMode(mode: String) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val map = ExplorationMaps.woodland
+        val store = QuickPlayStore(context, map, mode)
+        val slot = context.getSharedPreferences(store.namespace, Context.MODE_PRIVATE)
+        val precision = context.getSharedPreferences("gridhunt_ui_preferences", Context.MODE_PRIVATE)
+        val original = slot.all.toMap()
+        val oldPrecision = precision.all["precise_selection"]
+        val protected = listOf("gridhunt_custom_v1", "gridhunt_first_bearings_v1",
+            "gridhunt_reverse_v1", "gridhunt_campaign_earned_v1", "gridhunt_mixed_woodland_v1",
+            "gridhunt_woodland_supplies_v1", "gridhunt_woodland_return_v1",
+            "gridhunt_treasure_checklist_v1", "gridhunt_identify_v1")
+            .map { context.getSharedPreferences(it, Context.MODE_PRIVATE) }
+        val before = protected.map { it.all.toMap() }
+        fun saved() = (store.read() as QuickPlayStore.ReadResult.Ready).session
+        fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
+        try {
+            assertTrue(slot.edit().clear().commit())
+            assertTrue(precision.edit().putBoolean("precise_selection", true).commit())
+            tap("openQuickPlay")
+            tap("openGeneratedQuick")
+            tap("generatedQuick_$mode")
+            tap("customStart")
+            val first = saved()
+            val codes = first.codes.split(",")
+            val types = if (mode == "mixed") first.kinds.split(",") else List(codes.size) { mode }
+            val count = if (mode == "mixed") 6 else 3
+            assertEquals(count, codes.size)
+            assertEquals(count, codes.toSet().size)
+            val ids = mapOf("2538" to "mushroom-nook", "2840" to "buttercup-glade",
+                "2641" to "acorn-nook", "2941" to "old-waystone")
+            types.zip(codes).forEachIndexed { index, (kind, code) ->
+                when (kind) {
+                    "grid" -> {
+                        val e = code.take(2).toInt()
+                        val n = code.takeLast(2).toInt()
+                        val startE = if (e == 26 && n == 40) 25 else 26
+                        if (startE == 25) compose.onNodeWithContentDescription("Move selected square west").performClick()
+                        repeat((startE-e).coerceAtLeast(0)) { compose.onNodeWithContentDescription("Move selected square west").performClick() }
+                        repeat((e-startE).coerceAtLeast(0)) { compose.onNodeWithContentDescription("Move selected square east").performClick() }
+                        repeat((40-n).coerceAtLeast(0)) { compose.onNodeWithContentDescription("Move selected square south").performClick() }
+                        repeat((n-40).coerceAtLeast(0)) { compose.onNodeWithContentDescription("Move selected square north").performClick() }
+                        compose.onNodeWithTag("checkChapter").performClick()
+                    }
+                    "gold", "checklist" -> {
+                        val prefix = if (kind == "gold") "customGold" else "customChecklist"
+                        compose.onNodeWithTag(prefix + "Input").performTextReplacement(code)
+                        compose.onNodeWithTag(prefix + "Check").performClick()
+                    }
+                    "identify" -> {
+                        compose.onNodeWithTag("customIdentify_${ids.getValue(code)}").performClick()
+                        compose.onNodeWithTag("customIdentifyCheck").performClick()
+                    }
+                    else -> error("Unknown generated verb: $kind")
+                }
+                compose.waitForIdle()
+                assertEquals("mode=$mode objective=$index kind=$kind code=$code",
+                    first.copy(step = index + 1), saved())
+                if (index == 0) {
+                    compose.onNodeWithTag("customBack").performClick()
+                    compose.onNodeWithTag("customBack").performClick()
+                    compose.activityRule.scenario.recreate()
+                    tap("generatedQuick_$mode")
+                    tap("customResume")
+                    assertEquals(first.copy(step = 1), saved())
+                }
+            }
+            compose.onNodeWithTag("puzzleFinishCard").assertExists()
+            compose.onNodeWithTag("finishHome").performClick()
+            compose.onNodeWithTag("generatedQuickMenu").assertExists()
+            compose.onNodeWithText("$count/$count found · Complete").assertExists()
+            assertEquals(first.copy(step = count), saved())
+            assertEquals(before, protected.map { it.all.toMap() })
+        } finally {
+            val edit = slot.edit().clear()
+            original.forEach { (key, value) ->
+                when (value) {
+                    is Int -> edit.putInt(key, value)
+                    is Long -> edit.putLong(key, value)
+                    is String -> edit.putString(key, value)
+                    is Boolean -> edit.putBoolean(key, value)
+                    is Float -> edit.putFloat(key, value)
+                    is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            assertTrue(edit.commit())
+            val preciseEdit = precision.edit()
+            if (oldPrecision is Boolean) preciseEdit.putBoolean("precise_selection", oldPrecision)
+            else preciseEdit.remove("precise_selection")
+            assertTrue(preciseEdit.commit())
+        }
+    }
+
 }
