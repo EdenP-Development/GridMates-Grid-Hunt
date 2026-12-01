@@ -230,6 +230,12 @@ class VisualCaptureTest {
         compose.onNodeWithTag("openExpedition").performScrollTo().performClick()
         compose.onNodeWithTag("mixedCheck").assertExists()
         capture("14_mixed_expedition.png")
+        // GH-V47-B: inspect actual overlap at fit and magnified camera scales.
+        compose.onNodeWithContentDescription("Zoom in").performClick()
+        compose.onNodeWithContentDescription("Zoom in").performClick()
+        capture("40_woodland_layering_zoom.png")
+        compose.onNodeWithContentDescription("See all").performClick()
+        capture("41_woodland_layering_fit.png")
         compose.onNodeWithTag("mixedJournal").performClick()
         compose.onNodeWithTag("journalEmpty").assertExists()
         compose.onNodeWithTag("journalPageCollection").assertExists()
