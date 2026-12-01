@@ -2,6 +2,8 @@ package com.playereden.gridmates.gridhunt
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
@@ -88,8 +90,9 @@ internal fun ExplorerDeskHome(
             Text("Little maps. Big discoveries.", color = Muted, fontSize = 13.sp,
                 modifier = Modifier.weight(1f))
             if (onAtlas != null) {
-                TextButton(onClick = onAtlas,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("openAtlas")) {
+                OutlinedButton(onClick = onAtlas,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("openAtlas"),
+                    shape = JournalActionShape) {
                     Image(painterResource(R.drawable.gh_tool_map), contentDescription = null,
                         modifier = Modifier.size(24.dp))
                     Text("Atlas", color = Forest, fontWeight = FontWeight.Bold,
@@ -207,7 +210,8 @@ private fun HomeDestinationStrip(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag(tag)
+            .clickable(role = Role.Button, onClick = onClick),
         color = color,
         border = JournalPanelBorder,
         shape = RoundedCornerShape(18.dp),
@@ -242,18 +246,18 @@ private fun HomeDestinationStrip(
                     fontSize = 17.sp)
                 Text(description, color = Muted, fontSize = 11.sp)
             }
-            Button(
-                onClick = onClick,
-                modifier = Modifier.heightIn(min = 48.dp)
-                    .testTag(tag),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    horizontal = 11.dp, vertical = 4.dp
-                ),
-                colors = ButtonDefaults.buttonColors(containerColor = Forest),
+            Surface(
+                modifier = Modifier.heightIn(min = 48.dp),
+                color = Forest,
                 shape = JournalActionShape
             ) {
-                Text(actionLabel, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold)
+                androidx.compose.foundation.layout.Box(
+                    Modifier.padding(horizontal = 11.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(actionLabel, color = Color.White, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
