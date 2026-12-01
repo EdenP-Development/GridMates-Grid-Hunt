@@ -290,7 +290,7 @@ private fun IdentifyPrompt(reference: String) {
             Column(Modifier.weight(1f)) {
                 Text("LOOK INSIDE THIS SQUARE", fontSize = 10.sp,
                     color = Forest, fontWeight = FontWeight.Bold)
-                Text("Which landmark is there?", fontSize = 12.sp, color = Muted)
+                Text("Find this square, then pick the matching landmark.", fontSize = 12.sp, color = Muted)
             }
             Text(reference, color = Ink, fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
