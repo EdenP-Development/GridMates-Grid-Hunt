@@ -155,6 +155,64 @@ class HomeNavigationTest {
         }
     }
 
+    @Test fun homeResumeOpensEligibleChapterAndReturnsToAdventure() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val prefs = listOf(
+            com.playereden.gridhunt.core.WoodlandExpedition.saveName,
+            com.playereden.gridhunt.core.WoodlandSupplyExpedition.saveName,
+            com.playereden.gridhunt.core.WoodlandReturnExpedition.saveName
+        ).map { ctx.getSharedPreferences(it, Context.MODE_PRIVATE) }
+        val original = prefs.map { it.all.toMap() }
+        fun restore(p: android.content.SharedPreferences, values: Map<String, *>) {
+            val edit = p.edit().clear()
+            values.forEach { (k,v) ->
+                when(v) {
+                    is Int -> edit.putInt(k,v)
+                    is String -> edit.putString(k,v)
+                    is Boolean -> edit.putBoolean(k,v)
+                    is Long -> edit.putLong(k,v)
+                    is Float -> edit.putFloat(k,v)
+                    is Set<*> -> edit.putStringSet(k,v.filterIsInstance<String>().toSet())
+                }
+            }
+            check(edit.commit())
+        }
+        fun show(first: Int, second: Int, third: Int) {
+            check(earnedPrefs.edit().clear().commit())
+            prefs.zip(listOf(first, second, third)).forEach { (p, step) ->
+                check(p.edit().clear().putInt("step", step).commit())
+            }
+            compose.activityRule.scenario.recreate()
+        }
+        fun resume(title: String, systemBack: Boolean) {
+            compose.onNodeWithTag("resumeAdventure").performScrollTo().performClick()
+            compose.onNodeWithText(title).assertExists()
+            compose.onNodeWithTag("mixedProgress").assertExists()
+            if (systemBack) {
+                compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            } else {
+                compose.onNodeWithTag("mixedHome").performClick()
+            }
+            compose.onNodeWithTag("adventureRouteMap").assertExists()
+            compose.onNodeWithTag("adventureBack").performClick()
+            compose.onNodeWithTag("openAdventure").assertExists()
+        }
+        try {
+            show(0, 0, 0)
+            compose.onNodeWithTag("resumeAdventure").assertDoesNotExist()
+            show(1, 0, 0)
+            resume("The Missing Field Notes", false)
+            show(4, 0, 0)
+            resume("The Lost Supplies", true)
+            show(4, 4, 2)
+            resume("The Return Trail", false)
+            show(4, 4, 4)
+            compose.onNodeWithTag("resumeAdventure").assertDoesNotExist()
+        } finally {
+            prefs.zip(original).forEach { (p, values) -> restore(p, values) }
+        }
+    }
+
     @Test fun threePillarNavigationAndAdventureChapterAreReal() {
         compose.onNodeWithTag("openAdventure").performClick()
         compose.onNodeWithTag("classicAdventure").performClick()
