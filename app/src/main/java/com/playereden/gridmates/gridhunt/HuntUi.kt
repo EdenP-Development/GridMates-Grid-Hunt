@@ -144,7 +144,7 @@ internal fun HuntHeader(
                 onClick = onHome,
                 modifier = Modifier.testTag("chapterHome"),
                 contentPadding = PaddingValues(horizontal = 3.dp, vertical = 2.dp)
-            ) { Text("Home", color = Forest, fontSize = 12.sp) }
+            ) { Text("Back", color = Forest, fontSize = 12.sp) }
             TextButton(
                 onClick = onGuide,
                 modifier = Modifier.semantics {
