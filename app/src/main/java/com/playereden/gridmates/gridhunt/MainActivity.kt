@@ -717,7 +717,8 @@ private fun MapTrailContent(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLo
                                 else "${targets.size} OF ${targets.size} SQUARES FOUND",
                             primaryLabel = if (chapterFinished) "Explore again" else "Next trail",
                             onPrimary = onCheck,
-                            onHome = onHome
+                            onHome = onHome,
+                            returnLabel = "Back"
                         )
                     } else HuntControlPanel(
                         step = step, total = targets.size, selected = selected,
@@ -780,7 +781,8 @@ private fun MapTrailContent(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLo
                             else "${targets.size} OF ${targets.size} SQUARES FOUND",
                         primaryLabel = if (chapterFinished) "Explore again" else "Next trail",
                         onPrimary = onCheck,
-                        onHome = onHome
+                        onHome = onHome,
+                            returnLabel = "Back"
                     )
                 } else HuntControlPanel(
                     step = step, total = targets.size, selected = selected,
