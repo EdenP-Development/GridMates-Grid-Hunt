@@ -1,6 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-C1B
+## Authoritative current checkpoint — GH-V47-C1C
+
+- GH47-C1B checkpoint c51292eee7dda4eeb4862a3a045cc2793a3bff72: QA632 workflow 46589418488 in progress when checked; Coastal artwork 46589418317 passed. QA623 remains last confirmed fully green baseline.
+- GH47-C1C audited all six gameplay retry paths. Trail Treasures, Golden Spots and Treasure Checklist retain existing core HuntRules/ReverseTraining feedback. Improved contextual retry guidance in WoodlandMixedExpeditionScreen.kt (02e02748b0cf1e33553cdf5e4d218c29620a46a4), WoodlandIdentifyScreen.kt (e364e92d90eb336e77e9f5e860c633bb03cc21d7) and CustomHuntScreen.kt (9e97a2abdf8f870689463d7cb5112d3ccc42fc1f). Four expedition verbs now have distinct guidance; Custom code/select/identify paths reinforce reading left/bottom edges and matching symbols. No answer, save, scoring or progression changes. New wording/layout requires testing; check existing exact-text assertions and clipping.
+- Next GH47-C1D: focused regression assertions for visual guide, adaptive instructions and retry feedback; audit contextual map controls and guide access; visual portrait/landscape/font scaling; newcomer comprehension acceptance. Reuse existing Academy instead of duplicate tutorial architecture. Then GH47-D generated Quick Play, GH47-E interaction feedback and optional ambient motion, GH47-F audio, GH47-G Beta 1 readiness.
+- Earlier actual map screenshot pixel review, installed launcher verification and QA609 provenance reconciliation remain outstanding. Preserve signer/package, published catalog, player saves and earned entitlements. No release, merge, migration, coastal publication or network changes authorized. Keep GitHub synchronized; no unnecessary Codex handoff.
+
+## Historical checkpoint — GH-V47-C1B
 
 - GH47-C1A checkpoint 2556b9ce6bc3630420cce4db07bf074d00608de9: QA629 workflow 46588737326 in progress at initial check, Coastal artwork 46588737363 passed. QA623 remains last confirmed full green baseline; check newer workflow results.
 - GH47-C1B clarified Golden Spots code-entry instructions (56e8b202ea51bcf12b1b29d4481906e8c302b109), Treasure Checklist picture-to-code instructions (4df6f9e8f350b1e4e840c1400e3ac2b07bc4700b), Identify square-to-landmark instructions (63b86bd5ed868a178ab664ca19c46b7d0930aeeb), and adaptive ExpeditionVerb action help (e2a3280ba018803d9c14056d2b7d2c62e0bdda48, tag mixedActionHelp). All four expedition verbs covered; classic, expanded and coastal share controls. Existing answers, callbacks, save keys and test tags unchanged. No forced modal per clue. Compilation and layout verification pending.
