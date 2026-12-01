@@ -54,6 +54,11 @@ class GeneratedQuickPlayTest {
             tap("generatedQuick_gold")
             tap("customStart")
             val first = saved(gold)
+            compose.onNodeWithTag("generatedQuickProgress").assertTextContains("0 of 3 discoveries found")
+            compose.onNodeWithTag("generatedReadingGuide").performClick()
+            compose.onNodeWithTag("guideExampleCell_1234").performScrollTo().performClick()
+            compose.onNodeWithTag("dismissGridGuide").performClick()
+            assertEquals(first, saved(gold))
             val codes = first.codes.split(",")
             assertEquals(3, codes.size)
             solve("0000")
@@ -150,6 +155,14 @@ class GeneratedQuickPlayTest {
             val ids = mapOf("2538" to "mushroom-nook", "2840" to "buttercup-glade",
                 "2641" to "acorn-nook", "2941" to "old-waystone")
             types.zip(codes).forEachIndexed { index, (kind, code) ->
+                compose.onNodeWithTag("generatedQuickProgress").assertTextContains("$index of $count discoveries found")
+                val help = when (kind) {
+                    "gold" -> "Find the gold dot and enter its square’s code."
+                    "checklist" -> "Find the pictured landmark and enter its square’s code."
+                    "identify" -> "Find the given square and choose the matching landmark."
+                    else -> "Read right, then up. Select the matching square."
+                }
+                compose.onNodeWithTag("generatedQuickActionHelp").assertTextContains(help)
                 when (kind) {
                     "grid" -> {
                         val e = code.take(2).toInt()
