@@ -61,7 +61,8 @@ internal fun ExplorerDeskHome(
     onCustom: () -> Unit,
     onAcademy: () -> Unit,
     onSettings: () -> Unit,
-    onAtlas: (() -> Unit)? = null
+    onAtlas: (() -> Unit)? = null,
+    onContinue: (() -> Unit)? = null
 ) {
     val completedChapters = worldProgress.count { it.everCompleted }
     val nextChapter = worldProgress.firstOrNull {
@@ -158,11 +159,19 @@ internal fun ExplorerDeskHome(
                 ) {
                     Text(when {
                         worldComplete -> "Revisit Adventure"
-                        completedChapters > 0 || nextChapter?.status == CampaignChapterStatus.IN_PROGRESS -> "Continue your journey"
+                        completedChapters > 0 || nextChapter?.status == CampaignChapterStatus.IN_PROGRESS -> if (onContinue != null) "View Adventure chapters" else "Continue your journey"
                         else -> "Explore Adventure"
                     },
                         fontWeight = FontWeight.Bold)
                 }
+            }
+        }
+        if (onContinue != null && !worldComplete && nextChapter != null &&
+            (completedChapters > 0 || nextChapter.status == CampaignChapterStatus.IN_PROGRESS)) {
+            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .testTag("resumeAdventure"), shape = JournalActionShape,
+                colors = ButtonDefaults.buttonColors(containerColor = Forest)) {
+                Text("Resume " + (nextName ?: "chapter"))
             }
         }
         Text("Or choose your own path", color = Ink, fontSize = 16.sp,
