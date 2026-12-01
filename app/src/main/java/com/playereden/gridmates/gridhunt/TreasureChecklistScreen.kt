@@ -364,7 +364,7 @@ private fun TreasureChecklistAnswer(
         Column(Modifier.weight(1f)) {
             Text("Find: ${active.name}", color = Forest,
                 fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            Text("Match this little drawing to the map.", color = Muted, fontSize = 11.sp)
+            Text("Find this drawing on the map, then enter its square’s four-digit code.", color = Muted, fontSize = 11.sp)
         }
     }
     if (showHint) {
