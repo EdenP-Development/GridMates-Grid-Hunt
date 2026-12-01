@@ -217,14 +217,21 @@ internal fun GridReadingGuide(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("A little map-reading trick", color = Ink, fontWeight = FontWeight.Bold) },
         text = {
-            Text(
-                "Every square has a four-digit address. First, follow the first two " +
-                    "numbers along the bottom. Then, follow the last two numbers " +
-                    "up the left side. For 2437, find the crossing of 24 and 37, " +
-                    "then tap the square just above and to the right. " +
-                    "Try a guess — you can change it anytime! Hints are free.",
-                color = Ink
-            )
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Every square has a four-digit address.", color = Ink)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    Text("12", color = Forest, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("34", color = Color(0xFF76552C), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Text("1. Read right: the first two digits (12) mark the square's left edge.", color = Ink)
+                Text("2. Read up: the last two digits (34) mark its bottom edge.", color = Ink)
+                GridReadingExample()
+                Text("3. Choose the square above and right of that crossing.", color = Ink)
+                Text("You can change your selection before checking. Hints are free.", color = Muted, fontSize = 12.sp)
+            }
         },
         confirmButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("dismissGridGuide")) {
@@ -235,6 +242,46 @@ internal fun GridReadingGuide(onDismiss: () -> Unit) {
         shape = RoundedCornerShape(18.dp),
         modifier = Modifier.testTag("gridReadingGuide")
     )
+}
+
+
+/** Fictional coordinates, independent of every live puzzle and answer. */
+@Composable
+private fun GridReadingExample() {
+    Column(
+        Modifier.fillMaxWidth().testTag("gridReadingExample")
+            .semantics { contentDescription = "Example 1234: column 12, row 34. The selected square is above and right of their crossing." },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("North ↑", color = Ink, fontSize = 12.sp)
+        for (n in 35 downTo 33) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Box(Modifier.width(30.dp).height(38.dp), contentAlignment = Alignment.BottomCenter) {
+                    Text(n.toString(), color = Ink, fontSize = 12.sp)
+                }
+                for (e in 11..13) {
+                    val target = e == 12 && n == 34
+                    Box(
+                        Modifier.size(38.dp)
+                            .background(if (target) Color(0xFFC4D9A8) else Color(0xFFFFF7E0))
+                            .border(1.dp, if (target) Forest else Color(0xFFB6AA91)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (target) Text("✓", color = Forest, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        Row {
+            Spacer(Modifier.width(30.dp))
+            for (e in 11..13) {
+                Box(Modifier.width(38.dp), contentAlignment = Alignment.CenterStart) {
+                    Text(e.toString(), color = Ink, fontSize = 12.sp)
+                }
+            }
+        }
+        Text("East →", color = Ink, fontSize = 12.sp)
+    }
 }
 
 
