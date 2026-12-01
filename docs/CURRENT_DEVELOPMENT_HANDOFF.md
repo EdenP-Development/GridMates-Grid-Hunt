@@ -1,6 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-C1C
+## Authoritative current checkpoint — GH-V47-C1D
+
+- GH47-C1C checkpoint 0691d1d1c07d08e07fc4448a968d6d1a47354138: QA635 workflow 46589993023 in progress when checked; Coastal artwork 46589993011 passed. QA623 remains last confirmed fully green baseline.
+- GH47-C1D d42264a9bec2cf5b4ea0d12011cce1c85de78572 changes HuntUi.kt GridReadingExample from static highlighted cell to optional interactive fictional 1234 exercise. Nine 48dp clickable cells with button roles, descriptive semantics and unique guideExampleCell_ tags; immediate selected/correct feedback under guideExampleFeedback; rememberSaveable selection within guide, no live save keys or progression changes. Added brief drag/pinch/zoom/See all explanation to existing dismissible guide. No mandatory practice gate.
+- Next add focused Android regression assertions for wrong/correct practice selections and guide dismissal/reopen, visual screenshot evidence, layout/font scaling and contextual guide accessibility across puzzle modes. Then newcomer acceptance, GH47-D generated Quick Play, GH47-E feedback/ambient motion, GH47-F audio, GH47-G release readiness.
+- Actual map pixel review, installed launcher verification and QA609 provenance reconciliation remain outstanding. Preserve player saves, signer/package, historical completion and published catalog; no release, merge, migration, coastal publication or networking changes authorized. Continue actual GitHub implementation, not unnecessary handoffs.
+
+## Historical checkpoint — GH-V47-C1C
 
 - GH47-C1B checkpoint c51292eee7dda4eeb4862a3a045cc2793a3bff72: QA632 workflow 46589418488 in progress when checked; Coastal artwork 46589418317 passed. QA623 remains last confirmed fully green baseline.
 - GH47-C1C audited all six gameplay retry paths. Trail Treasures, Golden Spots and Treasure Checklist retain existing core HuntRules/ReverseTraining feedback. Improved contextual retry guidance in WoodlandMixedExpeditionScreen.kt (02e02748b0cf1e33553cdf5e4d218c29620a46a4), WoodlandIdentifyScreen.kt (e364e92d90eb336e77e9f5e860c633bb03cc21d7) and CustomHuntScreen.kt (9e97a2abdf8f870689463d7cb5112d3ccc42fc1f). Four expedition verbs now have distinct guidance; Custom code/select/identify paths reinforce reading left/bottom edges and matching symbols. No answer, save, scoring or progression changes. New wording/layout requires testing; check existing exact-text assertions and clipping.
