@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -436,6 +437,58 @@ class VisualCaptureTest {
                 it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
             custom.edit().clear().commit()
+        }
+    }
+
+
+    @Test fun captureGeneratedQuickPlayMenuSessionAndFinish() {
+        val map = com.playereden.gridhunt.core.ExplorationMaps.woodland
+        val store = QuickPlayStore(target, map, "gold")
+        val prefs = target.getSharedPreferences(store.namespace, Context.MODE_PRIVATE)
+        val original = prefs.all.toMap()
+        try {
+            check(prefs.edit().clear().commit())
+            openQuickIfAtHome()
+            compose.onNodeWithTag("openGeneratedQuick").performScrollTo().performClick()
+            compose.onNodeWithTag("generatedQuickMenu").assertExists()
+            capture("44_generated_quick_menu.png")
+            compose.onNodeWithTag("generatedQuick_gold").performScrollTo().performClick()
+            compose.onNodeWithTag("customStart").performScrollTo().performClick()
+            compose.onNodeWithTag("customMap").assertExists()
+            capture("45_generated_quick_gold.png")
+            val session = (store.read() as QuickPlayStore.ReadResult.Ready).session
+            val codes = session.codes.split(",")
+            fun solve(code: String) {
+                compose.onNodeWithTag("customGoldInput").performTextReplacement(code)
+                compose.onNodeWithTag("customGoldCheck").performClick()
+                compose.waitForIdle()
+            }
+            solve(codes.first())
+            compose.onNodeWithTag("customBack").performClick()
+            compose.onNodeWithTag("customBack").performClick()
+            compose.onNodeWithTag("generatedQuick_gold").performScrollTo()
+            compose.onNodeWithText("1/3 found · Resume").assertExists()
+            capture("46_generated_quick_resume.png")
+            compose.onNodeWithTag("generatedQuick_gold").performClick()
+            compose.onNodeWithTag("customResume").performScrollTo().performClick()
+            codes.drop(1).forEach(::solve)
+            compose.onNodeWithTag("puzzleFinishCard").assertExists()
+            capture("47_generated_quick_finish.png")
+            compose.onNodeWithTag("finishHome").performClick()
+            compose.onNodeWithText("3/3 found · Complete").assertExists()
+        } finally {
+            val edit = prefs.edit().clear()
+            original.forEach { (key, value) ->
+                when (value) {
+                    is Int -> edit.putInt(key, value)
+                    is Long -> edit.putLong(key, value)
+                    is String -> edit.putString(key, value)
+                    is Boolean -> edit.putBoolean(key, value)
+                    is Float -> edit.putFloat(key, value)
+                    is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            check(edit.commit())
         }
     }
 
