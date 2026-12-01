@@ -61,6 +61,24 @@ class HomeNavigationTest {
         }
     }
 
+    @Test fun interactiveGridGuideAllowsRetryDismissAndReopen() {
+        openQuickIfAtHome()
+        compose.onNodeWithTag("openChapter").performScrollTo().performClick()
+        dismissGuideIfShown()
+        compose.onNodeWithContentDescription("Show or hide grid reading guide").performClick()
+        compose.onNodeWithTag("gridReadingExample").assertExists()
+        compose.onNodeWithTag("guideExampleCell_1133").performScrollTo().performClick()
+        compose.onNodeWithText("Try again. Find the left edge 12 and bottom edge 34.").assertExists()
+        compose.onNodeWithTag("guideExampleCell_1234").performScrollTo().performClick()
+        compose.onNodeWithText("Correct! Right first, then up.").assertExists()
+        compose.onNodeWithTag("dismissGridGuide").performClick()
+        compose.onNodeWithTag("gridReadingGuide").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Show or hide grid reading guide").performClick()
+        compose.onNodeWithTag("gridReadingExample").assertExists()
+        compose.onNodeWithTag("dismissGridGuide").performClick()
+        compose.onNodeWithTag("chapterHome").assertExists()
+    }
+
     @Test fun homeAtlasUsesPublishedCatalogAndReturnsThroughRegion() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val prefs = context.getSharedPreferences("gridhunt_world_selection_v1",Context.MODE_PRIVATE)
