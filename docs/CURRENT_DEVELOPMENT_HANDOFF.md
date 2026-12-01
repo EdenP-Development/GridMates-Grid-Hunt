@@ -1,6 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-D5B
+## Authoritative current checkpoint — GH-V47-D5C
+
+- QA655 workflow 46755441237 on D5B checkpoint 73148698b8cea346d06f32b60f89c5c89f958306 in progress at inspection; Coastal artwork 46755441272 passed. QA653 remains last fully green baseline. Check D5B four generated mode tests before accepting.
+- D5C f2b36d67fb059f285655100cea99bc913efb2d0b adds VisualCaptureTest.captureGeneratedQuickPlayMenuSessionAndFinish. Actual QA menu, generate Golden Spots, capture live hunt, solve one objective, return to menu, capture accurate resume indicator, resume exact session, solve remaining objectives, capture earned finish, verify complete status and restore prior gold slot. c1f4dcf9d45b256cbb7a34202e5f7a54c1c86dc5 adds mandatory CI screenshot gates 44–47, total 47 required. New capture test and gates not yet executed; no actual pixel inspection claimed.
+- Next D5D: inspect latest CI and correct failures, audit shared generated screen mixed verb transitions and current action instructions, add accurate persistent progress and map-guide access polish as needed, capture/inspect portrait and landscape evidence. Public route transition only after generated acceptance, retain historical authored accomplishments. No legacy save migration or reset. Generated UI remains QA-only.
+- Outstanding actual pixel inspection of map/tutorial/generated screenshots, installed launcher label, QA609 provenance, independent newcomer physical comprehension and font/orientation acceptance. Then GH47-E interaction feedback/ambient motion, GH47-F audio, GH47-G release readiness. No merge, release, migration, coastal publication, signing/package/network changes authorized. Maintain direct GitHub implementation and handoff.
+
+## Historical checkpoint — GH-V47-D5B
 
 - QA653 workflow 46732769518 on D5A checkpoint 8a33e7e8a9c72a7d35419fed8a11459671fe3141 completed successfully; Coastal artwork 46732769418 passed. New fully green baseline includes generated Golden Spots end-to-end test and successful signed upgrade, resolving previous QA651 baseline emulator launcher ANR on rerun.
 - D5B 4dd4f18b135f4a6bd5cf8ace6295949d565cc351 extends GeneratedQuickPlayTest with generatedTrailCompletes, generatedChecklistCompletes, generatedIdentifyCompletes and generatedMixedCompletes using common exerciseGeneratedMode. Real grid precision controls, code inputs, landmark selections; verify exact stored session after each objective, leave/recreate/resume after first objective, finish and verify real menu completed status, compare protected authored/custom prefs, restore quick slot and precision preference. New four tests authored, not yet executed. Golden Spots previously accepted. Generated UI still QA-only.
