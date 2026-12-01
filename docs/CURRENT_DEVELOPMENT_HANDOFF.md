@@ -1,6 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-C1A
+## Authoritative current checkpoint — GH-V47-C1B
+
+- GH47-C1A checkpoint 2556b9ce6bc3630420cce4db07bf074d00608de9: QA629 workflow 46588737326 in progress at initial check, Coastal artwork 46588737363 passed. QA623 remains last confirmed full green baseline; check newer workflow results.
+- GH47-C1B clarified Golden Spots code-entry instructions (56e8b202ea51bcf12b1b29d4481906e8c302b109), Treasure Checklist picture-to-code instructions (4df6f9e8f350b1e4e840c1400e3ac2b07bc4700b), Identify square-to-landmark instructions (63b86bd5ed868a178ab664ca19c46b7d0930aeeb), and adaptive ExpeditionVerb action help (e2a3280ba018803d9c14056d2b7d2c62e0bdda48, tag mixedActionHelp). All four expedition verbs covered; classic, expanded and coastal share controls. Existing answers, callbacks, save keys and test tags unchanged. No forced modal per clue. Compilation and layout verification pending.
+- Next add focused visual-guide and adaptive action-help regression assertions, inspect wrong-answer feedback and contextual map-control guidance; verify portrait/landscape and font scaling before newcomer physical acceptance. Earlier map screenshot pixel review, installed launcher verification and QA609 provenance remain outstanding. GH47-D generated Quick Play, GH47-E feedback/ambient motion, GH47-F audio and GH47-G Beta 1 readiness remain planned.
+- Maintain GitHub checkpoints and actual connector development; no unnecessary Codex handoff. Existing saves, historical completion, signer/package and published catalog preserved; no merge, release, migration, coastal publication or networking changes authorized.
+
+## Historical checkpoint — GH-V47-C1A
 
 - GH47-C6 checkpoint 7d962b56aa04632f6f75fc3c63a89cab48a2f9dd: QA627 workflow 46587859432 in progress at initial check; artwork 46587859444 passed. QA623 remains last fully accepted baseline.
 - GH47-C1A c69237673b0b609e895376b03344e7f83b50efdf updates HuntUi.kt GridReadingGuide: scrollable three-step explanation, color-separated 1234 example, miniature grid with bottom/left edge labels and highlighted above-right cell, accessible description, existing dismiss/reopen behavior and test tags. Fictional coordinates do not disclose live answers. No persistence, puzzle rules, or map coordinates changed. Compilation and actual layout inspection pending.
