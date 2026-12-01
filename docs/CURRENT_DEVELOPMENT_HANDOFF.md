@@ -1,8 +1,15 @@
 # GridMates: Grid Hunt — current development handoff
 
-Updated 2026-11-30. **Current checkpoint: GH-V47-A — physical-device playtest feedback and Beta 1 priorities.**
+Updated 2026-11-30. **Current checkpoint: GH-V47-A2 — player comprehension and optional living-map experiments.**
 
-## Authoritative current checkpoint — GH-V47-A
+## Authoritative current checkpoint — GH-V47-A2
+
+- User explicitly prioritizes player comprehension: unfamiliar grid-map mechanics must be intuitive for newcomers, instructions must be accurate and clear, and first-time visual indicators/animations should help teach gameplay. Make comprehension a Beta 1 acceptance requirement, not optional polish.
+- Proposed GH47-C1 onboarding/instruction audit alongside navigation: review every puzzle verb, coordinate order (easting/right then northing/up, use lower-left grid reference), landmark vocabulary, map guide, Academy, incorrect-answer feedback, keyboard behavior, and help discoverability. Teach via short interactive demonstrations; contextual first-use highlights/gesture cues; dismissible/replayable help; persist tutorial completion separately from adventure progress. Avoid forced long tutorials and answer-spoiling guidance in normal puzzles. Validate with novice players, including someone without map-reading experience, without developer coaching.
+- Optional GH47-E ambient animation experiment requested by user, not mandatory release blocker: gentle tree sway with fixed roots and unchanged semantic coordinates, restrained river/coastal motion, subtle flowers, marker and selection feedback. Preserve readability, hit targets, grid labels, objective positions, layer ordering, and no unintended answer cues. Respect reduced-motion preferences, stop animation off-screen/background, compare performance/battery on representative Android device; prefer small bounded experiment before broad rollout. No art replacement or animation implementation yet.
+- GH47-A physical playtest roadmap remains authoritative for sequencing and restrictions; map layering audit/fix GH47-B is still next. QA609 passed automated QA but provenance discrepancy unresolved; expanded physical playtest not demonstrated. No release, live migration, coastal publication, merge, signing/network change authorized.
+
+## Historical checkpoint — GH-V47-A
 
 - QA609 run 46130087809 all three primary jobs passed; coastal artwork 46130087954 passed. Android artifact 15258001635: 76 tests, zero failures/errors, 39 required captures, 46 total. APK archive 15257560459; signed upgrade evidence 15258065093. Prior review found an unresolved archive recorded source SHA versus branch checkpoint discrepancy; reconcile before treating build provenance as final. QA609 development APK was provided for physical playtest, not production.
 - User physical-device screenshots (two batches, Nov 30): Home, Atlas, Little Woodland regional campaign, classic Lost Supplies gameplay at fit and zoom, journal, guide, Settings, Academy, Quick Play and Custom Play. Visible progress retained (classic chapter 1 previously completed, chapter 2 unlocked and then 1/4 clues solved, Quick Play and Academy counters populated); screenshots alone do not establish install-over or cold-start preservation. Expanded selector/coastal gameplay not demonstrated in user's captures; do not claim physical acceptance of 72 objectives.
