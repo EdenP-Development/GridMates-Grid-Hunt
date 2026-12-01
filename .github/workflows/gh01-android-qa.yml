@@ -226,6 +226,10 @@ jobs:
             test -s vision-screenshots/41_woodland_layering_fit.png
             test -s vision-screenshots/42_grid_guide_retry.png
             test -s vision-screenshots/43_grid_guide_success.png
+            test -s vision-screenshots/44_generated_quick_menu.png
+            test -s vision-screenshots/45_generated_quick_gold.png
+            test -s vision-screenshots/46_generated_quick_resume.png
+            test -s vision-screenshots/47_generated_quick_finish.png
       - name: Publish Android instrumentation results
         if: always()
         uses: actions/upload-artifact@v4
