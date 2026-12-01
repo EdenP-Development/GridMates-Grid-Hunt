@@ -1,8 +1,14 @@
 # GridMates: Grid Hunt — current development handoff
 
-Updated 2026-11-30. **Current checkpoint: GH-V47-C3 — direct published Adventure resume and regression coverage.**
+Updated 2026-11-30. **Current checkpoint: GH-V47-C4 — accurate expedition return labels.**
 
-## Authoritative current checkpoint — GH-V47-C3
+## Authoritative current checkpoint — GH-V47-C4
+
+- GH47-C3 source 9bfdc312d50fc4f22eb4566dbf41ab59a3bc5148 workflow 46571250789 (QA621) in progress at initial inspection; artwork 46571250794 passed. QA616 remains previously verified baseline; see historical C3 for artifacts and outstanding visual/provenance checks.
+- GH47-C4 d31e7161096bbb6fde2ec48692eb9c5d0d478c1c adds optional returnLabel to PuzzleFinishCard (default Home preserves other callers). b1423dea768ff09ac3dbc3f9d1f2e450215d0bbc changes mixed expedition header and finish return to Back, header text 12sp instead of 11sp. Mixed routes return to parent (classic Adventure, regional hub, Quick Play or expanded selector), not necessarily Home. Existing callbacks/test tags retained. Compilation and runtime verification pending.
+- Next audit other shared gameplay headers and finish cards for destination mismatch; test full-card tap targets and Atlas action, direct resume and system back; review actual map visuals and launcher label. Then GH47-C1 novice onboarding/instructions, GH47-D generated Quick Play, GH47-E feedback/optional ambient animation, GH47-F audio, GH47-G Beta 1 newcomer acceptance. No live migration, public coastal publication, merge, release, signing or network changes authorized. Keep saves and historical entitlements intact. Codex review temporarily unavailable.
+
+## Historical checkpoint — GH-V47-C3
 
 - QA616 source checkpoint e5e06a1c46b6c003dff70f966416ca10a6fa4fae, run 46566535817: all three primary jobs passed (build 142366814426, Android 142366814923, signed upgrade 142368331930), Coastal artwork 46566535840 passed. Logs show 76 Android tests and 41 required screenshot gates passed, including 40 Woodland zoom and 41 fit. Android archive 15448973764, APK archive 15448666745, upgrade evidence 15449100901. Actual pixel review and installed label verification remain outstanding; archive file inspection failed in prior turn. QA609 provenance discrepancy still unresolved.
 - GH47-C 912ec0c3f4bb7f40a206c86c0f2e78d042f8ad50 changes ExplorerNavigation.kt Atlas to outlined action and Academy/Quick/Custom Home strips to single fully tappable accessible surfaces with decorative action labels. Workflow 46569329970 in progress on initial check; artwork 46569330016 passed. GH47-C2 1660a9e57ce6866bb56b4a3e99205a0e29f69f50 adds optional Home resume callback and separates chapter browsing wording from resume.
