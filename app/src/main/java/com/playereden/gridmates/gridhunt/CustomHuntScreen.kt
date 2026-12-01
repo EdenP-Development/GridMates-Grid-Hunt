@@ -113,7 +113,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                 modifier = Modifier.weight(1f))
             if (playing) HuntToolButton(ExplorerTool.GUIDE, Modifier.size(48.dp).testTag("customGuide"), { showGuide = true })
             TextButton(onClick = { if (playing) playing = false else onHome() },
-                modifier = Modifier.testTag("customBack")) { Text(if (playing) "Setup" else "Home") }
+                modifier = Modifier.testTag("customBack")) { Text(if (playing) "Setup" else "Back") }
         }
         if (!playing) {
             Column(Modifier.weight(1f).journalScroll(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -197,7 +197,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             }
             val controls: @Composable () -> Unit = {
             if (active == null) PuzzleFinishCard("Your hunt is complete!", if (woodland) "A little woodland adventure, all yours." else "A little coastal adventure, all yours.",
-                "${targets.size} OF ${targets.size} FOUND", "New hunt", { nextMode = mode; count = targets.size; start() }, onHome)
+                "${targets.size} OF ${targets.size} FOUND", "New hunt", { nextMode = mode; count = targets.size; start() }, onHome, returnLabel = "Back")
             else if (objectiveMode in listOf("gold", "checklist")) {
                 val focusManager = LocalFocusManager.current
                 val submitCode: () -> Unit = {
