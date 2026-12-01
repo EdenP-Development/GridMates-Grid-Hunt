@@ -1,8 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
-Updated 2026-11-30. **Current checkpoint: GH-V47-C4 — accurate expedition return labels.**
+## Authoritative current checkpoint — GH-V47-C6
 
-## Authoritative current checkpoint — GH-V47-C4
+- QA623 at b6cfe46ab55801f269029513b7e7e6106c8f9a44 fully passed workflow 46571819621 (Android 142384576800, build 142384577175, signed upgrade 142386048844); Coastal artwork 46571819426 passed. Superseded QA621 not a failure. Actual map screenshot inspection, installed launcher label and QA609 provenance still outstanding.
+- GH47-C6 updates Trail Treasures header (320de60), Trail completion cards (9fb5ec3), Golden Spots (14c13cc), Treasure Checklist (43c004c), Identify (f2e70ce), and Custom Play to label return actions Back rather than misleading Home. Custom retains Setup during active play. Existing callbacks, test tags, puzzle logic, saves unchanged. Mixed expeditions already corrected in C4. Quick Play hub Home remains accurate. New changes need consolidated CI and physical UX review.
+- Next verify QA, add focused label/route/full-card tap regression assertions as needed, then GH47-C1 newcomer instructions and contextual grid teaching. Continue GH47-D generated Quick Play, GH47-E interactions and optional ambient motion, GH47-F audio, GH47-G Beta 1 readiness. User explicitly wants actual development through GitHub, not unnecessary Codex handoffs; review quota exhaustion is not a blocker to connector commits or CI. Keep this checkpoint updated.
+- Existing saves, historical completion, signing/package, published catalog preserved. No release, merge, live migration, coastal publication or network change authorized.
+
+## Historical checkpoint — GH-V47-C4
 
 - GH47-C3 source 9bfdc312d50fc4f22eb4566dbf41ab59a3bc5148 workflow 46571250789 (QA621) in progress at initial inspection; artwork 46571250794 passed. QA616 remains previously verified baseline; see historical C3 for artifacts and outstanding visual/provenance checks.
 - GH47-C4 d31e7161096bbb6fde2ec48692eb9c5d0d478c1c adds optional returnLabel to PuzzleFinishCard (default Home preserves other callers). b1423dea768ff09ac3dbc3f9d1f2e450215d0bbc changes mixed expedition header and finish return to Back, header text 12sp instead of 11sp. Mixed routes return to parent (classic Adventure, regional hub, Quick Play or expanded selector), not necessarily Home. Existing callbacks/test tags retained. Compilation and runtime verification pending.
