@@ -1,6 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-C6
+## Authoritative current checkpoint — GH-V47-C1A
+
+- GH47-C6 checkpoint 7d962b56aa04632f6f75fc3c63a89cab48a2f9dd: QA627 workflow 46587859432 in progress at initial check; artwork 46587859444 passed. QA623 remains last fully accepted baseline.
+- GH47-C1A c69237673b0b609e895376b03344e7f83b50efdf updates HuntUi.kt GridReadingGuide: scrollable three-step explanation, color-separated 1234 example, miniature grid with bottom/left edge labels and highlighted above-right cell, accessible description, existing dismiss/reopen behavior and test tags. Fictional coordinates do not disclose live answers. No persistence, puzzle rules, or map coordinates changed. Compilation and actual layout inspection pending.
+- Existing ExplorerAcademyScreen includes compass, guided grid tasks, real map practice and graduation. Reuse rather than duplicate. Next: verify visual guide at portrait/landscape and larger font, add screenshot/test assertion; audit each puzzle's first-time explanation, check wrong-answer feedback, contextual controls and replayable help. Newcomer physical comprehension acceptance remains required. Then GH47-D generated Quick Play, GH47-E feedback/ambient animation, GH47-F audio, GH47-G Beta 1 readiness.
+- Previous map screenshot pixel review, installed launcher verification and QA609 provenance reconciliation outstanding. Keep existing saves, signer/package and historical entitlements; no merge, release, coastal publication, network changes or migration authorized.
+
+## Historical checkpoint — GH-V47-C6
 
 - QA623 at b6cfe46ab55801f269029513b7e7e6106c8f9a44 fully passed workflow 46571819621 (Android 142384576800, build 142384577175, signed upgrade 142386048844); Coastal artwork 46571819426 passed. Superseded QA621 not a failure. Actual map screenshot inspection, installed launcher label and QA609 provenance still outstanding.
 - GH47-C6 updates Trail Treasures header (320de60), Trail completion cards (9fb5ec3), Golden Spots (14c13cc), Treasure Checklist (43c004c), Identify (f2e70ce), and Custom Play to label return actions Back rather than misleading Home. Custom retains Setup during active play. Existing callbacks, test tags, puzzle logic, saves unchanged. Mixed expeditions already corrected in C4. Quick Play hub Home remains accurate. New changes need consolidated CI and physical UX review.
