@@ -222,6 +222,8 @@ jobs:
             test -s vision-screenshots/37_expanded_adventure_selector.png
             test -s vision-screenshots/38_expanded_selector_progress.png
             test -s vision-screenshots/39_expanded_selector_coast.png
+            test -s vision-screenshots/40_woodland_layering_zoom.png
+            test -s vision-screenshots/41_woodland_layering_fit.png
       - name: Publish Android instrumentation results
         if: always()
         uses: actions/upload-artifact@v4
