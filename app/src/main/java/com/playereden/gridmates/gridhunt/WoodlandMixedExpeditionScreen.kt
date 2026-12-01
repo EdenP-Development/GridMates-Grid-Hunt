@@ -321,11 +321,13 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                 discoveryEarned = false
                 feedback = when (current.verb) {
                     ExpeditionVerb.FIND_SQUARE ->
-                        "Not quite. Use the eastings along the bottom, then northings up the side."
-                    ExpeditionVerb.READ_MARKER, ExpeditionVerb.LOCATE_LANDMARK ->
-                        "Not quite. Check the four-digit grid square; hints are in the Map Guide."
+                        "Try reading the first two digits along the bottom, then the last two up the side. Pick the square above-right."
+                    ExpeditionVerb.READ_MARKER ->
+                        "Find the square containing the marker. Read its left edge, then its bottom edge."
+                    ExpeditionVerb.LOCATE_LANDMARK ->
+                        "Check that the drawing matches, then read its square’s left and bottom edges."
                     ExpeditionVerb.IDENTIFY_LANDMARK ->
-                        "That picture isn't in the requested square. Look again!"
+                        "Check the clue’s square again. Match the symbol inside it to one of the pictures."
                 }
             }
         }
