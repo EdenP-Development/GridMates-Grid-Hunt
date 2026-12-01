@@ -194,7 +194,23 @@ private fun GridHuntScreen() {
             onCustom = { screen = "custom" },
             onAcademy = { screen = "academy" },
             onSettings = { settingsOrigin = "home"; screen = "settings" },
-            onAtlas = { screen = "atlas" }
+            onAtlas = { screen = "atlas" },
+            onContinue = {
+                // Re-read durable progress on tap; use the same eligibility rule as Home.
+                val next = GridHuntCampaign.registry.worldProgress(
+                    GridHuntCampaign.littleWoodlandId, currentCampaignSnapshot()
+                ).firstOrNull {
+                    !it.everCompleted && (it.status == CampaignChapterStatus.READY ||
+                        it.status == CampaignChapterStatus.IN_PROGRESS)
+                }
+                returnHub = "adventure"
+                screen = when (next?.chapterId) {
+                    WoodlandExpedition.chapter.id -> "expedition"
+                    WoodlandSupplyExpedition.chapter.id -> "supplies"
+                    WoodlandReturnExpedition.chapter.id -> "returnTrail"
+                    else -> "adventure"
+                }
+            }
         )
         "atlas" -> PublishedRegionalGameplay(hapticsEnabled = hapticsEnabled,
             onExit = { screen = "home" })
