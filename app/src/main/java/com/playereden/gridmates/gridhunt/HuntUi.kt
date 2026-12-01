@@ -8,6 +8,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -230,6 +232,7 @@ internal fun GridReadingGuide(onDismiss: () -> Unit) {
                 Text("2. Read up: the last two digits (34) mark its bottom edge.", color = Ink)
                 GridReadingExample()
                 Text("3. Choose the square above and right of that crossing.", color = Ink)
+                Text("On the real map, drag to move around, pinch or use +/− to zoom, and use See all to reset the view.", color = Muted, fontSize = 12.sp)
                 Text("You can change your selection before checking. Hints are free.", color = Muted, fontSize = 12.sp)
             }
         },
@@ -248,26 +251,37 @@ internal fun GridReadingGuide(onDismiss: () -> Unit) {
 /** Fictional coordinates, independent of every live puzzle and answer. */
 @Composable
 private fun GridReadingExample() {
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
     Column(
-        Modifier.fillMaxWidth().testTag("gridReadingExample")
-            .semantics { contentDescription = "Example 1234: column 12, row 34. The selected square is above and right of their crossing." },
+        Modifier.fillMaxWidth().testTag("gridReadingExample"),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Text("Try it: tap square 1234", color = Ink, fontWeight = FontWeight.Bold)
         Text("North ↑", color = Ink, fontSize = 12.sp)
         for (n in 35 downTo 33) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Box(Modifier.width(30.dp).height(38.dp), contentAlignment = Alignment.BottomCenter) {
+                Box(Modifier.width(30.dp).height(48.dp), contentAlignment = Alignment.BottomCenter) {
                     Text(n.toString(), color = Ink, fontSize = 12.sp)
                 }
                 for (e in 11..13) {
-                    val target = e == 12 && n == 34
+                    val code = "$e$n"
+                    val selected = picked == code
+                    val correct = selected && code == "1234"
                     Box(
-                        Modifier.size(38.dp)
-                            .background(if (target) Color(0xFFC4D9A8) else Color(0xFFFFF7E0))
-                            .border(1.dp, if (target) Forest else Color(0xFFB6AA91)),
+                        Modifier.size(48.dp)
+                            .background(when {
+                                correct -> Color(0xFFC4D9A8)
+                                selected -> Color(0xFFF5D7A1)
+                                else -> Color(0xFFFFF7E0)
+                            })
+                            .border(1.dp, if (selected) Forest else Color(0xFFB6AA91))
+                            .testTag("guideExampleCell_$code")
+                            .clickable(role = Role.Button) { picked = code }
+                            .semantics { contentDescription = "Practice square, left line $e, bottom line $n" },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (target) Text("✓", color = Forest, fontWeight = FontWeight.Bold)
+                        if (selected) Text(if (correct) "✓" else "•", color = Forest,
+                            fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -275,12 +289,17 @@ private fun GridReadingExample() {
         Row {
             Spacer(Modifier.width(30.dp))
             for (e in 11..13) {
-                Box(Modifier.width(38.dp), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.width(48.dp), contentAlignment = Alignment.CenterStart) {
                     Text(e.toString(), color = Ink, fontSize = 12.sp)
                 }
             }
         }
         Text("East →", color = Ink, fontSize = 12.sp)
+        Text(when (picked) {
+            null -> "Start at the crossing of 12 and 34."
+            "1234" -> "Correct! Right first, then up."
+            else -> "Try again. Find the left edge 12 and bottom edge 34."
+        }, color = Forest, fontSize = 12.sp, modifier = Modifier.testTag("guideExampleFeedback"))
     }
 }
 
