@@ -43,7 +43,8 @@ internal fun PuzzleFinishCard(
     primaryLabel: String,
     onPrimary: () -> Unit,
     onHome: () -> Unit,
-    primaryTag: String = "finishContinue"
+    primaryTag: String = "finishContinue",
+    returnLabel: String = "Home"
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("puzzleFinishCard"),
@@ -84,7 +85,7 @@ internal fun PuzzleFinishCard(
                         .testTag("finishHome"),
                     contentPadding = PaddingValues(horizontal = 7.dp)
                 ) {
-                    Text("Home", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(returnLabel, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
             }
         }
