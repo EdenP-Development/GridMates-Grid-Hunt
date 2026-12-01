@@ -201,6 +201,58 @@ internal fun DrawScope.drawWoodlandTerrain(
         val radius = (55.0 * cam.pixelsPerMeter).toFloat().coerceIn(1.3f, 4.5f)
         drawCircle(if (i % 3 == 0) meadow else meadowLight, radius, center)
     }
+    // GH-V47-B: waterways and trails are ground features; draw before all scenery.
+    val stream = Path().apply {
+        val a = p(24900.0, 43000.0)
+        moveTo(a.x, a.y)
+        val b = p(25650.0, 40900.0)
+        val c = p(26200.0, 39700.0)
+        val d = p(27900.0, 37800.0)
+        cubicTo(b.x, b.y, c.x, c.y, d.x, d.y)
+    }
+    // Original centerline is unchanged. Round, layered banks and water
+    // replace the ruler-like central stripe in the illustrated map.
+    val creekWidth = (90.0 * cam.pixelsPerMeter).toFloat().coerceIn(9f, 25f)
+    if (surveyStyle) {
+        drawPath(stream, Color(0xFFAAC4C3), style = Stroke(width = creekWidth + 8f))
+        drawPath(stream, Color(0xFFA1CCD2), style = Stroke(width = creekWidth))
+        drawPath(stream, streamInk, style = Stroke(width = creekWidth * 0.27f))
+    } else {
+        val round = androidx.compose.ui.graphics.StrokeCap.Round
+        fun creekStroke(color: Color, width: Float) {
+            drawPath(stream, color, style = Stroke(width = width, cap = round,
+                join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
+        creekStroke(Color(0x387D9D69), creekWidth * 1.90f)
+        creekStroke(Color(0xFFB4B693), creekWidth * 1.48f)
+        creekStroke(Color(0xFFDFD0A4), creekWidth * 1.19f)
+        creekStroke(Color(0xFF719EA4), creekWidth)
+        creekStroke(Color(0xFF9BC5C6), creekWidth * .77f)
+        creekStroke(Color(0x99D5E7D9), creekWidth * .25f)
+    }
+    val trail = Path().apply {
+        val a = p(24000.0, 38950.0)
+        moveTo(a.x, a.y)
+        val b = p(26100.0, 38600.0)
+        val c = p(27900.0, 39800.0)
+        val d = p(30000.0, 40700.0)
+        cubicTo(b.x, b.y, c.x, c.y, d.x, d.y)
+    }
+    if (surveyStyle) {
+        drawPath(trail, Color(0x33809F9B), style = Stroke(width = 10f))
+        drawPath(trail, trailInk, style = Stroke(width = 3f,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(11f, 7f))))
+    } else {
+        val pathWidth = (75.0 * cam.pixelsPerMeter).toFloat()
+            .coerceIn(3.dp.toPx(), 9.dp.toPx())
+        drawPath(trail, Color(0x447A8056), style = Stroke(width = pathWidth * 1.6f,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawPath(trail, Color(0xFFD7BE8B), style = Stroke(width = pathWidth,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawPath(trail, Color(0xFF987B50), style = Stroke(width = 1.1.dp.toPx(),
+            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
+    }
     // Trees use a soft multi-lobed silhouette, a warm highlight and a
     // consistent shadow, rather than twelve unrelated solid circles.
     val trees = listOf(
@@ -265,7 +317,7 @@ internal fun DrawScope.drawWoodlandTerrain(
     // GH-V26-C: quiet decorative accents anchored in world meters.
     // Keep them smaller and softer than answer-bearing landmarks. Never
     // use these positions for objectives, clues, selection or persistence.
-    // The stream, trail, canonical symbols and grid are drawn afterward.
+    // The stream and trail are already below scenery; canonical symbols and grid follow.
     if (!surveyStyle) {
         fun scenery(bitmap: ImageBitmap?, e: Double, n: Double, meters: Double) {
             if (bitmap == null) return
@@ -285,57 +337,6 @@ internal fun DrawScope.drawWoodlandTerrain(
         scenery(logSprite, 28900.0, 38800.0, 480.0)
         scenery(pondSprite, 24600.0, 37800.0, 620.0)
         scenery(fernsSprite, 28150.0, 37450.0, 360.0)
-    }
-    val stream = Path().apply {
-        val a = p(24900.0, 43000.0)
-        moveTo(a.x, a.y)
-        val b = p(25650.0, 40900.0)
-        val c = p(26200.0, 39700.0)
-        val d = p(27900.0, 37800.0)
-        cubicTo(b.x, b.y, c.x, c.y, d.x, d.y)
-    }
-    // Original centerline is unchanged. Round, layered banks and water
-    // replace the ruler-like central stripe in the illustrated map.
-    val creekWidth = (90.0 * cam.pixelsPerMeter).toFloat().coerceIn(9f, 25f)
-    if (surveyStyle) {
-        drawPath(stream, Color(0xFFAAC4C3), style = Stroke(width = creekWidth + 8f))
-        drawPath(stream, Color(0xFFA1CCD2), style = Stroke(width = creekWidth))
-        drawPath(stream, streamInk, style = Stroke(width = creekWidth * 0.27f))
-    } else {
-        val round = androidx.compose.ui.graphics.StrokeCap.Round
-        fun creekStroke(color: Color, width: Float) {
-            drawPath(stream, color, style = Stroke(width = width, cap = round,
-                join = androidx.compose.ui.graphics.StrokeJoin.Round))
-        }
-        creekStroke(Color(0x387D9D69), creekWidth * 1.90f)
-        creekStroke(Color(0xFFB4B693), creekWidth * 1.48f)
-        creekStroke(Color(0xFFDFD0A4), creekWidth * 1.19f)
-        creekStroke(Color(0xFF719EA4), creekWidth)
-        creekStroke(Color(0xFF9BC5C6), creekWidth * .77f)
-        creekStroke(Color(0x99D5E7D9), creekWidth * .25f)
-    }
-    val trail = Path().apply {
-        val a = p(24000.0, 38950.0)
-        moveTo(a.x, a.y)
-        val b = p(26100.0, 38600.0)
-        val c = p(27900.0, 39800.0)
-        val d = p(30000.0, 40700.0)
-        cubicTo(b.x, b.y, c.x, c.y, d.x, d.y)
-    }
-    if (surveyStyle) {
-        drawPath(trail, Color(0x33809F9B), style = Stroke(width = 10f))
-        drawPath(trail, trailInk, style = Stroke(width = 3f,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(11f, 7f))))
-    } else {
-        val pathWidth = (75.0 * cam.pixelsPerMeter).toFloat()
-            .coerceIn(3.dp.toPx(), 9.dp.toPx())
-        drawPath(trail, Color(0x447A8056), style = Stroke(width = pathWidth * 1.6f,
-            cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        drawPath(trail, Color(0xFFD7BE8B), style = Stroke(width = pathWidth,
-            cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        drawPath(trail, Color(0xFF987B50), style = Stroke(width = 1.1.dp.toPx(),
-            cap = androidx.compose.ui.graphics.StrokeCap.Round,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
     }
     // The exact same glyph renderer powers the interactive Map Guide.
     // World positions are shared with the core answer data, not copied.
