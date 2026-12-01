@@ -1,6 +1,14 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-D2
+## Authoritative current checkpoint — GH-V47-D4
+
+- QA647 workflow 46688518860 and artwork 46688518535 passed on D2 checkpoint 27845a4d4619086e630377123c1e7721a41d168f. D3 shared gameplay commit 5232ab256fd22b8f6d4cc240c83de41e415bc5b1 passed QA648 workflow 46698302280 and artwork 46698302242. Last fully green baseline QA648; generated screen not navigable in that baseline.
+- D3 reused MapCustomHuntContent via GeneratedQuickPlayScreen; quick mode has no Custom/WorldHuntStore access, restores independent QuickPlayStore slot, validates and commits progression before advancing UI, confirmed replacement, fresh replay, existing renderer/layout/control paths. Custom behavior retained. New generated paths require direct runtime tests.
+- D4 6e78a2e05e2cf7b4e82eb94d9f9d458f51dc88be adds QA-only navigation via existing debug flag AND exact QA package gate, generatedQuick and generatedQuickSession routes, saved selected mode and Back handling; preserves authored menu and public routes. a642eada025a805fa94a07e963ff39c4e2796e1e adds GeneratedQuickPlayMenu with five Woodland modes, direct per-mode saved progress/status, new/unfinished/complete/invalid distinctions. No draft Coastal publication. New D4 commits unverified.
+- Next D5 add Android end-to-end generated Quick Play tests: each mode opens and plays, correct/wrong checks, exact resume after leaving/recreation, mode isolation, cancel/confirm fresh, finish/replay and real menu progress; protect legacy and Custom preferences, restore test fixtures. Inspect shared control test tags and add explicit generated session tags as needed. Audit generated screen error handling and responsive layout; note shared custom tags currently retained and synchronous single-writer persistence. Capture actual visual evidence before public route switch.
+- Outstanding actual screenshot inspection, installed launcher label, QA609 provenance, independent newcomer physical comprehension and font/orientation acceptance. Then GH47-E feedback/ambient motion, GH47-F audio, GH47-G release readiness. No merge, release, migration, coastal publication, signing/package/network changes authorized. Keep handoff current and preserve historical accomplishments.
+
+## Historical checkpoint — GH-V47-D2
 
 - GH47-D1 checkpoint 135eb2d5d6c2487bdba4841db4b7720805430757: QA644 workflow 46684274894 in progress when inspected; Coastal artwork 46684274820 passed. QA639 remains last confirmed fully green baseline. See historical D1 for QA640/641 infrastructure failures.
 - GH47-D2 554295ff1aad814673079cd7c22f116fd695e861 adds QuickPlayStore.kt, independent map/revision/mode preference slots gridhunt_quick_session_v1_<map>_r<revision>_<mode>. Strict complete-envelope validation, correct mode and fixed session size, synchronous complete-record commit, explicit replacement of unfinished/invalid sessions, prior valid session freshness, guarded one-step advance with expected-session equality. No existing save namespace accessed. Intended single UI writer; no claim of cross-thread transaction safety or crash-proof storage.
