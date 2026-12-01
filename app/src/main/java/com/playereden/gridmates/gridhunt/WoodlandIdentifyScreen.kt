@@ -170,7 +170,7 @@ private fun MapIdentifyContent(onHome: () -> Unit, mapLook: MapLook, onLook: (Ma
                     "Found it! A new square is waiting."
                 }
             } else {
-                feedback = "Not quite. Check the square's grid lines and try another picture."
+                feedback = "Check the first two digits along the bottom and the last two up the side, then match the picture."
             }
         }
     }
