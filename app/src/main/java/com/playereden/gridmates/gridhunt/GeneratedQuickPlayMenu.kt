@@ -1,0 +1,52 @@
+package com.playereden.gridmates.gridhunt
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.playereden.gridhunt.core.ExplorationMaps
+
+/** QA-only entry point. Legacy authored progress is not displayed as generated progress. */
+@Composable
+internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
+        .journalScroll().padding(16.dp).testTag("generatedQuickMenu"),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Quick Play", fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                color = Ink, modifier = Modifier.weight(1f))
+            TextButton(onClick = onBack, modifier = Modifier.testTag("generatedQuickBack")) { Text("Back") }
+        }
+        Text("Fresh hunts · QA preview", color = Muted)
+        listOf("grid" to "Trail Treasures", "gold" to "Golden Spots",
+            "checklist" to "Treasure Checklist", "identify" to "What's at This Grid?",
+            "mixed" to "Mixed Expedition").forEach { (mode, label) ->
+            val saved = QuickPlayStore(context, ExplorationMaps.woodland, mode).read()
+            val count = if (mode == "mixed") 6 else 3
+            val detail = when (saved) {
+                QuickPlayStore.ReadResult.Empty -> "$count discoveries · New hunt"
+                QuickPlayStore.ReadResult.Invalid -> "Saved hunt needs review"
+                is QuickPlayStore.ReadResult.Ready -> if (saved.session.step == count)
+                    "$count/$count found · Complete"
+                else "${saved.session.step}/$count found · Resume"
+            }
+            OutlinedButton(onClick = { onMode(mode) },
+                shape = JournalActionShape,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("generatedQuick_$mode")) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(label, color = Ink, fontWeight = FontWeight.Bold)
+                    Text(detail, color = Muted, fontSize = 12.sp)
+                }
+            }
+        }
+        Text("Each mode keeps its own progress. Existing adventures and custom hunts are unchanged.",
+            color = Muted, fontSize = 12.sp)
+    }
+}
