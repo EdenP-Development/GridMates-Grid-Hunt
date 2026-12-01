@@ -250,7 +250,8 @@ private fun MapReversePracticeContent(
                             discoveries = "${targets.size} OF ${targets.size} GOLDEN SPOTS",
                             primaryLabel = "Find them again",
                             onPrimary = check,
-                            onHome = onBack
+                            onHome = onBack,
+        returnLabel = "Back"
                         )
                     } else ReverseControls(
                         answer, { answer = it.filter { c -> c in '0'..'9' }.take(4) },
@@ -282,7 +283,8 @@ private fun MapReversePracticeContent(
                         discoveries = "${targets.size} OF ${targets.size} GOLDEN SPOTS",
                         primaryLabel = "Find them again",
                         onPrimary = check,
-                        onHome = onBack
+                        onHome = onBack,
+        returnLabel = "Back"
                     )
                 } else ReverseControls(
                     answer, { answer = it.filter { c -> c in '0'..'9' }.take(4) },
@@ -309,7 +311,7 @@ private fun ReverseHeader(onBack: () -> Unit) {
                 maxLines = 1
             )
             TextButton(onClick = onBack, modifier = Modifier.testTag("reverseHome")) {
-                Text("Home", fontSize = 12.sp)
+                Text("Back", fontSize = 12.sp)
             }
         }
         Text(
