@@ -273,7 +273,7 @@ private fun IdentifyHeader(
                 Text("Map Guide", color = Forest, fontSize = 11.sp)
             }
             TextButton(onClick = onHome, modifier = Modifier.testTag("identifyHome")) {
-                Text("Home", color = Forest, fontSize = 11.sp)
+                Text("Back", color = Forest, fontSize = 11.sp)
             }
         }
     }
@@ -374,6 +374,7 @@ private fun IdentifyFinish(onHome: () -> Unit, onReplay: () -> Unit, total: Int)
         discoveries = "$total OF $total LANDMARKS",
         primaryLabel = "Identify them again",
         onPrimary = onReplay,
-        onHome = onHome
+        onHome = onHome,
+        returnLabel = "Back"
     )
 }
