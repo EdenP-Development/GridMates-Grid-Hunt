@@ -485,7 +485,7 @@ private fun MixedExpeditionHeader(
                 Text("Map Guide", color = Forest, fontSize = 11.sp)
             }
             TextButton(onClick = onHome, modifier = Modifier.testTag("mixedHome")) {
-                Text("Home", color = Forest, fontSize = 11.sp)
+                Text("Back", color = Forest, fontSize = 12.sp)
             }
         }
     }
@@ -670,7 +670,8 @@ private fun MixedExpeditionFinish(
             } else "Explore again",
             onPrimary = onNextChapter ?: onReplay,
             onHome = onHome,
-            primaryTag = if (onNextChapter != null) "nextExpedition" else "finishContinue"
+            primaryTag = if (onNextChapter != null) "nextExpedition" else "finishContinue",
+            returnLabel = "Back"
         )
         if (onNextChapter != null) {
             TextButton(onClick = onReplay,
