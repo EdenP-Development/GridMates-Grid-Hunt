@@ -283,7 +283,7 @@ private fun TreasureChecklistHeader(
                 Text("Map Guide", color = Forest, fontSize = 12.sp)
             }
             TextButton(onClick = onHome, modifier = Modifier.testTag("treasureHome")) {
-                Text("Home", color = Forest, fontSize = 12.sp)
+                Text("Back", color = Forest, fontSize = 12.sp)
             }
         }
     }
@@ -410,6 +410,7 @@ private fun TreasureChecklistFinished(onHome: () -> Unit, onReplay: () -> Unit, 
         discoveries = "$total OF $total ${region.uppercase()} FINDS",
         primaryLabel = "Explore again",
         onPrimary = onReplay,
-        onHome = onHome
+        onHome = onHome,
+        returnLabel = "Back"
     )
 }
