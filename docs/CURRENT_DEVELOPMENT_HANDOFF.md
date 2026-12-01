@@ -1,6 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-C1D
+## Authoritative current checkpoint — GH-V47-C1E
+
+- QA637 checkpoint 93098b72afec1de97a5a83c2a62de4b230083602, workflow 46591555050: core/build 142450504087 and signed upgrade 142451948089 passed; Coastal artwork 46591555064 passed; Android 142450503681 failed 1 of 77. Logs identify CoastalIdentifyTest.identifyAllSixResumeAndReplayWithoutWoodlandChanges expecting substring "Not quite" in feedback. QA623 remains last fully green baseline.
+- GH47-C1E 3e5992a6aaa5eed5f6ccefaa5ccc9f0d1f7283d4 restores explicit "Not quite." cue in shared Identify retry feedback while retaining concise read-right/read-up instruction. Existing test assertion retained. 27c47ff244a8af3503219739f8971d8a68f40820 adds HomeNavigationTest.interactiveGridGuideAllowsRetryDismissAndReopen: open Trail guide, wrong practice cell 1133, correct 1234, assert both feedback messages, dismiss and reopen, verify gameplay remains available. New code/test not yet accepted. Expected 78 Android tests if suite otherwise unchanged.
+- Next check consolidated CI and diagnose any failures; add visual guide capture and verify small-screen/landscape/font scaling and help access across modes. Explicit rotation and live-save isolation tests still needed; independent newcomer comprehension playtest remains a release gate. Then GH47-D generated Quick Play, GH47-E feedback/ambient motion, GH47-F audio, GH47-G Beta 1 readiness.
+- Actual map pixel review, installed launcher verification and QA609 provenance reconciliation outstanding. No player save keys, answers, signer/package, historical entitlements or published catalog modified. No merge, release, migration, coastal publication or networking change authorized. Continue direct GitHub implementation; avoid unnecessary handoffs.
+
+## Historical checkpoint — GH-V47-C1D
 
 - GH47-C1C checkpoint 0691d1d1c07d08e07fc4448a968d6d1a47354138: QA635 workflow 46589993023 in progress when checked; Coastal artwork 46589993011 passed. QA623 remains last confirmed fully green baseline.
 - GH47-C1D d42264a9bec2cf5b4ea0d12011cce1c85de78572 changes HuntUi.kt GridReadingExample from static highlighted cell to optional interactive fictional 1234 exercise. Nine 48dp clickable cells with button roles, descriptive semantics and unique guideExampleCell_ tags; immediate selected/correct feedback under guideExampleFeedback; rememberSaveable selection within guide, no live save keys or progression changes. Added brief drag/pinch/zoom/See all explanation to existing dismissible guide. No mandatory practice gate.
