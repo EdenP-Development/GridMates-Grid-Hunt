@@ -207,7 +207,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                     if (answer == active.reference) {
                         step += 1; answer = ""; selected = null; hint = 0; feedback = "Found it!"
                         persistStep()
-                    } else { hint = 0; feedback = "Not quite. Try another code." }
+                    } else { hint = 0; feedback = "Check the square containing the target. Read its left edge, then its bottom edge." }
                     }
                 }
                 OutlinedTextField(value = answer, onValueChange = { answer = it.filter { c -> c in '0'..'9' }.take(4) },
@@ -253,7 +253,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                     if (map.landmark(answer)?.cell == active) {
                         step += 1; answer = ""; selected = null; hint = 0; feedback = "Found it!"
                         persistStep()
-                    } else feedback = "Not quite. Look inside the square."
+                    } else feedback = "Find the clue’s square again and match the symbol inside it."
                 }, enabled = answer.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("customIdentifyCheck")) { Text("Check find") }
             } else HuntControlPanel(step, targets.size, selected, feedback, hint, false,
                 onMove = { dx,dy ->
@@ -269,7 +269,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                     if (selected == active.reference) {
                         step += 1; selected = null; hint = 0; feedback = "Found it! On to the next square."
                         persistStep()
-                    } else { hint = 0; feedback = "Not quite. Try another square." }
+                    } else { hint = 0; feedback = "Read the first two digits along the bottom, then the last two up the side. Pick above-right." }
                 }, actionLabel = "Try this square")
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
