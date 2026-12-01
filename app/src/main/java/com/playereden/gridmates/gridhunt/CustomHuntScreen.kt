@@ -72,6 +72,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
     fun instruction(type: String) = when(type) { "gold" -> "Read the gold dot’s square."; "identify" -> "Which landmark is there?"; "checklist" -> "Find the landmark and read its square."; else -> "Tap the matching square." }
     var feedback by rememberSaveable { mutableStateOf(instruction(if (mode == "mixed") mixed.getOrNull(step)?.type ?: "grid" else mode)) }
     var showGuide by rememberSaveable { mutableStateOf(false) }
+    var showReadingGuide by rememberSaveable { mutableStateOf(false) }
     var hint by rememberSaveable { mutableIntStateOf(0) }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     var camera by remember { mutableStateOf<MapCamera?>(null) }
@@ -126,6 +127,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
         playing = true
         fit()
     }
+    if (showReadingGuide) GridReadingGuide { showReadingGuide = false }
     if (showGuide) {
         if (woodland) WoodlandMapGuideDialog(mapLook = mapLook, onDismiss = { showGuide = false })
         else CoastalMapGuideDialog(mapLook, onDismiss = { showGuide = false })
@@ -144,9 +146,11 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(if (quickMode == null) "Custom Play" else "Quick Play", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink,
                 modifier = Modifier.weight(1f))
+            if (playing && quickMode != null) TextButton(onClick = { showReadingGuide = true },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("generatedReadingGuide")) { Text("How to") }
             if (playing) HuntToolButton(ExplorerTool.GUIDE, Modifier.size(48.dp).testTag("customGuide"), { showGuide = true })
             TextButton(onClick = { if (playing) playing = false else onHome() },
-                modifier = Modifier.testTag("customBack")) { Text(if (playing) "Setup" else "Back") }
+                modifier = Modifier.testTag("customBack")) { Text(if (playing && quickMode == null) "Setup" else "Back") }
         }
         if (!playing) {
             Column(Modifier.weight(1f).journalScroll(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -202,6 +206,21 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             val landmark = if (objectiveMode == "checklist") map.landmarks.firstOrNull { it.cell == active } else null
             val prompt: @Composable () -> Unit = {
             if (active != null) {
+                if (quickMode != null) {
+                    Text("$step of ${targets.size} discoveries found", color = Forest,
+                        fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
+                        modifier = Modifier.testTag("generatedQuickProgress"))
+                    LinearProgressIndicator(progress = { step.toFloat() / targets.size },
+                        modifier = Modifier.fillMaxWidth().height(5.dp).testTag("generatedQuickProgressBar"),
+                        color = Forest, trackColor = androidx.compose.ui.graphics.Color(0xFFE0E5D8))
+                    Text(when (objectiveMode) {
+                        "gold" -> "Find the gold dot and enter its square’s code."
+                        "checklist" -> "Find the pictured landmark and enter its square’s code."
+                        "identify" -> "Find the given square and choose the matching landmark."
+                        else -> "Read right, then up. Select the matching square."
+                    }, color = Muted, fontSize = 12.sp,
+                        modifier = Modifier.testTag("generatedQuickActionHelp"))
+                }
                 if (objectiveMode == "gold") Text("Golden spot ${step+1} of ${targets.size}", color = Forest, fontWeight = FontWeight.Bold)
                 else if (objectiveMode == "identify") Text("Which landmark is at ${active.reference}? · ${step+1}/${targets.size}", fontWeight = FontWeight.Bold, color = Forest)
                 else if (objectiveMode == "checklist") {
@@ -304,7 +323,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                 onUndo = { selected = null }, onHint = { hint = (hint+1).coerceAtMost(2) }, onFit = ::fit,
                 onCheck = {
                     if (selected == active.reference) {
-                        if (advanceStep()) { selected = null; hint = 0; feedback = "Found it! On to the next square." }
+                        if (advanceStep()) { selected = null; hint = 0; feedback = if (quickMode != null) "Found it!" else "Found it! On to the next square." }
                     } else { hint = 0; feedback = "Read the first two digits along the bottom, then the last two up the side. Pick above-right." }
                 }, actionLabel = "Try this square")
             }
