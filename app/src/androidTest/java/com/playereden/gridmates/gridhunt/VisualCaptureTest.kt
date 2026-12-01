@@ -318,6 +318,14 @@ class VisualCaptureTest {
         capture("02_trail_treasures.png")
         compose.onNodeWithTag("mapLookToggle").assertDoesNotExist()
         capture("03_trail_unobstructed_map.png")
+        // Fictional tutorial selections do not advance the live trail.
+        compose.onNodeWithContentDescription("Show or hide grid reading guide").performClick()
+        compose.onNodeWithTag("guideExampleCell_1133").performScrollTo().performClick()
+        capture("42_grid_guide_retry.png")
+        compose.onNodeWithTag("guideExampleCell_1234").performScrollTo().performClick()
+        capture("43_grid_guide_success.png")
+        dismissGuide()
+        compose.onNodeWithTag("checkChapter").assertExists()
 
         compose.onNodeWithTag("chapterHome").performClick()
         openQuickIfAtHome()
