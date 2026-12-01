@@ -34,18 +34,27 @@ internal fun CustomHuntScreen(mapLook: MapLook, onLook: (MapLook) -> Unit, onHom
 }
 
 @Composable
-private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit, map: ExplorationMap) {
+internal fun GeneratedQuickPlayScreen(mode: String, mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit,
+    map: ExplorationMap = ExplorationMaps.woodland) {
+    require(mode in QuickPlaySessions.modes)
+    key(map.id, map.revision, mode) { MapCustomHuntContent(mapLook, onLook, onHome, map, mode) }
+}
+
+@Composable
+private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit, map: ExplorationMap, quickMode: String? = null) {
     val woodland = map == ExplorationMaps.woodland
     val generator = remember(map) { MapHuntGenerator(map) }
     val scene = if (woodland) publishedMapScene(map,mapLook) else coastalTerrainDraftScene(map,mapLook)
     val context = LocalContext.current
-    val prefs = remember(context,map) { if (woodland) context.getSharedPreferences("gridhunt_custom_v1", Context.MODE_PRIVATE) else null }
-    val store = remember(context,map) { if (woodland) null else WorldHuntStore(context,map) }
+    val quickStore = remember(context, map, quickMode) { quickMode?.let { QuickPlayStore(context, map, it) } }
+    val quickInitial = remember(quickStore) { quickStore?.read() }
+    val prefs = remember(context,map,quickMode) { if (woodland && quickMode == null) context.getSharedPreferences("gridhunt_custom_v1", Context.MODE_PRIVATE) else null }
+    val store = remember(context,map) { if (woodland || quickMode != null) null else WorldHuntStore(context,map) }
     val initial = remember(store) { store?.read() }
-    val restored = (initial as? WorldHuntStore.ReadResult.Ready)?.session
-    var invalidSession by remember { mutableStateOf(initial == WorldHuntStore.ReadResult.Invalid) }
+    val restored = (quickInitial as? QuickPlayStore.ReadResult.Ready)?.session ?: (initial as? WorldHuntStore.ReadResult.Ready)?.session
+    var invalidSession by remember { mutableStateOf(initial == WorldHuntStore.ReadResult.Invalid || quickInitial == QuickPlayStore.ReadResult.Invalid) }
     var count by rememberSaveable { mutableIntStateOf((prefs?.savedInt("count", 3) ?: restored?.codes?.split(",")?.size ?: 3).let { if ((prefs?.savedString("mode", "grid") ?: restored?.mode ?: "grid") == "mixed" && it !in generator.mixedLengths) 6 else if (it in generator.lengths) it else 3 }) }
-    var mode by rememberSaveable { mutableStateOf((prefs?.savedString("mode", "grid") ?: restored?.mode ?: "grid")?.takeIf { it in listOf("grid", "gold", "identify", "checklist", "mixed") } ?: "grid") }
+    var mode by rememberSaveable { mutableStateOf((prefs?.savedString("mode", "grid") ?: restored?.mode ?: quickMode ?: "grid")?.takeIf { it in listOf("grid", "gold", "identify", "checklist", "mixed") } ?: "grid") }
     var nextMode by rememberSaveable { mutableStateOf(mode) }
     var answer by rememberSaveable { mutableStateOf("") }
     var codes by rememberSaveable { mutableStateOf(prefs?.savedString("codes", "") ?: restored?.codes ?: "") }
@@ -76,11 +85,35 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             camera = camera?.transform(bounds, viewport.width.toDouble(), viewport.height.toDouble(),
                 PixelPoint(viewport.width/2.0,viewport.height/2.0),PixelPoint(0.0,0.0),scale)
     }
-    fun persistStep() {
+    fun persistCustomStep() {
         if (woodland) prefs!!.edit().putInt("step",step).apply()
         else check(store!!.apply(MapHuntSession(map.id,map.revision,mode,codes,kinds,step)))
     }
-    fun start() {
+    fun advanceStep(): Boolean {
+        if (quickStore != null) {
+            val expected = MapHuntSession(map.id,map.revision,mode,codes,kinds,step)
+            val next = quickStore.advance(expected)
+            if (next == null) {
+                feedback = "Progress could not be saved. Please try again."
+                return false
+            }
+            step = next.step
+        } else {
+            step += 1
+            persistCustomStep()
+        }
+        return true
+    }
+    fun start(confirmed: Boolean = false) {
+        if (quickStore != null) {
+            val fresh = quickStore.startFresh(confirmed)
+            if (fresh == null) { feedback = "Could not start a new session. Your saved hunt is unchanged."; return }
+            codes = fresh.codes; kinds = fresh.kinds; mode = fresh.mode; step = fresh.step
+            selected = null; answer = ""; hint = 0
+            feedback = instruction(if (mode == "mixed") generator.restoreMixed(codes,kinds).first().type else mode)
+            invalidSession = false; playing = true; fit()
+            return
+        }
         val previous = targets.toSet()
         val generated = if (nextMode == "mixed") generator.generateFreshMixed(count, previous) else emptyList()
         kinds = generated.joinToString(",") { it.type }
@@ -100,8 +133,8 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
     if (replaceHunt) AlertDialog(
         onDismissRequest = { replaceHunt = false },
         title = { Text("Start a new hunt?") },
-        text = { Text(if (invalidSession) "This saved hunt could not be restored. Replace it with a new hunt?" else "Your unfinished custom hunt will be replaced.") },
-        confirmButton = { TextButton(onClick = { replaceHunt = false; start() },
+        text = { Text(if (invalidSession) "This saved hunt could not be restored. Replace it with a new hunt?" else "Your unfinished hunt will be replaced.") },
+        confirmButton = { TextButton(onClick = { replaceHunt = false; start(true) },
             modifier = Modifier.testTag("customConfirmReplace")) { Text("New hunt") } },
         dismissButton = { TextButton(onClick = { replaceHunt = false },
             modifier = Modifier.testTag("customCancelReplace")) { Text("Keep hunt") } }
@@ -109,7 +142,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
     Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding().imePadding()
         .padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Custom Play", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink,
+            Text(if (quickMode == null) "Custom Play" else "Quick Play", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink,
                 modifier = Modifier.weight(1f))
             if (playing) HuntToolButton(ExplorerTool.GUIDE, Modifier.size(48.dp).testTag("customGuide"), { showGuide = true })
             TextButton(onClick = { if (playing) playing = false else onHome() },
@@ -120,6 +153,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                 if (woodland) WoodlandPostcard(Modifier.fillMaxWidth().height(96.dp))
                 else Text(map.name, fontWeight = FontWeight.Bold, color = Forest)
                 if (invalidSession) Text("Saved hunt could not be restored. It has not been changed.", color = Forest)
+                if (quickMode == null) {
                 Text("Choose your puzzle", fontWeight = FontWeight.Bold, color = Ink, fontSize = 16.sp)
                 Text(if (woodland) "Make a fresh woodland adventure at your own pace." else "Make a fresh coastal adventure at your own pace.", color = Muted, fontSize = 12.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -144,6 +178,11 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                             label = { Text(n.toString(), modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }, colors = customChipColors(), modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("customLength_$n"))
                     }
                 }
+                } else {
+                    Text(when (quickMode) { "grid" -> "Trail Treasures"; "gold" -> "Golden Spots"; "identify" -> "What’s at This Grid?"; "checklist" -> "Treasure Checklist"; else -> "Mixed Expedition" }, fontWeight = FontWeight.Bold, color = Ink)
+                    Text("A fresh short hunt, at your own pace.", color = Muted)
+                    Text(feedback, color = Muted, fontSize = 12.sp)
+                }
                 if (targets.isNotEmpty() && step < targets.size) {
                     OutlinedButton(onClick = { playing = true }, shape = JournalActionShape, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("customResume")) {
                         Text("Resume · " + (when(mode) { "gold" -> "Golden Spots"; "identify" -> "Landmark Identification"; "checklist" -> "Treasure Checklist"; "mixed" -> "Mixed Expedition"; else -> "Trail Treasures" }) + " · $step/${targets.size}")
@@ -152,7 +191,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                 Button(onClick = { if (invalidSession || (targets.isNotEmpty() && step < targets.size)) replaceHunt = true else start() }, shape = JournalActionShape, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("customStart")) {
                     Text("New hunt")
                 }
-                Text("Each new hunt chooses a fresh set of discoveries. Existing Adventure and Quick Play progress stays separate.", color = Muted, fontSize = 11.sp)
+                Text(if (quickMode == null) "Each new hunt chooses a fresh set of discoveries. Existing Adventure and Quick Play progress stays separate." else "Your Adventure and Custom Play progress stays separate.", color = Muted, fontSize = 11.sp)
             }
         } else if (targets.isEmpty()) {
             Text("This hunt could not be restored.", color = Forest)
@@ -205,8 +244,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                         focusManager.clearFocus()
 
                     if (answer == active.reference) {
-                        step += 1; answer = ""; selected = null; hint = 0; feedback = "Found it!"
-                        persistStep()
+                        if (advanceStep()) { answer = ""; selected = null; hint = 0; feedback = "Found it!" }
                     } else { hint = 0; feedback = "Check the square containing the target. Read its left edge, then its bottom edge." }
                     }
                 }
@@ -251,8 +289,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                 }
                 Button(shape = JournalActionShape, onClick = {
                     if (map.landmark(answer)?.cell == active) {
-                        step += 1; answer = ""; selected = null; hint = 0; feedback = "Found it!"
-                        persistStep()
+                        if (advanceStep()) { answer = ""; selected = null; hint = 0; feedback = "Found it!" }
                     } else feedback = "Find the clue’s square again and match the symbol inside it."
                 }, enabled = answer.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("customIdentifyCheck")) { Text("Check find") }
             } else HuntControlPanel(step, targets.size, selected, feedback, hint, false,
@@ -267,8 +304,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                 onUndo = { selected = null }, onHint = { hint = (hint+1).coerceAtMost(2) }, onFit = ::fit,
                 onCheck = {
                     if (selected == active.reference) {
-                        step += 1; selected = null; hint = 0; feedback = "Found it! On to the next square."
-                        persistStep()
+                        if (advanceStep()) { selected = null; hint = 0; feedback = "Found it! On to the next square." }
                     } else { hint = 0; feedback = "Read the first two digits along the bottom, then the last two up the side. Pick above-right." }
                 }, actionLabel = "Try this square")
             }
