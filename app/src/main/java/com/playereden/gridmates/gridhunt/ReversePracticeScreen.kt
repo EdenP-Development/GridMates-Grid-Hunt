@@ -315,7 +315,7 @@ private fun ReverseHeader(onBack: () -> Unit) {
             }
         }
         Text(
-            "Find its four-digit map code", fontSize = 11.sp,
+            "Read the gold dot’s square", fontSize = 11.sp,
             color = Muted, maxLines = 1
         )
     }
@@ -359,7 +359,7 @@ private fun ReverseControls(
         }
     }
     Text(
-        if (finished) "Every golden spot found!" else "Find the gold dot. Which square is it in?",
+        if (finished) "Every golden spot found!" else "Find the gold dot. Enter the numbers on its square’s left and bottom edges, in that order.",
         color = Forest, fontWeight = FontWeight.SemiBold, fontSize = 12.sp
     )
     LinearProgressIndicator(
