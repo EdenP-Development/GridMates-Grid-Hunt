@@ -8,6 +8,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.playereden.gridhunt.core.ExplorationMaps
@@ -161,8 +164,13 @@ class GeneratedQuickPlayTest {
                     }
                     "gold", "checklist" -> {
                         val prefix = if (kind == "gold") "customGold" else "customChecklist"
-                        compose.onNodeWithTag(prefix + "Input").performTextReplacement(code)
-                        compose.onNodeWithTag(prefix + "Check").performClick()
+                        val input = compose.onNodeWithTag(prefix + "Input")
+                        input.performTextReplacement(code)
+                        input.assertTextContains(code)
+                        compose.onNodeWithTag(prefix + "Check").assertIsEnabled()
+                        // The IME Done action and the visible button share submitCode.
+                        // Avoid tapping a control while the first keyboard resize is settling.
+                        input.performImeAction()
                     }
                     "identify" -> {
                         compose.onNodeWithTag("customIdentify_${ids.getValue(code)}").performClick()
