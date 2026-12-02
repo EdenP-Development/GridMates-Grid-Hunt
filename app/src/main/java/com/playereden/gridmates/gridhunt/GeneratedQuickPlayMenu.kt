@@ -14,7 +14,7 @@ import com.playereden.gridhunt.core.ExplorationMaps
 
 /** QA-only entry point. Legacy authored progress is not displayed as generated progress. */
 @Composable
-internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit, onClassic: () -> Unit) {
+internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit, onClassic: () -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
         .journalScroll().padding(16.dp).testTag("generatedQuickMenu"),
@@ -53,6 +53,10 @@ internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit
         OutlinedButton(onClick = onClassic, shape = JournalActionShape,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("generatedClassicHunts")) {
             Text("Open original hunts")
+        }
+        OutlinedButton(onClick = onSettings, shape = JournalActionShape,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("generatedQuickSettings")) {
+            Text("Settings")
         }
         Text("Each mode keeps its own progress. Existing adventures and custom hunts are unchanged.",
             color = Muted, fontSize = 12.sp)
