@@ -1,6 +1,14 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-D5G
+## Authoritative current checkpoint — GH-V47-D6B
+
+- QA667 workflow 46789074488 and artwork 46789074598 passed on D5G checkpoint d986df3ad501c86832c9b37ac70fa1ff0443b390. QA670 workflow 46804112731 and artwork 46804112753 passed on D6 commit d9134fe16682b6eb142c1de6e11f4e25063137b3; latest fully green baseline includes generated-first navigation staging and signed save upgrade.
+- D6 9a53c35f037326ce1e055e5c202f20fb28c6bf1c adds QA-only staged generatedFirst activity-state flag via openGeneratedFirst, Home routes to generatedQuick when enabled, dedicated originalQuick route/title/returnHub, correct Back and Settings origin; no permanent preferences or public routing change. 5ef3013b6337d3b9de2ae85b074ed30474ae7668 adds generated menu Settings; d9134fe16682b6eb142c1de6e11f4e25063137b3 tests staged navigation and recreation, original access and exact save preservation. QA670 passed.
+- D6B 8a8903b11b0668df0ab0bea5a3e32733a8c7764b extends staged navigation test with Settings round trips from both menus and system Back from each of five authored puzzles; handles first-time grid guide if visible, checks original menu and retained prefs. Authored, not yet executed. Potential guide dismissal/first-open side effects require inspection if failures occur; do not weaken preservation assertions without evidence.
+- Next D6C: check newest CI, inspect actual generated screenshot artifacts if accessible, confirm visible back/finish routes and keyboard button behavior, font scale, then plan public generated-first route with explicit legacy test adaptation and no save migration. Maintain QA gate until readiness. Existing generated menu remains QA preview, no public release.
+- Outstanding actual screenshot pixels, installed launcher label, QA609 provenance, physical novice comprehension and font scaling. Then GH47-E tactile feedback, transitions and optional ambient animation, GH47-F audio, GH47-G release readiness. No merge, release, migration, coastal publication, signing/package/network changes authorized. Keep GitHub handoff current.
+
+## Historical checkpoint — GH-V47-D5G
 
 - QA664 workflow 46777174241 on D5F checkpoint 065ea752def54d2fce1f5b0b16464402762ca1a4 and Coastal artwork 46777174257 fully passed. Latest green baseline includes generated progress/help/tutorial isolation, all five generated modes, rotation acceptance, 49 mandatory screenshots, signed APK upgrade. Actual screenshot pixels not yet inspected; visible Checklist button after keyboard resize and font scaling remain physical acceptance concerns.
 - D5G dc92a74ff745326bb4c274af3d348498f8c48a32 adds Original hunts section in GeneratedQuickPlayMenu with explicit callback; 7f37fe24f44b3280733daa45b6d7e059b8426849 wires callback to existing authored quick screen. Original saves and counters unchanged; generated sessions remain QA-only. 4c5aa3d3f30681e99a790b9061775e7a8635981e tests round-trip original menu access and unchanged five authored preference snapshots. These commits not yet compiled/executed.
