@@ -176,6 +176,11 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
           disable-animations: true
           script: |
+            # On disposable QA devices only: stop the unrelated Pixel Launcher
+            # before launching instrumentation. Do not suppress app ANRs or errors.
+            adb shell am force-stop com.google.android.apps.nexuslauncher
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
             chmod +x gradlew
             ./gradlew :app:connectedDebugAndroidTest --no-daemon --max-workers=2 --console=plain
             # Pull genuine on-emulator screenshots created by VisualCaptureTest.
@@ -290,7 +295,11 @@ jobs:
           profile: pixel_5
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
           disable-animations: true
-          script: bash -o pipefail -c 'python3 scripts/verify_save_upgrade.py upgrade-baseline/GridHunt-VisionLab-QA.apk upgrade-candidate/GridHunt-VisionLab-QA.apk 2>&1 | tee save-upgrade-result.txt'
+          script: |
+            adb shell am force-stop com.google.android.apps.nexuslauncher
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
+            bash -o pipefail -c 'python3 scripts/verify_save_upgrade.py upgrade-baseline/GridHunt-VisionLab-QA.apk upgrade-candidate/GridHunt-VisionLab-QA.apk 2>&1 | tee save-upgrade-result.txt'
       - name: Preserve upgrade evidence
         if: always()
         uses: actions/upload-artifact@v4
