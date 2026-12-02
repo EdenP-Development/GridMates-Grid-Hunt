@@ -3,6 +3,7 @@ package com.playereden.gridmates.gridhunt
 import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -261,6 +262,9 @@ class GeneratedQuickPlayTest {
         tap("openQuickPlay")
         tap("openGeneratedFirst")
         compose.onNodeWithTag("generatedQuickMenu").assertExists()
+        tap("generatedQuickSettings")
+        tap("settingsBack")
+        compose.onNodeWithTag("generatedQuickMenu").assertExists()
         tap("generatedClassicHunts")
         compose.onNodeWithText("Original hunts").assertExists()
         compose.onNodeWithTag("openChapter").assertExists()
@@ -268,6 +272,21 @@ class GeneratedQuickPlayTest {
         compose.onNodeWithTag("openTreasure").assertExists()
         compose.onNodeWithTag("openIdentify").assertExists()
         compose.onNodeWithTag("openExpedition").performScrollTo().assertExists()
+        tap("quickSettings")
+        tap("settingsBack")
+        compose.onNodeWithText("Original hunts").assertExists()
+        // Exercise system Back from each real authored puzzle, including any
+        // first-time guide overlay. Do not solve or restart existing hunts.
+        listOf("openChapter", "openReverse", "openTreasure", "openIdentify", "openExpedition").forEach { tag ->
+            tap(tag)
+            if (compose.onAllNodesWithTag("dismissGridGuide").fetchSemanticsNodes().isNotEmpty()) {
+                compose.onNodeWithTag("dismissGridGuide").performClick()
+            }
+            compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            compose.waitForIdle()
+            compose.onNodeWithText("Original hunts").assertExists()
+            compose.onNodeWithTag("openChapter").assertExists()
+        }
         tap("quickBack")
         compose.onNodeWithTag("generatedQuickMenu").assertExists()
         tap("generatedQuickBack")
