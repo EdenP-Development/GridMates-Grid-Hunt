@@ -229,4 +229,25 @@ class GeneratedQuickPlayTest {
         }
     }
 
+
+    @Test fun originalHuntsRemainAccessibleFromGeneratedMenu() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val names = listOf("gridhunt_first_bearings_v1", "gridhunt_reverse_v1",
+            "gridhunt_treasure_checklist_v1", "gridhunt_identify_v1", "gridhunt_mixed_woodland_v1")
+        val prefs = names.map { context.getSharedPreferences(it, Context.MODE_PRIVATE) }
+        val before = prefs.map { it.all.toMap() }
+        fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
+        tap("openQuickPlay")
+        tap("openGeneratedQuick")
+        tap("generatedClassicHunts")
+        compose.onNodeWithTag("openChapter").assertExists()
+        compose.onNodeWithTag("openReverse").assertExists()
+        compose.onNodeWithTag("openTreasure").assertExists()
+        compose.onNodeWithTag("openIdentify").assertExists()
+        compose.onNodeWithTag("openExpedition").performScrollTo().assertExists()
+        tap("openGeneratedQuick")
+        compose.onNodeWithTag("generatedQuickMenu").assertExists()
+        assertEquals(before, prefs.map { it.all.toMap() })
+    }
+
 }
