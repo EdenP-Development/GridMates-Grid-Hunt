@@ -44,8 +44,16 @@ class VisualCaptureTest {
         // this delay runs only in visual QA, never in the shipped game.
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
         android.os.SystemClock.sleep(500L)
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        // Reject screenshots obscured by a system ANR or another foreground app.
+        // Compose semantics alone can remain available behind a system dialog.
+        val foreground = automation.rootInActiveWindow
+        val foregroundPackage = foreground?.packageName?.toString()
+        check(foregroundPackage == target.packageName) {
+            "Visual evidence $filename blocked by foreground window: $foregroundPackage"
+        }
         val image = requireNotNull(
-            InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            automation.takeScreenshot()
         ) { "Emulator screenshot was unavailable" }
         // App-specific external files disappear when Gradle uninstalls the test
         // app. Save into public Pictures through MediaStore instead so adb can
