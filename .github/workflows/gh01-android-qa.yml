@@ -230,6 +230,8 @@ jobs:
             test -s vision-screenshots/45_generated_quick_gold.png
             test -s vision-screenshots/46_generated_quick_resume.png
             test -s vision-screenshots/47_generated_quick_finish.png
+            test -s vision-screenshots/48_generated_quick_landscape.png
+            test -s vision-screenshots/49_generated_quick_rotated_portrait.png
       - name: Publish Android instrumentation results
         if: always()
         uses: actions/upload-artifact@v4
