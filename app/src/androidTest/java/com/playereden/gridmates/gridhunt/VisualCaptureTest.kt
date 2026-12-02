@@ -464,6 +464,36 @@ class VisualCaptureTest {
                 compose.waitForIdle()
             }
             solve(codes.first())
+            compose.activityRule.scenario.onActivity {
+                it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            }
+            compose.waitUntil(10_000) {
+                target.resources.configuration.orientation ==
+                    android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            }
+            compose.waitForIdle()
+            compose.onNodeWithTag("customWideLayout").assertExists()
+            compose.onNodeWithTag("generatedQuickProgress").assertExists()
+            org.junit.Assert.assertEquals(session.copy(step = 1),
+                (store.read() as QuickPlayStore.ReadResult.Ready).session)
+            capture("48_generated_quick_landscape.png")
+            compose.onNodeWithTag("generatedReadingGuide").performClick()
+            compose.onNodeWithTag("guideExampleCell_1234").performScrollTo().performClick()
+            compose.onNodeWithTag("dismissGridGuide").performClick()
+            org.junit.Assert.assertEquals(session.copy(step = 1),
+                (store.read() as QuickPlayStore.ReadResult.Ready).session)
+            compose.activityRule.scenario.onActivity {
+                it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
+            compose.waitUntil(10_000) {
+                target.resources.configuration.orientation ==
+                    android.content.res.Configuration.ORIENTATION_PORTRAIT
+            }
+            compose.waitForIdle()
+            compose.onNodeWithTag("customMap").assertExists()
+            org.junit.Assert.assertEquals(session.copy(step = 1),
+                (store.read() as QuickPlayStore.ReadResult.Ready).session)
+            capture("49_generated_quick_rotated_portrait.png")
             compose.onNodeWithTag("customBack").performClick()
             compose.onNodeWithTag("customBack").performClick()
             compose.onNodeWithTag("generatedQuick_gold").performScrollTo()
@@ -477,6 +507,9 @@ class VisualCaptureTest {
             compose.onNodeWithTag("finishHome").performClick()
             compose.onNodeWithText("3/3 found · Complete").assertExists()
         } finally {
+            compose.activityRule.scenario.onActivity {
+                it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
             val edit = prefs.edit().clear()
             original.forEach { (key, value) ->
                 when (value) {
