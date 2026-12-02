@@ -250,4 +250,35 @@ class GeneratedQuickPlayTest {
         assertEquals(before, prefs.map { it.all.toMap() })
     }
 
+
+    @Test fun generatedFirstNavigationPreservesOriginalRoutesAndSettings() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val names = listOf("gridhunt_first_bearings_v1", "gridhunt_reverse_v1",
+            "gridhunt_treasure_checklist_v1", "gridhunt_identify_v1", "gridhunt_mixed_woodland_v1")
+        val prefs = names.map { context.getSharedPreferences(it, Context.MODE_PRIVATE) }
+        val before = prefs.map { it.all.toMap() }
+        fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
+        tap("openQuickPlay")
+        tap("openGeneratedFirst")
+        compose.onNodeWithTag("generatedQuickMenu").assertExists()
+        tap("generatedClassicHunts")
+        compose.onNodeWithText("Original hunts").assertExists()
+        compose.onNodeWithTag("openChapter").assertExists()
+        compose.onNodeWithTag("openReverse").assertExists()
+        compose.onNodeWithTag("openTreasure").assertExists()
+        compose.onNodeWithTag("openIdentify").assertExists()
+        compose.onNodeWithTag("openExpedition").performScrollTo().assertExists()
+        tap("quickBack")
+        compose.onNodeWithTag("generatedQuickMenu").assertExists()
+        tap("generatedQuickBack")
+        tap("openQuickPlay")
+        compose.onNodeWithTag("generatedQuickMenu").assertExists()
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("generatedQuickMenu").assertExists()
+        tap("generatedQuickBack")
+        tap("openQuickPlay")
+        compose.onNodeWithTag("generatedQuickMenu").assertExists()
+        assertEquals(before, prefs.map { it.all.toMap() })
+    }
+
 }
