@@ -319,7 +319,7 @@ private fun GridHuntScreen() {
         }
         "generatedQuick" -> if (expandedPlaytestEnabled) {
             GeneratedQuickPlayMenu(onMode = { generatedMode = it; screen = "generatedQuickSession" },
-                onBack = { screen = "quick" })
+                onBack = { screen = "quick" }, onClassic = { screen = "quick" })
         } else { LaunchedEffect(Unit) { screen = "quick" } }
         "generatedQuickSession" -> if (expandedPlaytestEnabled) {
             GeneratedQuickPlayScreen(generatedMode, mapLook, { _ -> }, { screen = "generatedQuick" })
