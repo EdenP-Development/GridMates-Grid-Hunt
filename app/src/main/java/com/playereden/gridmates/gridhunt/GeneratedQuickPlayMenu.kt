@@ -14,7 +14,7 @@ import com.playereden.gridhunt.core.ExplorationMaps
 
 /** QA-only entry point. Legacy authored progress is not displayed as generated progress. */
 @Composable
-internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit) {
+internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit, onClassic: () -> Unit) {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
         .journalScroll().padding(16.dp).testTag("generatedQuickMenu"),
@@ -45,6 +45,14 @@ internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit
                     Text(detail, color = Muted, fontSize = 12.sp)
                 }
             }
+        }
+        HorizontalDivider()
+        Text("Original hunts", color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Text("Revisit the original handcrafted puzzles and their saved discoveries.",
+            color = Muted, fontSize = 12.sp)
+        OutlinedButton(onClick = onClassic, shape = JournalActionShape,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("generatedClassicHunts")) {
+            Text("Open original hunts")
         }
         Text("Each mode keeps its own progress. Existing adventures and custom hunts are unchanged.",
             color = Muted, fontSize = 12.sp)
