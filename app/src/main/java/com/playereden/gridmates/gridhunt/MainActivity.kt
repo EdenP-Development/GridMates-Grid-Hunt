@@ -156,20 +156,19 @@ private fun GridHuntScreen() {
             .putBoolean("haptics", hapticsEnabled).apply()
     }
     // Preserve the originating hub when returning from a puzzle.
-    var returnHub by rememberSaveable { mutableStateOf("quick") }
+    var returnHub by rememberSaveable { mutableStateOf("originalQuick") }
     var settingsOrigin by rememberSaveable { mutableStateOf("home") }
     var generatedMode by rememberSaveable { mutableStateOf("grid") }
-    var generatedFirst by rememberSaveable { mutableStateOf(false) }
     val expandedPlaytestEnabled = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && context.packageName == "com.playereden.gridmates.gridhunt.qa"
     val goBack = {
         screen = when (screen) {
             "settings" -> settingsOrigin
             "generatedQuickSession" -> "generatedQuick"
-            "generatedQuick" -> if (generatedFirst) "home" else "quick"
-            "originalQuick" -> "generatedQuick"
+            "generatedQuick" -> "home"
+            "originalQuick", "quick" -> "generatedQuick"
             "expandedAdventure" -> "adventureChoice"
             "adventureChoice" -> "home"
-            "quick", "adventure", "custom", "academy", "atlas" -> "home"
+            "adventure", "custom", "academy", "atlas" -> "home"
             else -> returnHub
         }
     }
@@ -195,7 +194,7 @@ private fun GridHuntScreen() {
         "home" -> ExplorerDeskHome(
             worldProgress = GridHuntCampaign.registry.worldProgress(GridHuntCampaign.littleWoodlandId, campaignSnapshot),
             onAdventure = { screen = if (expandedPlaytestEnabled) "adventureChoice" else "adventure" },
-            onQuickPlay = { screen = if (generatedFirst && expandedPlaytestEnabled) "generatedQuick" else "quick" },
+            onQuickPlay = { screen = "generatedQuick" },
             onCustom = { screen = "custom" },
             onAcademy = { screen = "academy" },
             onSettings = { settingsOrigin = "home"; screen = "settings" },
@@ -319,15 +318,12 @@ private fun GridHuntScreen() {
                 }) else null
             )
         }
-        "generatedQuick" -> if (expandedPlaytestEnabled) {
-            GeneratedQuickPlayMenu(onMode = { generatedMode = it; screen = "generatedQuickSession" },
-                onBack = { screen = if (generatedFirst) "home" else "quick" },
-                onClassic = { screen = if (generatedFirst) "originalQuick" else "quick" },
-                onSettings = { settingsOrigin = "generatedQuick"; screen = "settings" })
-        } else { LaunchedEffect(Unit) { screen = "quick" } }
-        "generatedQuickSession" -> if (expandedPlaytestEnabled) {
-            GeneratedQuickPlayScreen(generatedMode, mapLook, { _ -> }, { screen = "generatedQuick" })
-        } else { LaunchedEffect(Unit) { screen = "quick" } }
+        "generatedQuick" -> GeneratedQuickPlayMenu(
+            onMode = { generatedMode = it; screen = "generatedQuickSession" },
+            onBack = { screen = "home" },
+            onClassic = { screen = "originalQuick" },
+            onSettings = { settingsOrigin = "generatedQuick"; screen = "settings" })
+        "generatedQuickSession" -> GeneratedQuickPlayScreen(generatedMode, mapLook, { _ -> }, { screen = "generatedQuick" })
         "quick", "originalQuick" -> GridHuntHome(
             mapLook = mapLook,
             onLook = { _ -> },
@@ -352,10 +348,8 @@ private fun GridHuntScreen() {
                 returnHub = screen
                 screen = "expedition"
             },
-            onReturnHome = { screen = if (screen == "originalQuick") "generatedQuick" else "home" },
-            originalOnly = screen == "originalQuick",
-            onGeneratedPreview = if (expandedPlaytestEnabled && screen == "quick") ({ screen = "generatedQuick" }) else null,
-            onGeneratedFirstPreview = if (expandedPlaytestEnabled && screen == "quick") ({ generatedFirst = true; screen = "generatedQuick" }) else null
+            onReturnHome = { screen = "generatedQuick" },
+            originalOnly = true
         )
     }
 }
@@ -372,9 +366,7 @@ private fun GridHuntHome(
     onIdentify: () -> Unit,
     onExpedition: () -> Unit,
     onReturnHome: () -> Unit,
-    onGeneratedPreview: (() -> Unit)? = null,
-    originalOnly: Boolean = false,
-    onGeneratedFirstPreview: (() -> Unit)? = null
+    originalOnly: Boolean = true
 ) {
     val context = LocalContext.current
     val chapterPrefs = remember(context) {
@@ -489,14 +481,6 @@ private fun GridHuntHome(
                     Text("Play", fontWeight = FontWeight.Bold)
                 }
             }
-        }
-        if (onGeneratedPreview != null) OutlinedButton(onClick = onGeneratedPreview,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("openGeneratedQuick")) {
-            Text("Generated Quick Play · QA preview")
-        }
-        if (onGeneratedFirstPreview != null) OutlinedButton(onClick = onGeneratedFirstPreview,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("openGeneratedFirst")) {
-            Text("Try generated-first navigation · QA")
         }
         OutlinedButton(onClick = onSettings,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("quickSettings")) {
