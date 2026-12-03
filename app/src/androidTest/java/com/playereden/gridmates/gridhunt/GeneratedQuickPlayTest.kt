@@ -51,7 +51,6 @@ class GeneratedQuickPlayTest {
         try {
             slots.forEach { assertTrue(it.edit().clear().commit()) }
             tap("openQuickPlay")
-            tap("openGeneratedQuick")
             tap("generatedQuick_gold")
             tap("customStart")
             val first = saved(gold)
@@ -144,7 +143,6 @@ class GeneratedQuickPlayTest {
             assertTrue(slot.edit().clear().commit())
             assertTrue(precision.edit().putBoolean("precise_selection", true).commit())
             tap("openQuickPlay")
-            tap("openGeneratedQuick")
             tap("generatedQuick_$mode")
             tap("customStart")
             val first = saved()
@@ -239,14 +237,13 @@ class GeneratedQuickPlayTest {
         val before = prefs.map { it.all.toMap() }
         fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
         tap("openQuickPlay")
-        tap("openGeneratedQuick")
         tap("generatedClassicHunts")
         compose.onNodeWithTag("openChapter").assertExists()
         compose.onNodeWithTag("openReverse").assertExists()
         compose.onNodeWithTag("openTreasure").assertExists()
         compose.onNodeWithTag("openIdentify").assertExists()
         compose.onNodeWithTag("openExpedition").performScrollTo().assertExists()
-        tap("openGeneratedQuick")
+        tap("quickBack")
         compose.onNodeWithTag("generatedQuickMenu").assertExists()
         assertEquals(before, prefs.map { it.all.toMap() })
     }
@@ -286,7 +283,6 @@ class GeneratedQuickPlayTest {
         val before = prefs.map { it.all.toMap() }
         fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
         tap("openQuickPlay")
-        tap("openGeneratedFirst")
         compose.onNodeWithTag("generatedQuickMenu").assertExists()
         tap("generatedQuickSettings")
         tap("settingsBack")
