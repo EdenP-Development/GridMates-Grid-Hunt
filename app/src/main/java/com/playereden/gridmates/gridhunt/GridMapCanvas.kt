@@ -7,6 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -207,6 +209,19 @@ private fun TrainingMapCanvas(
     val liveOnSelect by rememberUpdatedState(onSelect)
     val liveEnableSelect by rememberUpdatedState(enableSelect)
     val surveyStyle = mapLook == MapLook.SURVEY_TABLE
+    // Only a changed player selection receives a brief accent. Restored
+    // selections and camera-only changes retain their normal appearance.
+    var previousSelection by remember { mutableStateOf(selectedCell) }
+    val selectionPulse = remember { Animatable(0f) }
+    LaunchedEffect(selectedCell, enableSelect) {
+        val changed = selectedCell != previousSelection
+        previousSelection = selectedCell
+        selectionPulse.snapTo(0f)
+        if (enableSelect && changed && selectedCell != null) {
+            selectionPulse.snapTo(1f)
+            selectionPulse.animateTo(0f, tween(180))
+        }
+    }
     Canvas(
         modifier = Modifier
             .fillMaxSize()
@@ -345,6 +360,12 @@ private fun TrainingMapCanvas(
                 val side = (1000 * cam.pixelsPerMeter).toFloat()
                 drawRect(Color(0x66E8BD63), topLeft = tl, size = Size(side, side))
                 drawRect(Color(0xFFE1A947), topLeft = tl, size = Size(side, side), style = Stroke(3.8f))
+                val pulse = selectionPulse.value
+                if (enableSelect && pulse > 0f) {
+                    // Draw inside the selected cell, never reveal an objective.
+                    drawRect(Color(0xFFFFF1C7).copy(alpha = 0.22f * pulse),
+                        topLeft = tl, size = Size(side, side))
+                }
             }
             markerPoint?.let { point ->
                 // Phone QA: the tiny active dot got lost among green tree canopies.
