@@ -1,6 +1,14 @@
 # GridMates: Grid Hunt — current development handoff
 
-## Authoritative current checkpoint — GH-V47-D6D
+## Authoritative current checkpoint — GH-V47-D6E
+
+- QA675 workflow 46859241197 on D6D handoff 7716d237069fcbcdcadc2b94fc27bdb906b9ce5e: core/build 143383845027, signed upgrade 143386261309, artwork 46859240913 passed. Android 143383844399 failed 1/87: generatedFirstNavigationPreservesOriginalRoutesAndSettings compared five initially absent preference records against initialized default zero-progress records after entering real original puzzles. No foreground-window guard failures reported. This supports the launcher mitigation but clean visual evidence remains unverified; screenshot pull was skipped after Gradle failed. QA670 remains last fully green automated baseline, with obstructed visual pixels.
+- D6E bb3715b326577b94b627e7ddac2259ff7c3672b8 strengthens navigation test with valid populated legacy fixtures (trail objective 1, reverse 2, two checklist landmarks, identify 2, mixed 2), exact before/after comparison and restoration in finally. No gameplay save behavior changed. New test not yet executed.
+- D6E 377effa8ca24983f04f70067fb80befda3d7d0d7 revises CI to retain instrumentation exit status, pull screenshots even after instrumentation failure, require all existing screenshot gates and require exit status zero. Upload status evidence alongside screenshots/reports. New workflow not yet executed. Failure evidence is not acceptance.
+- Next D6F: inspect latest CI, correct any real failures, retrieve actual visual archive and inspect clean 44–49 and other key screens. Confirm actual foreground condition, layout and visible button behavior; font scaling/physical playtest still pending. Public generated-first navigation held until appropriate acceptance. Preserve original authored access, save keys and campaign return routes. Do not merge or release.
+- Remaining physical novice comprehension, launcher label, QA609 provenance; GH47-E tactile feedback/transitions/optional environmental animation, GH47-F audio, GH47-G release readiness. No migration, coastal publication, signing/package/network changes authorized. Keep GitHub handoff current and promote visual verification lessons to shared standards when appropriate.
+
+## Historical checkpoint — GH-V47-D6D
 
 - QA670 workflow 46804112731 is last fully green automated baseline, but retrieved UI artifact 15569355841 revealed obstructed generated Quick Play visual evidence: Pixel Launcher isn't responding system dialog across six inspected captures 44–49. Gameplay/upgrade results remain useful; visual acceptance is not established. Do not claim clean visuals based on file existence.
 - D6C 8c2daca1f78720a7f916294edcf0943b55425fe9 adds VisualCaptureTest active-window package validation before taking screenshots; rejects non-Grid-Hunt foreground windows. This is necessary but not sufficient for visual correctness. QA672 workflow 46856654865 was canceled; artwork 46856655090 passed. QA673 workflow 46858925482 in progress at inspection, artwork 46858925447 passed.
