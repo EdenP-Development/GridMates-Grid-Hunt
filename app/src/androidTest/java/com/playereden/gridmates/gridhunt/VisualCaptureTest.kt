@@ -93,6 +93,9 @@ class VisualCaptureTest {
         if (compose.onAllNodesWithTag("openQuickPlay").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithTag("openQuickPlay").performScrollTo().performClick()
         }
+        if (compose.onAllNodesWithTag("generatedClassicHunts").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("generatedClassicHunts").performScrollTo().performClick()
+        }
     }
 
     private fun prepare() {
@@ -183,11 +186,12 @@ class VisualCaptureTest {
         compose.onNodeWithTag("customStart").assertExists()
         capture("18_custom_play_setup.png")
         compose.onNodeWithTag("customBack").performClick()
-        compose.onNodeWithTag("openQuickPlay").performScrollTo().performClick()
+        openQuickIfAtHome()
         compose.onNodeWithTag("openIdentify").assertExists()
         capture("19_compact_quick_play.png")
         // Activity recreation preserves the current route. Return to Home explicitly.
         compose.onNodeWithTag("quickBack").performClick()
+        compose.onNodeWithTag("generatedQuickBack").performClick()
         check(target.getSharedPreferences("gridhunt_mixed_woodland_v1", Context.MODE_PRIVATE)
             .edit().putInt("step", 4).commit())
         compose.activityRule.scenario.recreate()
@@ -279,6 +283,7 @@ class VisualCaptureTest {
         compose.onNodeWithTag("closeJournal").performClick()
         compose.onNodeWithTag("mixedHome").performClick()
         compose.onNodeWithTag("quickBack").performClick()
+        compose.onNodeWithTag("generatedQuickBack").performClick()
         compose.onNodeWithTag("openAdventure").performClick()
         compose.onNodeWithTag("classicAdventure").performClick()
         compose.onNodeWithTag("openAdventureChapter").performClick()
@@ -456,8 +461,7 @@ class VisualCaptureTest {
         val original = prefs.all.toMap()
         try {
             check(prefs.edit().clear().commit())
-            openQuickIfAtHome()
-            compose.onNodeWithTag("openGeneratedQuick").performScrollTo().performClick()
+            compose.onNodeWithTag("openQuickPlay").performScrollTo().performClick()
             compose.onNodeWithTag("generatedQuickMenu").assertExists()
             capture("44_generated_quick_menu.png")
             compose.onNodeWithTag("generatedQuick_gold").performScrollTo().performClick()
