@@ -8,6 +8,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -69,8 +76,19 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
     }
     var step by rememberSaveable { mutableIntStateOf((prefs?.savedInt("step", 0) ?: restored?.step ?: 0).coerceIn(0, targets.size)) }
     var playing by rememberSaveable { mutableStateOf(false) }
+    // Transient response to a live accepted answer, never restored from a save.
+    var discoveryEvent by remember { mutableIntStateOf(0) }
+    val discoveryPulse = remember { Animatable(0f) }
+    LaunchedEffect(playing, discoveryEvent) {
+        discoveryPulse.snapTo(0f)
+        if (playing && discoveryEvent > 0) {
+            discoveryPulse.snapTo(1f)
+            discoveryPulse.animateTo(0f, tween(550))
+        }
+    }
+    fun leavePlay() { discoveryEvent = 0; playing = false }
     var replaceHunt by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = playing) { playing = false }
+    BackHandler(enabled = playing) { leavePlay() }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     fun instruction(type: String) = when(type) { "gold" -> "Read the gold dot’s square."; "identify" -> "Which landmark is there?"; "checklist" -> "Find the landmark and read its square."; else -> "Tap the matching square." }
     var feedback by rememberSaveable { mutableStateOf(instruction(if (mode == "mixed") mixed.getOrNull(step)?.type ?: "grid" else mode)) }
@@ -106,10 +124,12 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             step += 1
             persistCustomStep()
         }
+        discoveryEvent += 1
         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         return true
     }
     fun start(confirmed: Boolean = false) {
+        discoveryEvent = 0
         if (quickStore != null) {
             val fresh = quickStore.startFresh(confirmed)
             if (fresh == null) { feedback = "Could not start a new session. Your saved hunt is unchanged."; return }
@@ -153,7 +173,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             if (playing && quickMode != null) TextButton(onClick = { showReadingGuide = true },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("generatedReadingGuide")) { Text("How to") }
             if (playing) HuntToolButton(ExplorerTool.GUIDE, Modifier.size(48.dp).testTag("customGuide"), { showGuide = true })
-            TextButton(onClick = { if (playing) playing = false else onHome() },
+            TextButton(onClick = { if (playing) leavePlay() else onHome() },
                 modifier = Modifier.testTag("customBack")) { Text(if (playing && quickMode == null) "Setup" else "Back") }
         }
         if (!playing) {
@@ -203,18 +223,30 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             }
         } else if (targets.isEmpty()) {
             Text("This hunt could not be restored.", color = Forest)
-            Button(shape = JournalActionShape, onClick = { playing = false }) { Text("Return to setup") }
+            Button(shape = JournalActionShape, onClick = { leavePlay() }) { Text("Return to setup") }
         } else {
             val active = targets.getOrNull(step)
             val objectiveMode = if (mode == "mixed") mixed.getOrNull(step)?.type ?: "grid" else mode
             val landmark = if (objectiveMode == "checklist") map.landmarks.firstOrNull { it.cell == active } else null
+            val animatedProgress by animateFloatAsState(
+                targetValue = step.toFloat() / targets.size,
+                animationSpec = tween(240), label = "discoveryProgress")
             val prompt: @Composable () -> Unit = {
             if (active != null) {
                 if (quickMode != null) {
-                    Text("$step of ${targets.size} discoveries found", color = Forest,
-                        fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
-                        modifier = Modifier.testTag("generatedQuickProgress"))
-                    LinearProgressIndicator(progress = { step.toFloat() / targets.size },
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("$step of ${targets.size} discoveries found", color = Forest,
+                            fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
+                            modifier = Modifier.weight(1f).testTag("generatedQuickProgress"))
+                        // A fixed-size accent, never on the map or over a target.
+                        Text("✦", color = lerp(Forest, Color(0xFFB77A25), discoveryPulse.value),
+                            fontSize = 16.sp, modifier = Modifier.graphicsLayer {
+                                alpha = discoveryPulse.value
+                                scaleX = 1f + 0.18f * discoveryPulse.value
+                                scaleY = scaleX
+                            }.testTag("generatedDiscoveryAccent"))
+                    }
+                    LinearProgressIndicator(progress = { animatedProgress },
                         modifier = Modifier.fillMaxWidth().height(5.dp).testTag("generatedQuickProgressBar"),
                         color = Forest, trackColor = androidx.compose.ui.graphics.Color(0xFFE0E5D8))
                     Text(when (objectiveMode) {
@@ -287,9 +319,12 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                     HuntToolButton(ExplorerTool.ZOOM_OUT, Modifier.weight(1f), { zoom(1.0/1.6) })
                     HuntToolButton(ExplorerTool.FIT, Modifier.weight(1f), ::fit)
                 }
+                val checkInteraction = remember { MutableInteractionSource() }
                 Button(shape = JournalActionShape, onClick = submitCode, enabled = answer.length == 4,
+                    interactionSource = checkInteraction,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(if (objectiveMode == "gold") "customGoldCheck" else "customChecklistCheck")) {
-                    Text(if (objectiveMode == "gold") "Try this code" else "Mark found")
+                    Text(if (objectiveMode == "gold") "Try this code" else "Mark found",
+                        modifier = Modifier.huntPressedContent(checkInteraction, answer.length == 4))
                 }
             } else if (objectiveMode == "identify") {
                 map.landmarks.chunked(2).forEach { pair ->
@@ -310,11 +345,12 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                     HuntToolButton(ExplorerTool.ZOOM_OUT, Modifier.weight(1f), { zoom(1.0/1.6) })
                     HuntToolButton(ExplorerTool.FIT, Modifier.weight(1f), ::fit)
                 }
-                Button(shape = JournalActionShape, onClick = {
+                val identifyInteraction = remember { MutableInteractionSource() }
+                Button(shape = JournalActionShape, interactionSource = identifyInteraction, onClick = {
                     if (map.landmark(answer)?.cell == active) {
                         if (advanceStep()) { answer = ""; selected = null; hint = 0; feedback = "Found it!" }
                     } else feedback = "Find the clue’s square again and match the symbol inside it."
-                }, enabled = answer.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("customIdentifyCheck")) { Text("Check find") }
+                }, enabled = answer.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("customIdentifyCheck")) { Text("Check find", modifier = Modifier.huntPressedContent(identifyInteraction, answer.isNotEmpty())) }
             } else HuntControlPanel(step, targets.size, selected, feedback, hint, false,
                 onMove = { dx,dy ->
                     val cell = selected?.let(GridReference::parse)
