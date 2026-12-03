@@ -257,6 +257,32 @@ class GeneratedQuickPlayTest {
         val names = listOf("gridhunt_first_bearings_v1", "gridhunt_reverse_v1",
             "gridhunt_treasure_checklist_v1", "gridhunt_identify_v1", "gridhunt_mixed_woodland_v1")
         val prefs = names.map { context.getSharedPreferences(it, Context.MODE_PRIVATE) }
+        val originals = prefs.map { it.all.toMap() }
+        // Use valid populated records so this test proves actual discoveries survive
+        // navigation, not merely that absent preference files remain absent.
+        val seeded = listOf(
+            mapOf("guide_seen" to true, "hint_stage" to 0, "hunt_index" to 0, "objective_index" to 1),
+            mapOf("answer" to "", "step" to 2, "hint" to 0),
+            mapOf("answer" to "", "completed_ids" to "mushroom-nook,buttercup-glade"),
+            mapOf("step" to 2),
+            mapOf("step" to 2, "entered_code" to "")
+        )
+        fun restore(index: Int, values: Map<String, *>) {
+            val editor = prefs[index].edit().clear()
+            values.forEach { (key, value) ->
+                when (value) {
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is String -> editor.putString(key, value)
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            assertTrue(editor.commit())
+        }
+        try {
+        seeded.forEachIndexed(::restore)
         val before = prefs.map { it.all.toMap() }
         fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
         tap("openQuickPlay")
@@ -298,6 +324,9 @@ class GeneratedQuickPlayTest {
         tap("openQuickPlay")
         compose.onNodeWithTag("generatedQuickMenu").assertExists()
         assertEquals(before, prefs.map { it.all.toMap() })
+        } finally {
+            originals.forEachIndexed(::restore)
+        }
     }
 
 }
