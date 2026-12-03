@@ -1,6 +1,7 @@
 package com.playereden.gridmates.gridhunt
 
 import android.content.Context
+import androidx.lifecycle.Lifecycle
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -70,6 +71,14 @@ class GeneratedQuickPlayTest {
             val partial = saved(gold)
             assertEquals(first.copy(step = 1), partial)
             compose.onNodeWithTag("generatedQuickProgress").assert(SemanticsMatcher.expectValue(DiscoveryFeedbackEvent, 1))
+            // Simulate leaving the application without destroying its activity.
+            compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            assertEquals(partial, saved(gold))
+            compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+            compose.waitForIdle()
+            compose.onNodeWithTag("generatedQuickProgress").assertTextContains("1 of 3 discoveries found")
+            compose.onNodeWithTag("generatedQuickProgress").assert(SemanticsMatcher.expectValue(DiscoveryFeedbackEvent, 0))
+            assertEquals(partial, saved(gold))
             compose.onNodeWithTag("customBack").performClick()
             tap("customStart")
             compose.onNodeWithTag("customCancelReplace").performClick()
