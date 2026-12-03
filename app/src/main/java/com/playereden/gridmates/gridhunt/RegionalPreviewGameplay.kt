@@ -65,7 +65,7 @@ private fun RegionalGameplay(
                         chapterThree = canonical.chapter.id == WoodlandReturnExpedition.chapter.id)
                 } else PreviewRouteUnavailable(onBack)
             }
-            RegionalMode.CUSTOM_PLAY -> CustomHuntScreen(look, {}, onBack, map)
+            RegionalMode.CUSTOM_PLAY -> CustomHuntScreen(look, {}, onBack, map, hapticsEnabled = hapticsEnabled)
             RegionalMode.QUICK_PLAY -> RegionalQuickPlayPreview(map, hapticsEnabled, onBack)
         }
 }
