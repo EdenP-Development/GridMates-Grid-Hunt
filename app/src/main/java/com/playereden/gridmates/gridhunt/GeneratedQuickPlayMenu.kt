@@ -40,9 +40,20 @@ internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit
             OutlinedButton(onClick = { onMode(mode) },
                 shape = JournalActionShape,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("generatedQuick_$mode")) {
-                Column(Modifier.fillMaxWidth()) {
-                    Text(label, color = Ink, fontWeight = FontWeight.Bold)
-                    Text(detail, color = Muted, fontSize = 12.sp)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val artwork = when (mode) {
+                        "grid" -> "openChapter"
+                        "gold" -> "openReverse"
+                        "checklist" -> "openTreasure"
+                        "identify" -> "openIdentify"
+                        else -> "mixed"
+                    }
+                    PuzzleModeIllustration(artwork, "", Modifier.size(36.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(label, color = Ink, fontWeight = FontWeight.Bold)
+                        Text(detail, color = Muted, fontSize = 12.sp)
+                    }
                 }
             }
         }
