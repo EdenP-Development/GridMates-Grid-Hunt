@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.playereden.gridhunt.core.ExplorationMaps
 
-/** QA-only entry point. Legacy authored progress is not displayed as generated progress. */
+/** Primary Quick Play entry point. Legacy authored progress is not displayed as generated progress. */
 @Composable
 internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit, onClassic: () -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current
@@ -24,7 +24,7 @@ internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit
                 color = Ink, modifier = Modifier.weight(1f))
             TextButton(onClick = onBack, modifier = Modifier.testTag("generatedQuickBack")) { Text("Back") }
         }
-        Text("Fresh hunts · QA preview", color = Muted)
+        Text("Fresh hunts at your own pace", color = Muted)
         listOf("grid" to "Trail Treasures", "gold" to "Golden Spots",
             "checklist" to "Treasure Checklist", "identify" to "What's at This Grid?",
             "mixed" to "Mixed Expedition").forEach { (mode, label) ->
