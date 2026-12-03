@@ -9,6 +9,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -213,13 +217,43 @@ private fun TrainingMapCanvas(
     // selections and camera-only changes retain their normal appearance.
     var previousSelection by remember { mutableStateOf(selectedCell) }
     val selectionPulse = remember { Animatable(0f) }
-    LaunchedEffect(selectedCell, enableSelect) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var foreground by remember(lifecycle) {
+        mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, _ ->
+            foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(selectedCell, enableSelect, foreground) {
         val changed = selectedCell != previousSelection
         previousSelection = selectedCell
         selectionPulse.snapTo(0f)
-        if (enableSelect && changed && selectedCell != null) {
+        if (foreground && enableSelect && changed && selectedCell != null) {
             selectionPulse.snapTo(1f)
             selectionPulse.animateTo(0f, tween(180))
+        }
+    }
+    // A single added solved cell is eligible; initial restore, replay/reset and
+    // bulk changes are not celebrations. Never read or highlight future targets.
+    var previousCompleted by remember { mutableStateOf(completed.toSet()) }
+    var celebratedCell by remember { mutableStateOf<GridCell?>(null) }
+    val stampPulse = remember { Animatable(0f) }
+    LaunchedEffect(completed, foreground) {
+        val current = completed.toSet()
+        val added = current - previousCompleted
+        val singleDiscovery = current.containsAll(previousCompleted) && added.size == 1
+        previousCompleted = current
+        stampPulse.snapTo(0f)
+        celebratedCell = null
+        if (foreground && singleDiscovery) {
+            celebratedCell = added.single()
+            stampPulse.snapTo(1f)
+            stampPulse.animateTo(0f, tween(360))
+            celebratedCell = null
         }
     }
     Canvas(
@@ -340,7 +374,9 @@ private fun TrainingMapCanvas(
                 drawRect(Color(0xFF548066), topLeft = tl, size = Size(side, side),
                     style = Stroke(2f))
                 val center = p(cell.westMeters + 500.0, cell.southMeters + 500.0)
-                val stamp = (155.0 * cam.pixelsPerMeter).toFloat().coerceIn(7f, 22f)
+                val baseStamp = (155.0 * cam.pixelsPerMeter).toFloat().coerceIn(7f, 22f)
+                val pulse = if (foreground && cell == celebratedCell) stampPulse.value else 0f
+                val stamp = baseStamp * (1f + 0.16f * pulse)
                 drawCircle(Color(0x59543F27), radius = stamp * 1.08f,
                     center = center + Offset(2f, 2f))
                 drawCircle(Color(0xFFFAEDC5), radius = stamp, center = center)
@@ -361,7 +397,7 @@ private fun TrainingMapCanvas(
                 drawRect(Color(0x66E8BD63), topLeft = tl, size = Size(side, side))
                 drawRect(Color(0xFFE1A947), topLeft = tl, size = Size(side, side), style = Stroke(3.8f))
                 val pulse = selectionPulse.value
-                if (enableSelect && pulse > 0f) {
+                if (foreground && enableSelect && pulse > 0f) {
                     // Draw inside the selected cell, never reveal an objective.
                     drawRect(Color(0xFFFFF1C7).copy(alpha = 0.22f * pulse),
                         topLeft = tl, size = Size(side, side))
