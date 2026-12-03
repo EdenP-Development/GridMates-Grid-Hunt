@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.playereden.gridhunt.core.ExplorationMaps
@@ -63,9 +65,11 @@ class GeneratedQuickPlayTest {
             assertEquals(3, codes.size)
             solve("0000")
             assertEquals(first, saved(gold))
+            compose.onNodeWithTag("generatedQuickProgress").assert(SemanticsMatcher.expectValue(DiscoveryFeedbackEvent, 0))
             solve(codes[0])
             val partial = saved(gold)
             assertEquals(first.copy(step = 1), partial)
+            compose.onNodeWithTag("generatedQuickProgress").assert(SemanticsMatcher.expectValue(DiscoveryFeedbackEvent, 1))
             compose.onNodeWithTag("customBack").performClick()
             tap("customStart")
             compose.onNodeWithTag("customCancelReplace").performClick()
@@ -84,6 +88,7 @@ class GeneratedQuickPlayTest {
             tap("generatedQuick_gold")
             tap("customResume")
             assertEquals(partial, saved(gold))
+            compose.onNodeWithTag("generatedQuickProgress").assert(SemanticsMatcher.expectValue(DiscoveryFeedbackEvent, 0))
             codes.drop(1).forEach(::solve)
             compose.onNodeWithTag("puzzleFinishCard").assertExists()
             assertEquals(first.copy(step = 3), saved(gold))
