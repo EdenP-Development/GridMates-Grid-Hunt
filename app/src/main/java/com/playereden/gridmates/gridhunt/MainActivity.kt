@@ -253,7 +253,7 @@ private fun GridHuntScreen() {
             },
             onBack = { screen = "home" }
         )
-        "custom" -> CustomHuntScreen(mapLook = mapLook, onLook = { _ -> }, onHome = { screen = "home" })
+        "custom" -> CustomHuntScreen(mapLook = mapLook, onLook = { _ -> }, onHome = { screen = "home" }, hapticsEnabled = hapticsEnabled)
         "chapter" -> FirstBearingsScreen(
             onHome = { screen = returnHub },
             mapLook = mapLook,
@@ -323,7 +323,7 @@ private fun GridHuntScreen() {
             onBack = { screen = "home" },
             onClassic = { screen = "originalQuick" },
             onSettings = { settingsOrigin = "generatedQuick"; screen = "settings" })
-        "generatedQuickSession" -> GeneratedQuickPlayScreen(generatedMode, mapLook, { _ -> }, { screen = "generatedQuick" })
+        "generatedQuickSession" -> GeneratedQuickPlayScreen(generatedMode, mapLook, { _ -> }, { screen = "generatedQuick" }, hapticsEnabled = hapticsEnabled)
         "quick", "originalQuick" -> GridHuntHome(
             mapLook = mapLook,
             onLook = { _ -> },
