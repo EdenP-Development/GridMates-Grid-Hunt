@@ -53,6 +53,9 @@ class HomeNavigationTest {
         if (compose.onAllNodesWithTag("openQuickPlay").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithTag("openQuickPlay").performScrollTo().performClick()
         }
+        if (compose.onAllNodesWithTag("generatedClassicHunts").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("generatedClassicHunts").performScrollTo().performClick()
+        }
     }
 
     private fun dismissGuideIfShown() {
