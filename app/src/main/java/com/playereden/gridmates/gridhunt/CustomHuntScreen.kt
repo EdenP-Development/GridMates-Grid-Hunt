@@ -5,6 +5,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.ImeAction
@@ -37,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.playereden.gridhunt.core.*
 import com.playereden.gridhunt.WorldHuntStore
+
+internal val DiscoveryFeedbackEvent = SemanticsPropertyKey<Int>("DiscoveryFeedbackEvent")
 
 /** Independent custom session: never writes authored campaign or Quick Play saves. */
 @Composable
@@ -253,7 +257,8 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("$step of ${targets.size} discoveries found", color = Forest,
                             fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
-                            modifier = Modifier.weight(1f).testTag("generatedQuickProgress"))
+                            modifier = Modifier.weight(1f).testTag("generatedQuickProgress")
+                                .semantics { this[DiscoveryFeedbackEvent] = discoveryEvent })
                         // A fixed-size accent, never on the map or over a target.
                         Text("✦", color = lerp(Forest, Color(0xFFB77A25), discoveryPulse.value),
                             fontSize = 16.sp, modifier = Modifier.graphicsLayer {
