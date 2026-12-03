@@ -7,6 +7,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -399,34 +404,56 @@ internal fun HuntControlPanel(
         confirmButton = { TextButton(onClick = { options = false },
             modifier = Modifier.testTag("huntCloseTools")) { Text("Done") } }
     )
+    val checkInteraction = remember { MutableInteractionSource() }
     Button(
+        interactionSource = checkInteraction,
         shape = JournalActionShape,
         modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("checkChapter"),
         enabled = finished || selected != null,
         onClick = onCheck,
         colors = ButtonDefaults.buttonColors(containerColor = Forest)
     ) {
-        Text(actionLabel, fontWeight = FontWeight.Bold)
+        Text(actionLabel, fontWeight = FontWeight.Bold,
+            modifier = Modifier.huntPressedContent(checkInteraction, finished || selected != null))
     }
 }
 
 @Composable
 private fun GridStepButton(label: String, description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
     OutlinedButton(
         onClick = onClick,
+        interactionSource = interaction,
         modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = description },
         contentPadding = PaddingValues(0.dp),
         shape = RoundedCornerShape(9.dp)
     ) {
-        Text(label, fontSize = 17.sp, color = Forest)
+        Text(label, fontSize = 17.sp, color = Forest,
+            modifier = Modifier.huntPressedContent(interaction, true))
     }
 }
 
 
 @Composable
 internal fun HuntToolButton(tool: ExplorerTool, modifier: Modifier, action: () -> Unit, enabled: Boolean = true) {
-    OutlinedButton(onClick = action, enabled = enabled, modifier = modifier.heightIn(min = 48.dp)
+    val interaction = remember { MutableInteractionSource() }
+    OutlinedButton(onClick = action, enabled = enabled, interactionSource = interaction,
+        modifier = modifier.heightIn(min = 48.dp)
         .semantics { contentDescription = tool.label }, contentPadding = PaddingValues(0.dp)) {
-        ExplorerToolIcon(tool)
+        Box(Modifier.huntPressedContent(interaction, enabled)) { ExplorerToolIcon(tool) }
     }
+}
+
+/** Animate only the artwork/label, keeping the actual hit box and semantics stationary.
+ * Compose's animation clock honors the platform motion-duration scale.
+ */
+@Composable
+internal fun Modifier.huntPressedContent(interaction: MutableInteractionSource, enabled: Boolean): Modifier {
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (enabled && pressed) 0.90f else 1f,
+        animationSpec = tween(durationMillis = if (pressed) 65 else 110),
+        label = "huntPress"
+    )
+    return graphicsLayer { scaleX = scale; scaleY = scale }
 }
