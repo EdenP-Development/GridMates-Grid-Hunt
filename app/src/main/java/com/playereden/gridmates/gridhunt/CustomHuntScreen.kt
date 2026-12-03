@@ -17,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
@@ -28,24 +30,25 @@ import com.playereden.gridhunt.WorldHuntStore
 /** Independent custom session: never writes authored campaign or Quick Play saves. */
 @Composable
 internal fun CustomHuntScreen(mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit,
-    map: ExplorationMap = ExplorationMaps.woodland) {
+    map: ExplorationMap = ExplorationMaps.woodland, hapticsEnabled: Boolean = false) {
     require(TrailChapterCatalog.forAuthoredMap(map) != null)
-    key(map.id, map.revision) { MapCustomHuntContent(mapLook, onLook, onHome, map) }
+    key(map.id, map.revision) { MapCustomHuntContent(mapLook, onLook, onHome, map, hapticsEnabled = hapticsEnabled) }
 }
 
 @Composable
 internal fun GeneratedQuickPlayScreen(mode: String, mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit,
-    map: ExplorationMap = ExplorationMaps.woodland) {
+    map: ExplorationMap = ExplorationMaps.woodland, hapticsEnabled: Boolean = false) {
     require(mode in QuickPlaySessions.modes)
-    key(map.id, map.revision, mode) { MapCustomHuntContent(mapLook, onLook, onHome, map, mode) }
+    key(map.id, map.revision, mode) { MapCustomHuntContent(mapLook, onLook, onHome, map, mode, hapticsEnabled) }
 }
 
 @Composable
-private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit, map: ExplorationMap, quickMode: String? = null) {
+private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit, map: ExplorationMap, quickMode: String? = null, hapticsEnabled: Boolean = false) {
     val woodland = map == ExplorationMaps.woodland
     val generator = remember(map) { MapHuntGenerator(map) }
     val scene = if (woodland) publishedMapScene(map,mapLook) else coastalTerrainDraftScene(map,mapLook)
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val quickStore = remember(context, map, quickMode) { quickMode?.let { QuickPlayStore(context, map, it) } }
     val quickInitial = remember(quickStore) { quickStore?.read() }
     val prefs = remember(context,map,quickMode) { if (woodland && quickMode == null) context.getSharedPreferences("gridhunt_custom_v1", Context.MODE_PRIVATE) else null }
@@ -103,6 +106,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             step += 1
             persistCustomStep()
         }
+        if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         return true
     }
     fun start(confirmed: Boolean = false) {
