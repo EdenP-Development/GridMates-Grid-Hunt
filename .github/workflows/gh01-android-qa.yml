@@ -182,7 +182,9 @@ jobs:
             adb shell input keyevent KEYCODE_WAKEUP
             adb shell wm dismiss-keyguard
             chmod +x gradlew
-            ./gradlew :app:connectedDebugAndroidTest --no-daemon --max-workers=2 --console=plain
+            # Preserve screenshot evidence even when a gameplay assertion fails.
+            # Keep the original instrumentation exit status as a mandatory gate.
+            bash -c './gradlew :app:connectedDebugAndroidTest --no-daemon --max-workers=2 --console=plain; result=$?; printf "%s\n" "$result" > instrumentation-exit.txt'
             # Pull genuine on-emulator screenshots created by VisualCaptureTest.
             mkdir -p vision-screenshots
             # MediaStore captures persist through Gradle's test-APK teardown.
@@ -237,6 +239,7 @@ jobs:
             test -s vision-screenshots/47_generated_quick_finish.png
             test -s vision-screenshots/48_generated_quick_landscape.png
             test -s vision-screenshots/49_generated_quick_rotated_portrait.png
+            test "$(cat instrumentation-exit.txt)" = 0
       - name: Publish Android instrumentation results
         if: always()
         uses: actions/upload-artifact@v4
@@ -246,6 +249,7 @@ jobs:
             app/build/outputs/androidTest-results/connected/
             app/build/reports/androidTests/connected/
             vision-screenshots/
+            instrumentation-exit.txt
           if-no-files-found: warn
           retention-days: 14
 
