@@ -1,6 +1,10 @@
 package com.playereden.gridmates.gridhunt
 
 import android.content.Context
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.ImeAction
@@ -79,9 +83,21 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
     // Transient response to a live accepted answer, never restored from a save.
     var discoveryEvent by remember { mutableIntStateOf(0) }
     val discoveryPulse = remember { Animatable(0f) }
-    LaunchedEffect(playing, discoveryEvent) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var foreground by remember(lifecycle) {
+        mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, _ ->
+            foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            if (!foreground) discoveryEvent = 0
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(playing, foreground, discoveryEvent) {
         discoveryPulse.snapTo(0f)
-        if (playing && discoveryEvent > 0) {
+        if (playing && foreground && discoveryEvent > 0) {
             discoveryPulse.snapTo(1f)
             discoveryPulse.animateTo(0f, tween(550))
         }
@@ -124,7 +140,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             step += 1
             persistCustomStep()
         }
-        discoveryEvent += 1
+        if (quickMode != null && foreground) discoveryEvent += 1
         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         return true
     }
@@ -244,7 +260,7 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                                 alpha = discoveryPulse.value
                                 scaleX = 1f + 0.18f * discoveryPulse.value
                                 scaleY = scaleX
-                            }.testTag("generatedDiscoveryAccent"))
+                            }.clearAndSetSemantics {}.testTag("generatedDiscoveryAccent"))
                     }
                     LinearProgressIndicator(progress = { animatedProgress },
                         modifier = Modifier.fillMaxWidth().height(5.dp).testTag("generatedQuickProgressBar"),
