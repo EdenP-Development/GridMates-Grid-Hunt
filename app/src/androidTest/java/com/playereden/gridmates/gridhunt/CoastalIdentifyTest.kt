@@ -6,6 +6,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.playereden.gridhunt.core.IdentifyMissionCatalog
+import com.playereden.gridhunt.core.HuntCue
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -20,12 +21,14 @@ class CoastalIdentifyTest {
         val woodland = context.getSharedPreferences(IdentifyMissionCatalog.woodland.saveName, Context.MODE_PRIVATE)
         val original = woodland.all.toMap()
         check(coast.edit().clear().commit())
+        val cues = mutableListOf<HuntCue>()
+        fun drain(): List<HuntCue> = compose.runOnIdle { cues.toList().also { cues.clear() } }
         val visible = mutableStateOf(true)
         val look = mutableStateOf(MapLook.SURVEY_TABLE)
         compose.setContent {
             if (visible.value) WoodlandIdentifyScreen(
                 onHome = { visible.value = false }, mapLook = look.value,
-                onLook = { look.value = it }, hapticsEnabled = false, mission = mission
+                onLook = { look.value = it }, hapticsEnabled = false, mission = mission, onCue = { cues.add(it) }
             )
         }
         fun progress(step: Int) {
@@ -49,21 +52,26 @@ class CoastalIdentifyTest {
             submit(mission.choices.last().id)
             compose.onNodeWithTag("identifyFeedback").assertTextContains("Not quite",substring=true)
             progress(0)
+            assertTrue(drain().isEmpty())
             mission.questions.forEachIndexed { index, question ->
                 compose.onNodeWithTag("identifyReference").assertTextEquals(question.cell.reference)
                 submit(question.answerLandmarkId)
                 progress(index+1)
+                assertEquals(listOf(if (index == mission.questions.lastIndex) HuntCue.COMPLETE else HuntCue.DISCOVERY), drain())
                 if (index == 0) {
                     reopen()
                     progress(1)
+                    assertTrue(drain().isEmpty())
                     compose.runOnIdle { look.value = MapLook.values().first { it != MapLook.SURVEY_TABLE } }
                 }
             }
             compose.onNodeWithText("Every square identified!").assertExists()
             reopen()
             progress(6)
+            assertTrue(drain().isEmpty())
             compose.onNodeWithText("Identify them again").performClick()
             progress(0)
+            assertTrue(drain().isEmpty())
             compose.runOnIdle { visible.value = false }
             assertEquals(original,woodland.all)
         } finally {
