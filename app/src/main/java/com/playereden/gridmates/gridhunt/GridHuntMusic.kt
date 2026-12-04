@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
+import com.playereden.gridhunt.core.HuntCue
 import androidx.compose.runtime.mutableStateOf
 import com.playereden.gridhunt.core.MusicPlaybackPolicy
 import com.playereden.gridhunt.core.SoundtrackMode
@@ -26,6 +27,17 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
     private var mode = SoundtrackMode.restore(prefs.savedString("mode", ""))
     private var paused = prefs.savedBoolean("paused", true)
     private var volume = prefs.savedInt("volume", 60).coerceIn(0,100)
+    private val effects = HuntEffects(app)
+    private var effectsVolume = prefs.savedInt("effects_volume", 0).coerceIn(0,100)
+    private val handler = Handler(Looper.getMainLooper())
+    private var effectsActive = false
+    private var effectsTimeoutScheduled = false
+    private val endEffects = Runnable {
+        effectsTimeoutScheduled = false
+        effectsActive = false
+        reconcileFocus()
+        updatePlayback()
+    }
     private var foreground = false
     private var closed = false
     private var requested = false
@@ -35,8 +47,8 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
     private var player: MediaPlayer? = null
 
     data class State(val track: SoundtrackTrack, val mode: SoundtrackMode,
-        val paused: Boolean, val volume: Int, val status: String)
-    private val observable = mutableStateOf(State(track, mode, paused, volume, "Not started"))
+        val paused: Boolean, val volume: Int, val status: String, val effectsVolume: Int)
+    private val observable = mutableStateOf(State(track, mode, paused, volume, "Not started", effectsVolume))
     val state: State get() = observable.value
 
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -45,6 +57,7 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
         .setOnAudioFocusChangeListener({ change ->
             if (!closed && foreground && requested) {
                 focused = change == AudioManager.AUDIOFOCUS_GAIN
+                if (!focused) stopEffects()
                 if (change == AudioManager.AUDIOFOCUS_LOSS) {
                     // Permanent loss requires a fresh user action, not automatic restart.
                     paused = true
@@ -65,7 +78,7 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
             !prepared -> "Loading"
             !focused -> "Waiting for audio focus"
             else -> "Ready"
-        })
+        }, effectsVolume)
     }
 
     private fun abandonFocus() {
@@ -75,7 +88,8 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
     }
 
     private fun reconcileFocus() {
-        if (!MusicPlaybackPolicy.wantsFocus(foreground, prepared, paused, volume)) {
+        if (!MusicPlaybackPolicy.wantsFocus(foreground, prepared, paused, volume) &&
+            !(foreground && effectsActive && effectsVolume > 0)) {
             abandonFocus()
         } else if (!requested) {
             requested = manager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
@@ -107,7 +121,7 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
     private fun fail(active: MediaPlayer?) {
         if (closed || player !== active) return
         releasePlayer()
-        abandonFocus()
+        reconcileFocus()
         unavailable = true
         paused = true
         prefs.edit().putBoolean("paused", true).apply()
@@ -117,7 +131,7 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
     private fun loadTrack(next: SoundtrackTrack) {
         if (closed) return
         releasePlayer()
-        abandonFocus()
+        reconcileFocus()
         track = next
         unavailable = false
         publish()
@@ -201,9 +215,42 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
         }
     }
 
+    private fun stopEffects() {
+        handler.removeCallbacks(endEffects)
+        effectsTimeoutScheduled = false
+        effectsActive = false
+        effects.stop()
+    }
+
+    fun setEffectsVolume(value: Int) {
+        if (closed) return
+        effectsVolume = value.coerceIn(0,100)
+        prefs.edit().putInt("effects_volume", effectsVolume).apply()
+        if (effectsVolume == 0) stopEffects()
+        reconcileFocus()
+        updatePlayback()
+    }
+
+    fun playCue(cue: HuntCue) {
+        if (closed || !foreground || effectsVolume == 0 || !effects.isReady(cue)) return
+        effectsActive = true
+        reconcileFocus()
+        if (!focused || !effects.play(cue, effectsVolume)) {
+            if (!effectsTimeoutScheduled) {
+                effectsActive = false
+                reconcileFocus()
+            }
+            return
+        }
+        handler.removeCallbacks(endEffects)
+        effectsTimeoutScheduled = true
+        handler.postDelayed(endEffects, 650L)
+    }
+
     fun setForeground(value: Boolean) {
         if (closed) return
         foreground = value
+        if (!foreground) stopEffects()
         if (foreground && !paused && player == null && !unavailable) loadTrack(track)
         else {
             reconcileFocus()
@@ -213,6 +260,8 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
 
     override fun close() {
         if (closed) return
+        stopEffects()
+        effects.close()
         closed = true
         abandonFocus()
         releasePlayer()
