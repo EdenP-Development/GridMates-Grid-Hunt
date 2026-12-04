@@ -1,5 +1,12 @@
 # GridMates: Grid Hunt — current development handoff
 
+## Authoritative current checkpoint — GH-V47-F4C4 published regional audio and custom acceptance
+
+- Entry head 7328818. Consolidated workflow 47299592542: JVM/core, application and instrumentation compile, stable QA APK job passed; emulator and signed upgrade jobs running at inspection. Coastal artwork 47299592532 passed. Earlier intermediate runs cancelled. QA718 remains last confirmed fully green baseline.
+- a10800b and 4482736 propagate the activity-owned audio callback through published Atlas adventure, custom and original regional Quick Play routes. Preview host retains default silent callback; no publication, navigation or save changes. d071ad2 extends existing Coastal custom mixed-hunt test to assert selection-only movement, exact discovery/completion counts and silent replay. New edits pending compilation/runtime; no audible evidence.
+- Next F4C5: inspect newest consolidated CI before further source edits; generated Quick Play direct callback counts including stale save rejection, mixed campaign callback counts, then physical audio/focus and soundtrack packaging. Avoid repeatedly cancelling active acceptance via intermediate commits. No signing, save-schema or release changes. Effects default remains muted; environmental animation acceptance open.
+
+
 ## Authoritative current checkpoint — GH-V47-F4C3 original gameplay audio
 
 - Entry head e66d0fe; consolidated 47298814189 running at inspection, Coastal artwork 47298813316 passed. Earlier intermediate runs cancelled; QA718 remains last confirmed fully green baseline. Latest changes not compiled or executed at this checkpoint.
