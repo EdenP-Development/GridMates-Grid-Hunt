@@ -23,9 +23,9 @@ internal fun RegionalPreviewGameplay(hapticsEnabled: Boolean = false, onExit: ()
 
 /** Published host uses only the canonical published catalog and ledger. */
 @Composable
-internal fun PublishedRegionalGameplay(hapticsEnabled: Boolean, onExit: () -> Unit) {
+internal fun PublishedRegionalGameplay(hapticsEnabled: Boolean, onCue: (HuntCue) -> Unit = {}, onExit: () -> Unit) {
     PublishedAtlasNavigation(onExit) { destination, mode, chapter, onBack, onNext ->
-        RegionalGameplay(destination,mode,chapter,onBack,onNext,hapticsEnabled,preview=false)
+        RegionalGameplay(destination,mode,chapter,onBack,onNext,hapticsEnabled,preview=false,onCue=onCue)
     }
 }
 
@@ -37,7 +37,8 @@ private fun RegionalGameplay(
     onBack: () -> Unit,
     onNext: (() -> Unit)?,
     hapticsEnabled: Boolean,
-    preview: Boolean
+    preview: Boolean,
+    onCue: (HuntCue) -> Unit = {}
 ) {
     val allowed = if (preview) CoastalExpeditionPreview.selection else PublishedWorlds.selection
     if (destination !in allowed.destinations) {
@@ -62,16 +63,16 @@ private fun RegionalGameplay(
                     WoodlandMixedExpeditionScreen(onHome = onBack, mapLook = look,
                         onLook = {}, hapticsEnabled = hapticsEnabled, onNextChapter = onNext,
                         chapterTwo = canonical.chapter.id == WoodlandSupplyExpedition.chapter.id,
-                        chapterThree = canonical.chapter.id == WoodlandReturnExpedition.chapter.id)
+                        chapterThree = canonical.chapter.id == WoodlandReturnExpedition.chapter.id, onCue = onCue)
                 } else PreviewRouteUnavailable(onBack)
             }
-            RegionalMode.CUSTOM_PLAY -> CustomHuntScreen(look, {}, onBack, map, hapticsEnabled = hapticsEnabled)
-            RegionalMode.QUICK_PLAY -> RegionalQuickPlayPreview(map, hapticsEnabled, onBack)
+            RegionalMode.CUSTOM_PLAY -> CustomHuntScreen(look, {}, onBack, map, hapticsEnabled = hapticsEnabled, onCue = onCue)
+            RegionalMode.QUICK_PLAY -> RegionalQuickPlayPreview(map, hapticsEnabled, onBack, onCue)
         }
 }
 
 @Composable
-private fun RegionalQuickPlayPreview(map: ExplorationMap, hapticsEnabled: Boolean, onBack: () -> Unit) {
+private fun RegionalQuickPlayPreview(map: ExplorationMap, hapticsEnabled: Boolean, onBack: () -> Unit, onCue: (HuntCue) -> Unit) {
     val trail = TrailChapterCatalog.forAuthoredMap(map)
     val reverse = SurveyMarkerCatalog.forAuthoredMap(map)
     val treasure = TreasureChecklistCatalog.forAuthoredMap(map)
@@ -81,17 +82,17 @@ private fun RegionalQuickPlayPreview(map: ExplorationMap, hapticsEnabled: Boolea
     BackHandler(enabled = mode != null) { returnToModes() }
     val look = MapLook.FIELD_GUIDE
     when (mode) {
-        "trail" -> if (trail != null) FirstBearingsScreen(returnToModes,look,{},hapticsEnabled,trail)
+        "trail" -> if (trail != null) FirstBearingsScreen(returnToModes,look,{},hapticsEnabled,trail,onCue)
             else PreviewRouteUnavailable(returnToModes)
-        "gold" -> if (reverse != null) ReversePracticeScreen(returnToModes,look,{},hapticsEnabled,reverse)
+        "gold" -> if (reverse != null) ReversePracticeScreen(returnToModes,look,{},hapticsEnabled,reverse,onCue)
             else PreviewRouteUnavailable(returnToModes)
-        "treasure" -> if (treasure != null) TreasureChecklistScreen(returnToModes,look,{},hapticsEnabled,treasure)
+        "treasure" -> if (treasure != null) TreasureChecklistScreen(returnToModes,look,{},hapticsEnabled,treasure,onCue)
             else PreviewRouteUnavailable(returnToModes)
-        "identify" -> if (identify != null) WoodlandIdentifyScreen(returnToModes,look,{},hapticsEnabled,identify)
+        "identify" -> if (identify != null) WoodlandIdentifyScreen(returnToModes,look,{},hapticsEnabled,identify,onCue)
             else PreviewRouteUnavailable(returnToModes)
         "mixed" -> if (map == ExplorationMaps.woodland)
             WoodlandMixedExpeditionScreen(onHome = returnToModes, mapLook = look,
-                onLook = {}, hapticsEnabled = hapticsEnabled)
+                onLook = {}, hapticsEnabled = hapticsEnabled, onCue = onCue)
             else PreviewRouteUnavailable(returnToModes)
         else -> Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding()
             .navigationBarsPadding().journalScroll().padding(16.dp),
