@@ -158,7 +158,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun GridHuntScreen() {
+private fun GridHuntScreen(music: GridHuntMusic) {
     val context = LocalContext.current
     val prefs = remember(context) {
         context.getSharedPreferences("gridhunt_visual_lab_v1", Context.MODE_PRIVATE)
