@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 StartupBranding(showInitially = savedInstanceState == null,
                     seriesDrawable = R.drawable.gridmates_v1_runtime_transparent) {
-                    GridHuntScreen()
+                    GridHuntScreen(music)
                 }
             }
         }
@@ -180,6 +180,7 @@ private fun GridHuntScreen() {
     val expandedPlaytestEnabled = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && context.packageName == "com.playereden.gridmates.gridhunt.qa"
     val goBack = {
         screen = when (screen) {
+            "music" -> "settings"
             "settings" -> settingsOrigin
             "generatedQuickSession" -> "generatedQuick"
             "generatedQuick" -> "home"
@@ -237,7 +238,8 @@ private fun GridHuntScreen() {
         "atlas" -> PublishedRegionalGameplay(hapticsEnabled = hapticsEnabled,
             onExit = { screen = "home" })
         "settings" -> GridHuntSettings(hapticsEnabled, { hapticsEnabled = it }, mapLook,
-            onBack = { screen = settingsOrigin })
+            onBack = { screen = settingsOrigin }, onMusic = { screen = "music" })
+        "music" -> MusicCorner(music, onBack = { screen = "settings" })
         "academy" -> ExplorerAcademyScreen(onHome = { screen = "home" }, mapLook = mapLook, onLook = { _ -> })
         "adventureChoice" -> if (expandedPlaytestEnabled) ExpandedAdventureChoice(
             onClassic = { screen = "adventure" }, onExpanded = { screen = "expandedAdventure" },
