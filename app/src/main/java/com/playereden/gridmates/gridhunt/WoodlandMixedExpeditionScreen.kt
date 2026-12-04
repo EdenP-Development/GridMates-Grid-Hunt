@@ -65,6 +65,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.playereden.gridhunt.core.PublishedWorlds
 import com.playereden.gridhunt.core.ExpeditionObjective
+import com.playereden.gridhunt.core.HuntCue
 import com.playereden.gridhunt.core.ExpeditionVerb
 import com.playereden.gridhunt.core.GridReference
 import com.playereden.gridhunt.core.MapCamera
@@ -102,7 +103,8 @@ internal fun WoodlandMixedExpeditionScreen(
     chapterTwo: Boolean = false,
     onNextChapter: (() -> Unit)? = null,
     chapterThree: Boolean = false,
-    coastalPreview: ExpeditionPlaythrough? = null
+    coastalPreview: ExpeditionPlaythrough? = null,
+    onCue: (HuntCue) -> Unit = {}
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -115,7 +117,7 @@ internal fun WoodlandMixedExpeditionScreen(
     val coastalNumber = coastalPreview?.let { requireNotNull(CoastalExpeditionPreview.numberOf(it)) }
     val chapterNumber = coastalNumber ?: if (chapterThree) 3 else if (chapterTwo) 2 else 1
     key(mission.chapter.id, mission.chapter.revision) {
-        MapExpeditionContent(mission, chapterNumber, onHome, mapLook, onLook, hapticsEnabled, onNextChapter)
+        MapExpeditionContent(mission, chapterNumber, onHome, mapLook, onLook, hapticsEnabled, onNextChapter, onCue)
     }
 }
 
@@ -174,7 +176,7 @@ private fun ExpandedCoastalSurveyPreview(chapterNumber: Int, onExit: () -> Unit)
 
 @Composable
 private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: Int, onHome: () -> Unit,
-    mapLook: MapLook, onLook: (MapLook) -> Unit, hapticsEnabled: Boolean, onNextChapter: (() -> Unit)?) {
+    mapLook: MapLook, onLook: (MapLook) -> Unit, hapticsEnabled: Boolean, onNextChapter: (() -> Unit)?, onCue: (HuntCue) -> Unit = {}) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val map = mission.chapter.map
@@ -286,7 +288,9 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         val base = selectedCell?.let {
             runCatching { GridReference.parse(it) }.getOrNull()
         }
-        selectedCell = requireNotNull(TrailChapterCatalog.forAuthoredMap(map)).moveSelection(base,dx,dy).reference
+        val next = requireNotNull(TrailChapterCatalog.forAuthoredMap(map)).moveSelection(base,dx,dy).reference
+        if (selectedCell != next) onCue(HuntCue.SELECT)
+        selectedCell = next
     }
     val check: () -> Unit = {
         val current = active
@@ -310,6 +314,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                 enteredCode = ""
                 chosenLandmark = null
                 discoveryEarned = true
+                onCue(if (mission.finished(step)) HuntCue.COMPLETE else HuntCue.DISCOVERY)
                 feedback = current.discovery.takeIf { it.isNotBlank() } ?: if (mission.finished(step)) {
                     if (!woodland) "Your coastal chapter is complete!"
                     else if (chapterThree) "Your woodland circuit is complete!"
@@ -380,6 +385,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     }
     val onMapSelect: (String) -> Unit = { reference ->
         if (active?.verb == ExpeditionVerb.FIND_SQUARE) {
+            if (selectedCell != reference) onCue(HuntCue.SELECT)
             selectedCell = reference
         }
     }
