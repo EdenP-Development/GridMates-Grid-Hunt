@@ -63,7 +63,8 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
             paused -> "Paused"
             volume == 0 -> "Muted"
             !prepared -> "Loading"
-            else -> "Paused"
+            !focused -> "Waiting for audio focus"
+            else -> "Ready"
         })
     }
 
@@ -108,6 +109,8 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
         releasePlayer()
         abandonFocus()
         unavailable = true
+        paused = true
+        prefs.edit().putBoolean("paused", true).apply()
         publish()
     }
 
