@@ -93,8 +93,8 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
     }
 
     private fun reconcileFocus() {
-        if (!MusicPlaybackPolicy.wantsFocus(foreground, prepared, paused, volume) &&
-            !(foreground && effectsActive && effectsVolume > 0)) {
+        if (!MusicPlaybackPolicy.wantsSharedFocus(foreground, prepared, paused, volume,
+            effectsActive, effectsVolume)) {
             abandonFocus()
         } else if (!requested) {
             requested = manager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
