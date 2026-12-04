@@ -63,6 +63,11 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
                     paused = true
                     prefs.edit().putBoolean("paused", true).apply()
                     abandonFocus()
+                } else if (!focused) {
+                    // Effects have stopped and their expiry was cancelled. Release
+                    // an effects-only request, but retain an active music request
+                    // so temporary interruptions can resume music on focus gain.
+                    reconcileFocus()
                 }
                 updatePlayback()
             }
