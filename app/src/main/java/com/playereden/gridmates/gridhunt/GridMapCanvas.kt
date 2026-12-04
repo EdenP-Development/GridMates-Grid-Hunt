@@ -2,6 +2,10 @@ package com.playereden.gridmates.gridhunt
 
 import android.os.Bundle
 import android.animation.ValueAnimator
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import kotlinx.coroutines.delay
 import com.playereden.gridhunt.core.AmbientMotionPolicy
 import android.content.Context
@@ -239,17 +243,37 @@ private fun TrainingMapCanvas(
             context.getSharedPreferences("gridhunt_ui_preferences", Context.MODE_PRIVATE)
                 .savedBoolean("ambient_woodland_preview", false)
     }
+    var systemMotionAllowed by remember { mutableStateOf(ValueAnimator.areAnimatorsEnabled()) }
+    // Observe the system duration scale instead of polling at animation cadence.
+    // Register only during an eligible foreground preview.
+    DisposableEffect(context, ambientEnabled, foreground) {
+        val resolver = context.contentResolver
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                systemMotionAllowed = ValueAnimator.areAnimatorsEnabled()
+            }
+        }
+        val observing = ambientEnabled && foreground
+        if (observing) {
+            resolver.registerContentObserver(
+                Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, observer)
+            systemMotionAllowed = ValueAnimator.areAnimatorsEnabled()
+        }
+        onDispose { if (observing) resolver.unregisterContentObserver(observer) }
+    }
     var ambientTick by remember { mutableStateOf<Int?>(null) }
-    val canAnimate = ambientEnabled && foreground && scene.drawAmbientTerrain != null && camera != null
+    val canAnimate = ambientEnabled && foreground && systemMotionAllowed &&
+        scene.drawAmbientTerrain != null && camera != null
     LaunchedEffect(canAnimate) {
         ambientTick = null
         if (canAnimate) {
             var tick = 0
-            while (true) {
-                ambientTick = if (ValueAnimator.areAnimatorsEnabled()) tick else null
+            while (ValueAnimator.areAnimatorsEnabled()) {
+                ambientTick = tick
                 tick = (tick + 1) % AmbientMotionPolicy.CYCLE_TICKS
                 delay(AmbientMotionPolicy.TICK_MILLIS)
             }
+            ambientTick = null
         }
     }
     LaunchedEffect(selectedCell, enableSelect, foreground) {
