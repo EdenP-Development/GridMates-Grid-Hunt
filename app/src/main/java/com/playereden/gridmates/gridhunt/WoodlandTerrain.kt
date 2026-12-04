@@ -231,6 +231,17 @@ internal fun DrawScope.drawWoodlandTerrain(
         creekStroke(Color(0xFF719EA4), creekWidth)
         creekStroke(Color(0xFF9BC5C6), creekWidth * .77f)
         creekStroke(Color(0x99D5E7D9), creekWidth * .25f)
+        // A quiet moving glint follows the existing centerline, beneath trees.
+        // No changes to water banks, map coordinates, or answer-bearing symbols.
+        if (ambientTick != null) {
+            val dash = 12.dp.toPx()
+            val gap = 42.dp.toPx()
+            val phase = (Math.floorMod(ambientTick, com.playereden.gridhunt.core.AmbientMotionPolicy.CYCLE_TICKS) /
+                com.playereden.gridhunt.core.AmbientMotionPolicy.CYCLE_TICKS.toFloat()) * (dash + gap)
+            drawPath(stream, Color(0x55FFF9E8), style = Stroke(
+                width = (creekWidth * .13f).coerceAtLeast(1f), cap = round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, gap), -phase)))
+        }
     }
     val trail = Path().apply {
         val a = p(24000.0, 38950.0)
