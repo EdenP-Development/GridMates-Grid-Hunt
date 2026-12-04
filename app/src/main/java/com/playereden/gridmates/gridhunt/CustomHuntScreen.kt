@@ -45,20 +45,22 @@ internal val DiscoveryFeedbackEvent = SemanticsPropertyKey<Int>("DiscoveryFeedba
 /** Independent custom session: never writes authored campaign or Quick Play saves. */
 @Composable
 internal fun CustomHuntScreen(mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit,
-    map: ExplorationMap = ExplorationMaps.woodland, hapticsEnabled: Boolean = false) {
+    map: ExplorationMap = ExplorationMaps.woodland, hapticsEnabled: Boolean = false,
+    onCue: (HuntCue) -> Unit = {}) {
     require(TrailChapterCatalog.forAuthoredMap(map) != null)
-    key(map.id, map.revision) { MapCustomHuntContent(mapLook, onLook, onHome, map, hapticsEnabled = hapticsEnabled) }
+    key(map.id, map.revision) { MapCustomHuntContent(mapLook, onLook, onHome, map, hapticsEnabled = hapticsEnabled, onCue = onCue) }
 }
 
 @Composable
 internal fun GeneratedQuickPlayScreen(mode: String, mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit,
-    map: ExplorationMap = ExplorationMaps.woodland, hapticsEnabled: Boolean = false) {
+    map: ExplorationMap = ExplorationMaps.woodland, hapticsEnabled: Boolean = false,
+    onCue: (HuntCue) -> Unit = {}) {
     require(mode in QuickPlaySessions.modes)
-    key(map.id, map.revision, mode) { MapCustomHuntContent(mapLook, onLook, onHome, map, mode, hapticsEnabled) }
+    key(map.id, map.revision, mode) { MapCustomHuntContent(mapLook, onLook, onHome, map, mode, hapticsEnabled, onCue) }
 }
 
 @Composable
-private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit, map: ExplorationMap, quickMode: String? = null, hapticsEnabled: Boolean = false) {
+private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, onHome: () -> Unit, map: ExplorationMap, quickMode: String? = null, hapticsEnabled: Boolean = false, onCue: (HuntCue) -> Unit = {}) {
     val woodland = map == ExplorationMaps.woodland
     val generator = remember(map) { MapHuntGenerator(map) }
     val scene = if (woodland) publishedMapScene(map,mapLook) else coastalTerrainDraftScene(map,mapLook)
@@ -144,7 +146,10 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             step += 1
             persistCustomStep()
         }
-        if (quickMode != null && foreground) discoveryEvent += 1
+        if (foreground) {
+            if (quickMode != null) discoveryEvent += 1
+            onCue(if (step >= targets.size) HuntCue.COMPLETE else HuntCue.DISCOVERY)
+        }
         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         return true
     }
@@ -306,7 +311,10 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
                 selectedCell = selected?.let { runCatching { GridReference.parse(it) }.getOrNull() },
                 completed = targets.take(step), viewport = viewport,
                 onViewport = { if (it != viewport || camera == null) { viewport = it; fit() } },
-                onCamera = { camera = it }, onSelect = { selected = it },
+                onCamera = { camera = it }, onSelect = {
+                    if (foreground && active != null && objectiveMode == "grid" && selected != it) onCue(HuntCue.SELECT)
+                    selected = it
+                },
                 markerPoint = if (objectiveMode == "gold") active?.let { WorldPoint(it.eastIndex * 1000.0 + 500.0, it.northIndex * 1000.0 + 500.0) } else null,
                 enableSelect = active != null && objectiveMode == "grid", mapLook = mapLook, onLook = onLook, scene = scene, map = map)
             }
@@ -375,7 +383,9 @@ private fun MapCustomHuntContent(mapLook: MapLook, onLook: (MapLook) -> Unit, on
             } else HuntControlPanel(step, targets.size, selected, feedback, hint, false,
                 onMove = { dx,dy ->
                     val cell = selected?.let(GridReference::parse)
-                    selected = TrailChapterCatalog.forAuthoredMap(map)!!.moveSelection(cell,dx,dy).reference
+                    val next = TrailChapterCatalog.forAuthoredMap(map)!!.moveSelection(cell,dx,dy).reference
+                    if (foreground && selected != next) onCue(HuntCue.SELECT)
+                    selected = next
                 },
                 onZoom = { scale ->
                     camera = camera?.transform(bounds, viewport.width.toDouble(), viewport.height.toDouble(),
