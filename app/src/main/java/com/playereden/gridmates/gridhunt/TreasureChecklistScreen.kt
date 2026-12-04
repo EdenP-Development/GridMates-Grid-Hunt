@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.playereden.gridhunt.core.GridReference
 import com.playereden.gridhunt.core.MapCamera
 import com.playereden.gridhunt.core.PixelPoint
+import com.playereden.gridhunt.core.HuntCue
 import com.playereden.gridhunt.core.ExplorationMaps
 import com.playereden.gridhunt.core.MapTreasureChecklist
 import com.playereden.gridhunt.core.TreasureChecklistCatalog
@@ -72,18 +73,19 @@ internal fun TreasureChecklistScreen(
     mapLook: MapLook,
     onLook: (MapLook) -> Unit,
     hapticsEnabled: Boolean,
-    mission: MapTreasureChecklist = TreasureChecklistCatalog.woodland
+    mission: MapTreasureChecklist = TreasureChecklistCatalog.woodland,
+    onCue: (HuntCue) -> Unit = {}
 ) {
     require(TreasureChecklistCatalog.forAuthoredMap(mission.map) === mission)
     key(mission.map.id, mission.map.revision) {
-        MapTreasureChecklistContent(onHome, mapLook, onLook, hapticsEnabled, mission)
+        MapTreasureChecklistContent(onHome, mapLook, onLook, hapticsEnabled, mission, onCue)
     }
 }
 
 @Composable
 private fun MapTreasureChecklistContent(
     onHome: () -> Unit, mapLook: MapLook, onLook: (MapLook) -> Unit,
-    hapticsEnabled: Boolean, mission: MapTreasureChecklist
+    hapticsEnabled: Boolean, mission: MapTreasureChecklist, onCue: (HuntCue) -> Unit
 ) {
     val map = mission.map
     val woodland = map == ExplorationMaps.woodland
@@ -185,6 +187,7 @@ private fun MapTreasureChecklistContent(
                 preferredId = mission.activeTarget(next, null)?.id
                 answer = ""
                 hintVisible = false
+                onCue(if (mission.completed(next)) HuntCue.COMPLETE else HuntCue.DISCOVERY)
                 feedback = if (mission.completed(next))
                     "Every $region discovery found! Your journal is complete."
                 else "Found it! ${current.name} is crossed off your list."
