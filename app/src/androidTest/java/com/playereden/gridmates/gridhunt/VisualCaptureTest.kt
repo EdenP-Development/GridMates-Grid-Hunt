@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -522,6 +523,38 @@ class VisualCaptureTest {
             compose.activityRule.scenario.onActivity {
                 it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
+            val edit = prefs.edit().clear()
+            original.forEach { (key, value) ->
+                when (value) {
+                    is Int -> edit.putInt(key, value)
+                    is Long -> edit.putLong(key, value)
+                    is String -> edit.putString(key, value)
+                    is Boolean -> edit.putBoolean(key, value)
+                    is Float -> edit.putFloat(key, value)
+                    is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            check(edit.commit())
+        }
+    }
+
+
+    @Test fun captureMusicCornerSourceOnly() {
+        val prefs = target.getSharedPreferences("gridhunt_music_v1", Context.MODE_PRIVATE)
+        val original = prefs.all.toMap()
+        try {
+            check(prefs.edit().clear().commit())
+            compose.activityRule.scenario.recreate()
+            compose.onNodeWithTag("openSettings").performScrollTo().performClick()
+            compose.onNodeWithTag("settingsMusic").performScrollTo().performClick()
+            compose.onNodeWithTag("musicCurrentTrack").assertTextContains("Tabletop Treasury")
+            capture("50_music_corner_controls.png")
+            compose.onNodeWithTag("musicTrack_tabletop-06").performScrollTo()
+            capture("51_music_corner_catalog.png")
+            compose.onNodeWithTag("musicPlayPause").performScrollTo().performClick()
+            compose.onNodeWithTag("musicStatus").assertTextContains("Unavailable")
+            capture("52_music_corner_unavailable.png")
+        } finally {
             val edit = prefs.edit().clear()
             original.forEach { (key, value) ->
                 when (value) {
