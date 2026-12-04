@@ -39,6 +39,14 @@ class MusicCornerTest {
             compose.onNodeWithTag("musicVolume").performScrollTo()
                 .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(35f) }
             compose.onNodeWithTag("musicVolumeLabel").assertTextEquals("Music volume · 35%")
+            compose.onNodeWithTag("effectsVolumeLabel").assertTextEquals("Sound effects · 0%")
+            compose.onNodeWithTag("effectsPreview").assertIsNotEnabled()
+            compose.onNodeWithTag("effectsVolume").performScrollTo()
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(45f) }
+            compose.onNodeWithTag("effectsVolumeLabel").assertTextEquals("Sound effects · 45%")
+            compose.onNodeWithTag("effectsPreview").assertIsEnabled()
+            compose.onNodeWithTag("musicVolumeLabel").assertTextEquals("Music volume · 35%")
+
             compose.onNodeWithTag("musicCurrentTrack").assertTextContains("Cozy Woodland Path")
             compose.activityRule.scenario.recreate()
             compose.onNodeWithTag("musicCurrentTrack").assertTextContains("Cozy Woodland Path")
@@ -49,6 +57,8 @@ class MusicCornerTest {
             assertEquals("tabletop-04", prefs.getString("track", null))
             assertEquals("REPEAT_ONE", prefs.getString("mode", null))
             assertEquals(35, prefs.getInt("volume", -1))
+            assertEquals(45, prefs.getInt("effects_volume", -1))
+            compose.onNodeWithTag("effectsVolumeLabel").assertTextEquals("Sound effects · 45%")
             assertTrue(prefs.getBoolean("paused", false))
             compose.onNodeWithTag("musicPlayPause").assertTextContains("Play")
             assertEquals(before, protected.map { it.all.toMap() })
