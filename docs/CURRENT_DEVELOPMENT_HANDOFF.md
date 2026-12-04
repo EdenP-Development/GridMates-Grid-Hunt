@@ -1,5 +1,12 @@
 # GridMates: Grid Hunt — current development handoff
 
+## Authoritative current checkpoint — GH-V47-F4C1 live First Bearings cues
+
+- Fresh branch head before changes f25c077. QA732 jobs confirmed build/JVM/instrumentation compilation and APK identity success; emulator runtime and install-over rehearsal cancelled, not passed. QA718 remains last fully green consolidated baseline. QA732 predates F4B SoundPool implementation.
+- 177bee6e1c0be40358e28ed27d8c0258ddeb6879 wires activity-owned music::playCue into original First Bearings route via optional onCue callback. Changed selection by map tap or directional move emits SELECT; accepted correct objective emits DISCOVERY or COMPLETE for final objective of each hunt, never both. No cue on incorrect guess, unchanged selection, restore, recomposition or replay reset. Existing mute default and controller foreground/focus/readiness gates unchanged. Source edit not yet compiled or tested. Other FirstBearingsScreen callers retain silent default.
+- Next F4C2: add callback-count instrumentation tests for First Bearings and audit generated Quick Play, reverse, checklist, identify, mixed expedition, custom, regional and expanded modes before wiring each accepted live event. Verify actual audio/focus and save upgrade; retain mandatory screenshots. No release, merge, signing or save-schema changes.
+
+
 ## Authoritative current checkpoint — GH-V47-F4B playback foundation
 
 - QA732 workflow 47295385918 on cc71297d12196606c373fe13eaab605fd21510cb was running at inspection; artwork 47295385910 passed. QA718 remains last confirmed fully green baseline. QA730 XML established exact label matcher failure, fixed in 669943c; latest consolidated acceptance pending.
