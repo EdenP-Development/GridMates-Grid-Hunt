@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.playereden.gridhunt.core.MapCamera
 import com.playereden.gridhunt.core.PixelPoint
+import com.playereden.gridhunt.core.HuntCue
 import com.playereden.gridhunt.core.ExplorationMaps
 import com.playereden.gridhunt.core.MapIdentifyMission
 import com.playereden.gridhunt.core.IdentifyMissionCatalog
@@ -66,17 +67,18 @@ internal fun WoodlandIdentifyScreen(
     mapLook: MapLook,
     onLook: (MapLook) -> Unit,
     hapticsEnabled: Boolean,
-    mission: MapIdentifyMission = IdentifyMissionCatalog.woodland
+    mission: MapIdentifyMission = IdentifyMissionCatalog.woodland,
+    onCue: (HuntCue) -> Unit = {}
 ) {
     require(IdentifyMissionCatalog.forAuthoredMap(mission.map) === mission)
     key(mission.map.id, mission.map.revision) {
-        MapIdentifyContent(onHome, mapLook, onLook, hapticsEnabled, mission)
+        MapIdentifyContent(onHome, mapLook, onLook, hapticsEnabled, mission, onCue)
     }
 }
 
 @Composable
 private fun MapIdentifyContent(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLook) -> Unit,
-    hapticsEnabled: Boolean, mission: MapIdentifyMission) {
+    hapticsEnabled: Boolean, mission: MapIdentifyMission, onCue: (HuntCue) -> Unit) {
     val map = mission.map
     val woodland = map == ExplorationMaps.woodland
     val region = if (woodland) "woodland" else "coastal"
@@ -163,6 +165,7 @@ private fun MapIdentifyContent(onHome: () -> Unit, mapLook: MapLook, onLook: (Ma
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
                 step = mission.accept(step, chosenId)
+                onCue(if (mission.finished(step)) HuntCue.COMPLETE else HuntCue.DISCOVERY)
                 chosenId = null
                 feedback = if (mission.finished(step)) {
                     "Every $region mystery identified!"
