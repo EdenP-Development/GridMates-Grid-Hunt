@@ -37,10 +37,10 @@ internal fun MusicCorner(music: GridHuntMusic, onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     OutlinedButton(onClick = music::previousTrack, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("musicPrevious"),
                         contentPadding = PaddingValues(4.dp)) { Text("Previous", fontSize = 12.sp) }
-                    Button(onClick = { music.setPaused(!(state.paused || state.status == "Unavailable" || state.status == "Paused")) },
+                    Button(onClick = { music.setPaused(!state.paused) },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("musicPlayPause"),
                         contentPadding = PaddingValues(4.dp), shape = JournalActionShape) {
-                        Text(if (state.paused || state.status == "Paused" || state.status == "Unavailable") "Play" else "Pause")
+                        Text(if (state.paused) "Play" else "Pause")
                     }
                     OutlinedButton(onClick = music::nextTrack, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("musicNext"),
                         contentPadding = PaddingValues(4.dp)) { Text("Next", fontSize = 12.sp) }
