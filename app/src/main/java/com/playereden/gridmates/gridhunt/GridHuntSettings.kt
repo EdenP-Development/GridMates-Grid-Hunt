@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 @Composable
 internal fun GridHuntSettings(
     haptics: Boolean, onHaptics: (Boolean) -> Unit, mapLook: MapLook,
-    onBack: () -> Unit
+    onBack: () -> Unit, onMusic: () -> Unit
 ) {
     val context = LocalContext.current
     val controls = remember(context) {
@@ -76,6 +76,10 @@ internal fun GridHuntSettings(
                     }, modifier = Modifier.testTag("settingsAmbientPreview"))
                 }
             }
+        }
+        OutlinedButton(onClick = onMusic, shape = JournalActionShape,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("settingsMusic")) {
+            Text("Music Corner")
         }
         OutlinedButton(onClick = { guide = true },
             shape = JournalActionShape,
