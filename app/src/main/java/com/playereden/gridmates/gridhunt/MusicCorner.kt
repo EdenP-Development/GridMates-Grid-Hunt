@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import com.playereden.gridhunt.core.SoundtrackMode
 import com.playereden.gridhunt.core.TabletopSoundtrack
 
@@ -46,7 +47,7 @@ internal fun MusicCorner(music: GridHuntMusic, onBack: () -> Unit) {
                         contentPadding = PaddingValues(4.dp)) { Text("Next", fontSize = 12.sp) }
                 }
                 Text("Music volume · ${state.volume}%", color = Forest, modifier = Modifier.testTag("musicVolumeLabel"))
-                Slider(value = state.volume.toFloat(), onValueChange = { music.setVolume(it.toInt()) },
+                Slider(value = state.volume.toFloat(), onValueChange = { music.setVolume(it.roundToInt()) },
                     valueRange = 0f..100f, modifier = Modifier.testTag("musicVolume"))
                 Text("Playback order", color = Forest, fontWeight = FontWeight.Bold)
                 SoundtrackMode.values().forEach { mode ->
