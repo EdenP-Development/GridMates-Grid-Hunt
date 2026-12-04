@@ -1,5 +1,12 @@
 # GridMates: Grid Hunt — current development handoff
 
+## Staging checkpoint — GH-V47-F4C11 mixed expedition audio acceptance
+
+- Frozen QA752 workflow 47300337192: JVM/build/instrumentation compilation and signed save upgrade passed; Android runtime still running at inspection. Frozen branch unchanged.
+- 7147598e4794ce250b203549e3a95a59fdb8c0c3 adds MixedAudioCueTest direct Compose host for Coastal chapter one shared expedition component, explicit test callback only. Covers changed grid selection, boundary and incorrect-answer silence, exact discovery/completion counts, silent reopen, journal and replay, restores preview progress and earned preferences. No runtime or publication changes. Test execution pending.
+- Next F4C12: consolidated staging compilation and runtime verification; inspect QA752 result before integrating staging. Keep physical audio acceptance, private soundtrack packaging, release signing and environmental animation evidence separate. No save schema changes.
+
+
 ## Staging checkpoint — GH-V47-F4C10 generated audio callback acceptance
 
 - Frozen QA752 workflow 47300337192 still running Android instrumentation at inspection; compilation and signed save upgrade passed. Frozen branch remains unchanged.
