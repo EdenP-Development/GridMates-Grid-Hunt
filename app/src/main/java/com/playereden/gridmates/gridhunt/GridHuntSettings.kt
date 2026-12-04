@@ -25,6 +25,9 @@ internal fun GridHuntSettings(
         context.getSharedPreferences("gridhunt_ui_preferences", Context.MODE_PRIVATE)
     }
     var precise by remember { mutableStateOf(controls.savedBoolean("precise_selection", false)) }
+    val ambientPreviewAvailable = context.packageName == "com.playereden.gridmates.gridhunt.qa" &&
+        (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    var ambientPreview by remember { mutableStateOf(controls.savedBoolean("ambient_woodland_preview", false)) }
     var guide by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
@@ -61,6 +64,16 @@ internal fun GridHuntSettings(
                         precise = it
                         controls.edit().putBoolean("precise_selection", it).apply()
                     }, modifier = Modifier.testTag("settingsPrecise"))
+                }
+                if (ambientPreviewAvailable) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Woodland motion · QA preview", color = Ink, fontWeight = FontWeight.Bold)
+                        Text("Optional gentle tree movement. Off by default.", color = Muted, fontSize = 12.sp)
+                    }
+                    Switch(checked = ambientPreview, onCheckedChange = {
+                        ambientPreview = it
+                        controls.edit().putBoolean("ambient_woodland_preview", it).apply()
+                    }, modifier = Modifier.testTag("settingsAmbientPreview"))
                 }
             }
         }
