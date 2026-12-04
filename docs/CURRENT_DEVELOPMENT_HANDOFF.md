@@ -1,5 +1,12 @@
 # GridMates: Grid Hunt — current development handoff
 
+## Staging checkpoint — GH-V47-F4C9 shared focus policy regression
+
+- Frozen QA752 workflow 47300337192: compilation and signed save upgrade passed; runtime still running at inspection. Original acceptance branch unchanged at 8578484.
+- Staging a858193 adds pure shared focus demand policy; 8703523 connects Android reconciliation; 64ea71a adds 576-state truth-table coverage and effects interruption/resume policy assertions. Tests committed but execution not yet confirmed. Actual platform callbacks and audio output remain unverified.
+- Next: direct generated Quick Play callback tests including rejected stale progress, then mixed campaign callback tests; review frozen QA752 evidence before integrating staging. No release, signing, save schema or private audio changes.
+
+
 ## Staging checkpoint — GH-V47-F4C8 audio focus cleanup
 
 - Active acceptance branch feature/gh-v02-in-puzzle-map-look remains frozen at 8578484ede14e26b23808431d05ed660cce3093c. QA752 workflow 47300337192: build/core/instrumentation compile and signed save upgrade passed; Android runtime still running at inspection. No change to frozen branch.
