@@ -1,5 +1,12 @@
 # GridMates: Grid Hunt — current development handoff
 
+## Staging checkpoint — GH-V47-F4C8 audio focus cleanup
+
+- Active acceptance branch feature/gh-v02-in-puzzle-map-look remains frozen at 8578484ede14e26b23808431d05ed660cce3093c. QA752 workflow 47300337192: build/core/instrumentation compile and signed save upgrade passed; Android runtime still running at inspection. No change to frozen branch.
+- Isolated staging branch feature/gh-v47-audio-focus-staging created from frozen head. 6a9373a78533c9c4a85a63bad073ad67662a25cb reconciles audio focus after temporary loss stops effects, releasing unused effects-only requests while retaining eligible music demand. Source review correction, not yet compiled or tested. See issue #13.
+- Next: add direct callback tests and focus policy regression coverage in staging; inspect QA752 runtime evidence before integrating staging. No merge to main or frozen branch yet. No signing, save schema, publication or private audio changes.
+
+
 ## Authoritative current checkpoint — GH-V47-F4C4 published regional audio and custom acceptance
 
 - Entry head 7328818. Consolidated workflow 47299592542: JVM/core, application and instrumentation compile, stable QA APK job passed; emulator and signed upgrade jobs running at inspection. Coastal artwork 47299592532 passed. Earlier intermediate runs cancelled. QA718 remains last confirmed fully green baseline.
