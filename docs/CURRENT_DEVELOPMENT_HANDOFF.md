@@ -1,5 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
+## Authoritative current checkpoint — GH-V47-F4C3 original gameplay audio
+
+- Entry head e66d0fe; consolidated 47298814189 running at inspection, Coastal artwork 47298813316 passed. Earlier intermediate runs cancelled; QA718 remains last confirmed fully green baseline. Latest changes not compiled or executed at this checkpoint.
+- 9c646c8 Reverse, 0d17c7b Checklist, 417cb33 Identify: optional onCue callbacks emit one DISCOVERY or COMPLETE only for accepted objectives. 69f2c85 mixed expedition adds accepted-progress cues and changed grid selection. 2061af2 connects all original and three Woodland campaign routes to activity-owned music::playCue; default no-op retained for other callers, including unreleased previews. No general click or incorrect-answer audio added.
+- 860845e, 5384835, a56c87c extend existing Coastal Golden Spots, Identify and Checklist shared-component acceptance with exact cue counts and silent wrong answers/resume/replay. Tests pending; callback evidence is not audible playback evidence.
+- Next F4C4: inspect consolidated CI failures before widening scope; add generated/custom and mixed expedition cue-count tests, review published regional routes, and verify effects mute/focus/physical audio. Avoid repeated intermediate CI cancellation where possible. Private soundtrack packaging and environmental animation evidence remain open. No save-format, signing, release, or publication changes.
+
+
 ## Authoritative current checkpoint — GH-V47-F4C2 shared trail acceptance and generated/custom cues
 
 - Fresh branch head at entry 78ad7be. Consolidated workflow 47297591815 was in progress; Coastal artwork 47297591858 passed. Earlier 177bee6 workflow cancelled. No new fully green baseline established; QA718 remains last confirmed.
