@@ -236,7 +236,7 @@ private fun GridHuntScreen(music: GridHuntMusic) {
                 }
             }
         )
-        "atlas" -> PublishedRegionalGameplay(hapticsEnabled = hapticsEnabled,
+        "atlas" -> PublishedRegionalGameplay(hapticsEnabled = hapticsEnabled, onCue = music::playCue,
             onExit = { screen = "home" })
         "settings" -> GridHuntSettings(hapticsEnabled, { hapticsEnabled = it }, mapLook,
             onBack = { screen = settingsOrigin }, onMusic = { screen = "music" })
