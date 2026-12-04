@@ -286,25 +286,29 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             onBack = { screen = returnHub },
             mapLook = mapLook,
             onLook = { _ -> },
-            hapticsEnabled = hapticsEnabled
+            hapticsEnabled = hapticsEnabled,
+            onCue = music::playCue
         )
         "treasure" -> TreasureChecklistScreen(
             onHome = { screen = returnHub },
             mapLook = mapLook,
             onLook = { _ -> },
-            hapticsEnabled = hapticsEnabled
+            hapticsEnabled = hapticsEnabled,
+            onCue = music::playCue
         )
         "identify" -> WoodlandIdentifyScreen(
             onHome = { screen = returnHub },
             mapLook = mapLook,
             onLook = { _ -> },
-            hapticsEnabled = hapticsEnabled
+            hapticsEnabled = hapticsEnabled,
+            onCue = music::playCue
         )
         "expedition" -> WoodlandMixedExpeditionScreen(
             onHome = { screen = returnHub },
             mapLook = mapLook,
             onLook = { _ -> },
             hapticsEnabled = hapticsEnabled,
+            onCue = music::playCue,
             onNextChapter = if (returnHub == "adventure") ({
                 // Read current persisted progress, not the snapshot from before the final clue.
                 val snapshot = currentCampaignSnapshot()
@@ -327,6 +331,7 @@ private fun GridHuntScreen(music: GridHuntMusic) {
                 mapLook = mapLook,
                 onLook = { _ -> },
                 hapticsEnabled = hapticsEnabled,
+                onCue = music::playCue,
                 chapterTwo = !isReturn,
                 chapterThree = isReturn,
                 onNextChapter = if (!isReturn) ({
