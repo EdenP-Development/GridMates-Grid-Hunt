@@ -1,5 +1,12 @@
 # GridMates: Grid Hunt — current development handoff
 
+## Staging checkpoint — GH-V47-F4C10 generated audio callback acceptance
+
+- Frozen QA752 workflow 47300337192 still running Android instrumentation at inspection; compilation and signed save upgrade passed. Frozen branch remains unchanged.
+- 5d5b7b124eaaab652d27be2a909992a66c42ad01 adds GeneratedAudioCueTest direct Compose host for generated Golden Spots: silent start/wrong answer, exact discovery, external durable step mutation rejects stale callback without sound, retry after restoring expected slot, silent reopen/resume, exact completion and silent replay. Original preferences restored in finally. Test not yet compiled or executed; no runtime behavior change.
+- Correction to F4C9 documentation: shared focus truth table contains 576 combinations (2*2*2*6*2*6). Next F4C11 mixed campaign callback acceptance, then consolidated staging verification after reviewing QA752. No release, signing, save schema or private soundtrack changes.
+
+
 ## Staging checkpoint — GH-V47-F4C9 shared focus policy regression
 
 - Frozen QA752 workflow 47300337192: compilation and signed save upgrade passed; runtime still running at inspection. Original acceptance branch unchanged at 8578484.
