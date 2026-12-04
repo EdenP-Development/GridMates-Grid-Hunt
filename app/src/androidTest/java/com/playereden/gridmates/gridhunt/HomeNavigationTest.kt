@@ -8,6 +8,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import android.content.Context
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -991,6 +993,32 @@ class HomeNavigationTest {
             org.junit.Assert.assertEquals(0, custom.getInt("step",0))
         } finally {
             precision.edit().putBoolean("precise_selection", oldPrecision).commit()
+        }
+    }
+
+
+    @Test fun ambientPreviewIsOptInAndPersistsAcrossRecreation() {
+        val prefs = InstrumentationRegistry.getInstrumentation().targetContext
+            .getSharedPreferences("gridhunt_ui_preferences", Context.MODE_PRIVATE)
+        val previous = prefs.all["ambient_woodland_preview"]
+        try {
+            check(prefs.edit().remove("ambient_woodland_preview").commit())
+            compose.onNodeWithTag("openSettings").performScrollTo().performClick()
+            compose.onNodeWithTag("settingsAmbientPreview").performScrollTo().assertIsOff()
+            compose.onNodeWithTag("settingsAmbientPreview").performClick()
+            compose.onNodeWithTag("settingsAmbientPreview").assertIsOn()
+            compose.activityRule.scenario.recreate()
+            compose.onNodeWithTag("settingsAmbientPreview").performScrollTo().assertIsOn()
+            compose.onNodeWithTag("settingsAmbientPreview").performClick()
+            compose.onNodeWithTag("settingsAmbientPreview").assertIsOff()
+            compose.runOnIdle {
+                org.junit.Assert.assertFalse(prefs.getBoolean("ambient_woodland_preview", true))
+            }
+        } finally {
+            val edit = prefs.edit()
+            if (previous is Boolean) edit.putBoolean("ambient_woodland_preview", previous)
+            else edit.remove("ambient_woodland_preview")
+            check(edit.commit())
         }
     }
 
