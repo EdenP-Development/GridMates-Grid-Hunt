@@ -98,6 +98,7 @@ import com.playereden.gridhunt.core.CampaignChapterStatus
 import com.playereden.gridhunt.core.ReverseTraining
 import com.playereden.gridhunt.core.GridCell
 import com.playereden.gridhunt.core.GridReference
+import com.playereden.gridhunt.core.HuntCue
 import com.playereden.gridhunt.core.HuntRules
 import com.playereden.gridhunt.core.MapCamera
 import com.playereden.gridhunt.core.PixelPoint
@@ -278,7 +279,8 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             onHome = { screen = returnHub },
             mapLook = mapLook,
             onLook = { _ -> },
-            hapticsEnabled = hapticsEnabled
+            hapticsEnabled = hapticsEnabled,
+            onCue = music::playCue
         )
         "reverse" -> ReversePracticeScreen(
             onBack = { screen = returnHub },
@@ -517,17 +519,18 @@ internal fun FirstBearingsScreen(
     mapLook: MapLook,
     onLook: (MapLook) -> Unit,
     hapticsEnabled: Boolean,
-    chapter: MapTrailChapter = TrailChapterCatalog.woodland
+    chapter: MapTrailChapter = TrailChapterCatalog.woodland,
+    onCue: (HuntCue) -> Unit = {}
 ) {
     require(TrailChapterCatalog.forAuthoredMap(chapter.map) === chapter)
     androidx.compose.runtime.key(chapter.map.id, chapter.map.revision) {
-        MapTrailContent(onHome, mapLook, onLook, hapticsEnabled, chapter)
+        MapTrailContent(onHome, mapLook, onLook, hapticsEnabled, chapter, onCue)
     }
 }
 
 @Composable
 private fun MapTrailContent(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLook) -> Unit,
-    hapticsEnabled: Boolean, chapter: MapTrailChapter) {
+    hapticsEnabled: Boolean, chapter: MapTrailChapter, onCue: (HuntCue) -> Unit) {
     val map = chapter.map
     val woodland = map == ExplorationMaps.woodland
     val scene = if (woodland) publishedMapScene(map, mapLook) else coastalTerrainDraftScene(map, mapLook)
@@ -622,7 +625,9 @@ private fun MapTrailContent(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLo
 
     fun moveSelected(eastDelta: Int, northDelta: Int) {
         if (finished) return
-        selected = chapter.moveSelection(selectedCell, eastDelta, northDelta).reference
+        val next = chapter.moveSelection(selectedCell, eastDelta, northDelta).reference
+        if (selected != next) onCue(HuntCue.SELECT)
+        selected = next
         feedback = "Square " + selected + " is your pick. Check it or choose another!"
     }
 
@@ -644,6 +649,7 @@ private fun MapTrailContent(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLo
     }
     val onMapSelect: (String) -> Unit = { ref ->
         if (!finished) {
+            if (selected != ref) onCue(HuntCue.SELECT)
             selected = ref
             feedback = "Square " + ref + " is your pick. Ready to try it?"
         }
@@ -675,6 +681,7 @@ private fun MapTrailContent(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLo
                     discoveryMessage = if (step >= targets.size) "Trail complete!"
                         else "A new discovery!"
                     discoverySequence += 1
+                    onCue(if (step >= targets.size) HuntCue.COMPLETE else HuntCue.DISCOVERY)
                     feedback = when {
                         step >= targets.size && huntIndex == chapter.hunts.lastIndex ->
                             "What a trail! You found all nine $region squares."
