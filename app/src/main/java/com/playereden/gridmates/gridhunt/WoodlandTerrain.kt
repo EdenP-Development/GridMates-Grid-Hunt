@@ -97,6 +97,7 @@ import com.playereden.gridhunt.core.WorldBounds
 import com.playereden.gridhunt.core.WorldPoint
 
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
 
 /** Woodland-specific scenery; shared canvas owns grid, gestures and gameplay overlays. */
 internal fun DrawScope.drawWoodlandTerrain(
@@ -106,7 +107,8 @@ internal fun DrawScope.drawWoodlandTerrain(
     rocksSprite: ImageBitmap?, fernsSprite: ImageBitmap?,
     logSprite: ImageBitmap?, pondSprite: ImageBitmap?,
     treeDark: Color, treeLight: Color, streamInk: Color, trailInk: Color,
-    p: (Double, Double) -> Offset
+    p: (Double, Double) -> Offset,
+    ambientTick: Int? = null
 ) {
     // GH-V02: original, deterministic field-map artwork. Every shape is
     // anchored in world meters so zoom/pan cannot slide it under the grid.
@@ -301,7 +303,18 @@ internal fun DrawScope.drawWoodlandTerrain(
             drawOval(Color(0x2862774E),
                 topLeft = center + Offset(-radius * .86f, radius * .40f),
                 size = Size(radius * 1.72f, radius * .48f))
-            drawWoodlandSprite(treeSprite, center, radius * 2.65f, alpha = 0.78f)
+            // Prototype: at most four decorative trees, fixed bottom pivot,
+            // no movement of shadows, landmarks, paths or grid references.
+            val side = radius * 2.65f
+            val angle = if (!surveyStyle && ambientTick != null && i % 3 == 0 &&
+                center.x + side >= 0 && center.x - side <= size.width &&
+                center.y + side >= 0 && center.y - side <= size.height)
+                com.playereden.gridhunt.core.AmbientMotionPolicy.treeAngle(ambientTick, i)
+                else 0f
+            if (angle == 0f) drawWoodlandSprite(treeSprite, center, side, alpha = 0.78f)
+            else rotate(angle, pivot = center + Offset(0f, side * .5f)) {
+                drawWoodlandSprite(treeSprite, center, side, alpha = 0.78f)
+            }
             return@forEachIndexed
         }
         drawCircle(groveShadow, radius * 1.08f, center + Offset(radius * 0.16f, radius * 0.18f))
