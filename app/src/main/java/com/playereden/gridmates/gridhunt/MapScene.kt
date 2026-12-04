@@ -18,7 +18,8 @@ internal data class MapScene(
     val backdrop: List<Color>,
     val paper: Color,
     val gridInk: Color,
-    val drawTerrain: DrawScope.(WorldBounds, MapCamera, (Double, Double) -> Offset) -> Unit
+    val drawTerrain: DrawScope.(WorldBounds, MapCamera, (Double, Double) -> Offset) -> Unit,
+    val drawAmbientTerrain: (DrawScope.(WorldBounds, MapCamera, (Double, Double) -> Offset, Int) -> Unit)? = null
 )
 
 @Composable
@@ -53,6 +54,11 @@ internal fun woodlandMapScene(mapLook: MapLook): MapScene {
             drawWoodlandTerrain(bounds, cam, surveyStyle, landmarkSprites,
                 oakSprite, pineSprite, rocksSprite, fernsSprite, logSprite, pondSprite,
                 treeDark, treeLight, streamInk, trailInk, p)
+        },
+        drawAmbientTerrain = if (surveyStyle) null else { bounds, cam, p, tick ->
+            drawWoodlandTerrain(bounds, cam, surveyStyle, landmarkSprites,
+                oakSprite, pineSprite, rocksSprite, fernsSprite, logSprite, pondSprite,
+                treeDark, treeLight, streamInk, trailInk, p, ambientTick = tick)
         }
     )
 }
