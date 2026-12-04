@@ -1,6 +1,9 @@
 package com.playereden.gridmates.gridhunt
 
 import android.os.Bundle
+import android.animation.ValueAnimator
+import kotlinx.coroutines.delay
+import com.playereden.gridhunt.core.AmbientMotionPolicy
 import android.content.Context
 import android.graphics.Paint
 import androidx.activity.ComponentActivity
@@ -229,6 +232,26 @@ private fun TrainingMapCanvas(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    val context = LocalContext.current
+    val ambientEnabled = remember(context) {
+        context.packageName == "com.playereden.gridmates.gridhunt.qa" &&
+            (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
+            context.getSharedPreferences("gridhunt_ui_preferences", Context.MODE_PRIVATE)
+                .savedBoolean("ambient_woodland_preview", false)
+    }
+    var ambientTick by remember { mutableStateOf<Int?>(null) }
+    val canAnimate = ambientEnabled && foreground && scene.drawAmbientTerrain != null && camera != null
+    LaunchedEffect(canAnimate) {
+        ambientTick = null
+        if (canAnimate) {
+            var tick = 0
+            while (true) {
+                ambientTick = if (ValueAnimator.areAnimatorsEnabled()) tick else null
+                tick = (tick + 1) % AmbientMotionPolicy.CYCLE_TICKS
+                delay(AmbientMotionPolicy.TICK_MILLIS)
+            }
+        }
+    }
     LaunchedEffect(selectedCell, enableSelect, foreground) {
         val changed = MapFeedbackPolicy.selectionChanged(previousSelection, selectedCell, enableSelect, foreground)
         previousSelection = selectedCell
@@ -355,7 +378,10 @@ private fun TrainingMapCanvas(
             topLeft = Offset(left, top), size = Size(right - left, bottom - top)
         )
         clipRect(left, top, right, bottom) {
-            scene.drawTerrain(this, bounds, cam, ::p)
+            val tick = if (canAnimate) ambientTick else null
+            val animatedTerrain = scene.drawAmbientTerrain
+            if (tick != null && animatedTerrain != null) animatedTerrain(this, bounds, cam, ::p, tick)
+            else scene.drawTerrain(this, bounds, cam, ::p)
             // Labels belong to the kilometer GRID LINES, not cell centers.
             for (easting in bounds.west.toInt()..bounds.east.toInt() step 1000) {
                 val x = p(easting.toDouble(), bounds.south).x
