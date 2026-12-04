@@ -8,7 +8,7 @@ on:
       - 'core/**'
       - '.github/workflows/gh01-android-qa.yml'
   push:
-    branches: [main]
+    branches: [main, feature/gh-v47-audio-focus-staging]
     paths:
       - 'core/**'
       - 'app/**'
