@@ -49,6 +49,14 @@ internal fun MusicCorner(music: GridHuntMusic, onBack: () -> Unit) {
                 Text("Music volume · ${state.volume}%", color = Forest, modifier = Modifier.testTag("musicVolumeLabel"))
                 Slider(value = state.volume.toFloat(), onValueChange = { music.setVolume(it.roundToInt()) },
                     valueRange = 0f..100f, modifier = Modifier.testTag("musicVolume"))
+                Text("Sound effects · ${state.effectsVolume}%", color = Forest,
+                    modifier = Modifier.testTag("effectsVolumeLabel"))
+                Slider(value = state.effectsVolume.toFloat(), onValueChange = { music.setEffectsVolume(it.roundToInt()) },
+                    valueRange = 0f..100f, modifier = Modifier.testTag("effectsVolume"))
+                OutlinedButton(onClick = { music.playCue(com.playereden.gridhunt.core.HuntCue.DISCOVERY) },
+                    enabled = state.effectsVolume > 0, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("effectsPreview")) {
+                    Text("Preview discovery sound")
+                }
                 Text("Playback order", color = Forest, fontWeight = FontWeight.Bold)
                 SoundtrackMode.values().forEach { mode ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
