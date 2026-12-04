@@ -112,9 +112,11 @@ class CoastalCustomHuntTest {
         val original = legacy.all.toMap()
         check(prefs.edit().clear().commit())
         check(precision.edit().putBoolean("precise_selection",true).commit())
+        val cues = mutableListOf<HuntCue>()
+        fun drain(): List<HuntCue> = compose.runOnIdle { cues.toList().also { cues.clear() } }
         val visible = mutableStateOf(true)
         compose.setContent {
-            if (visible.value) CustomHuntScreen(MapLook.SURVEY_TABLE, {}, {},map)
+            if (visible.value) CustomHuntScreen(MapLook.SURVEY_TABLE, {}, {},map, onCue = { cues.add(it) })
         }
         fun ready(): WorldHuntStore.ReadResult.Ready {
             compose.waitForIdle()
@@ -128,6 +130,7 @@ class CoastalCustomHuntTest {
             compose.onNodeWithTag("customLength_6").performScrollTo().performClick()
             compose.onNodeWithTag("customStart").performScrollTo().performClick()
             val first = ready()
+            assertTrue(drain().isEmpty())
             first.restored.objectives.forEachIndexed { index, objective ->
                 when (objective.type) {
                     "grid" -> {
@@ -135,6 +138,7 @@ class CoastalCustomHuntTest {
                         repeat(6) { move("south") }
                         repeat(objective.cell.eastIndex-42) { move("east") }
                         repeat(objective.cell.northIndex-51) { move("north") }
+                        assertTrue(drain().all { it == HuntCue.SELECT })
                         compose.onNodeWithText("Try this square").performClick()
                     }
                     "gold", "checklist" -> {
@@ -150,11 +154,13 @@ class CoastalCustomHuntTest {
                     else -> error("Unexpected objective type")
                 }
                 assertEquals(index+1,ready().session.step)
+                assertEquals(listOf(if (index == first.restored.objectives.lastIndex) HuntCue.COMPLETE else HuntCue.DISCOVERY), drain())
             }
             compose.onNodeWithText("Your hunt is complete!").assertExists()
             compose.onNodeWithTag("finishContinue").performClick()
             val next = ready()
             assertEquals(0,next.session.step)
+            assertTrue(drain().isEmpty())
             assertEquals("mixed",next.session.mode)
             assertEquals(6,next.restored.objectives.size)
             val previous = first.restored.objectives.map { it.cell }.toSet()
