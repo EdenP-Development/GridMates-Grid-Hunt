@@ -274,7 +274,7 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             },
             onBack = { screen = "home" }
         )
-        "custom" -> CustomHuntScreen(mapLook = mapLook, onLook = { _ -> }, onHome = { screen = "home" }, hapticsEnabled = hapticsEnabled)
+        "custom" -> CustomHuntScreen(mapLook = mapLook, onLook = { _ -> }, onHome = { screen = "home" }, hapticsEnabled = hapticsEnabled, onCue = music::playCue)
         "chapter" -> FirstBearingsScreen(
             onHome = { screen = returnHub },
             mapLook = mapLook,
@@ -345,7 +345,7 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             onBack = { screen = "home" },
             onClassic = { screen = "originalQuick" },
             onSettings = { settingsOrigin = "generatedQuick"; screen = "settings" })
-        "generatedQuickSession" -> GeneratedQuickPlayScreen(generatedMode, mapLook, { _ -> }, { screen = "generatedQuick" }, hapticsEnabled = hapticsEnabled)
+        "generatedQuickSession" -> GeneratedQuickPlayScreen(generatedMode, mapLook, { _ -> }, { screen = "generatedQuick" }, hapticsEnabled = hapticsEnabled, onCue = music::playCue)
         "quick", "originalQuick" -> GridHuntHome(
             mapLook = mapLook,
             onLook = { _ -> },
