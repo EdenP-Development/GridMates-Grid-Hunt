@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.sp
 import com.playereden.gridhunt.core.ChapterPosition
 import com.playereden.gridhunt.core.FirstBearingsChapter
 import com.playereden.gridhunt.core.ReverseTraining
+import com.playereden.gridhunt.core.HuntCue
 import com.playereden.gridhunt.core.ExplorationMaps
 import com.playereden.gridhunt.core.MapSurveyMarkers
 import com.playereden.gridhunt.core.SurveyMarkerCatalog
@@ -108,18 +109,19 @@ internal fun ReversePracticeScreen(
     mapLook: MapLook,
     onLook: (MapLook) -> Unit,
     hapticsEnabled: Boolean,
-    catalog: MapSurveyMarkers = SurveyMarkerCatalog.woodland
+    catalog: MapSurveyMarkers = SurveyMarkerCatalog.woodland,
+    onCue: (HuntCue) -> Unit = {}
 ) {
     require(SurveyMarkerCatalog.forAuthoredMap(catalog.map) === catalog)
     key(catalog.map.id, catalog.map.revision) {
-        MapReversePracticeContent(onBack, mapLook, onLook, hapticsEnabled, catalog)
+        MapReversePracticeContent(onBack, mapLook, onLook, hapticsEnabled, catalog, onCue)
     }
 }
 
 @Composable
 private fun MapReversePracticeContent(
     onBack: () -> Unit, mapLook: MapLook, onLook: (MapLook) -> Unit,
-    hapticsEnabled: Boolean, catalog: MapSurveyMarkers
+    hapticsEnabled: Boolean, catalog: MapSurveyMarkers, onCue: (HuntCue) -> Unit
 ) {
     val map = catalog.map
     val isWoodland = map == ExplorationMaps.woodland
@@ -211,6 +213,7 @@ private fun MapReversePracticeContent(
                 discoveryMessage = if (step == targets.size) "All golden spots found!"
                     else "Golden spot discovered!"
                 discoverySequence += 1
+                onCue(if (step == targets.size) HuntCue.COMPLETE else HuntCue.DISCOVERY)
                 feedback = if (step == targets.size)
                     "Golden explorer! You found all five hiding spots."
                 else "Next golden spot! Find its dot and read the square."
