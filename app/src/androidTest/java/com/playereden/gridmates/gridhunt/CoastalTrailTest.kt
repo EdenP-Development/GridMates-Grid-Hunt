@@ -6,6 +6,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.playereden.gridhunt.core.TrailChapterCatalog
+import com.playereden.gridhunt.core.HuntCue
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -23,13 +24,18 @@ class CoastalTrailTest {
         val originalPrecision = settings.all["precise_selection"]
         check(coast.edit().clear().putBoolean("guide_seen",true).commit())
         check(settings.edit().putBoolean("precise_selection",true).commit())
+        val cues = mutableListOf<HuntCue>()
         val visible = mutableStateOf(true)
         val look = mutableStateOf(MapLook.SURVEY_TABLE)
         compose.setContent {
             if (visible.value) FirstBearingsScreen(
                 onHome = { visible.value = false }, mapLook = look.value,
-                onLook = { look.value = it }, hapticsEnabled = false, chapter = chapter
+                onLook = { look.value = it }, hapticsEnabled = false, chapter = chapter,
+                onCue = { cues.add(it) }
             )
+        }
+        fun drainCues(): List<HuntCue> = compose.runOnIdle {
+            cues.toList().also { cues.clear() }
         }
         fun progress(hunt: Int, step: Int) {
             compose.waitUntil(10000) {
@@ -54,17 +60,25 @@ class CoastalTrailTest {
         }
         try {
             progress(0,0)
+            assertTrue(drainCues().isEmpty())
             select(42,51)
+            assertTrue(drainCues().let { it.isNotEmpty() && it.all { cue -> cue == HuntCue.SELECT } })
+            move("west")
+            assertTrue(drainCues().isEmpty())
             compose.onNodeWithText("Try this square").performClick()
             progress(0,0)
+            assertTrue(drainCues().isEmpty())
             chapter.hunts.forEachIndexed { index, hunt ->
                 hunt.objectives.forEachIndexed { step, cell ->
                     select(cell.eastIndex,cell.northIndex)
+                    assertTrue(drainCues().all { it == HuntCue.SELECT })
                     compose.onNodeWithText("Try this square").performClick()
                     progress(index,step+1)
+                    assertEquals(listOf(if (step == hunt.objectives.lastIndex) HuntCue.COMPLETE else HuntCue.DISCOVERY), drainCues())
                     if (index==0 && step==0) {
                         reopen("chapterHome")
                         progress(0,1)
+                        assertTrue(drainCues().isEmpty())
                         compose.onNodeWithText("CLUE 2 OF 3").assertExists()
                         compose.runOnIdle { look.value = MapLook.values().first { it != MapLook.SURVEY_TABLE } }
                     }
@@ -73,14 +87,17 @@ class CoastalTrailTest {
                 if (index < chapter.hunts.lastIndex) {
                     compose.onNodeWithTag("finishContinue").performClick()
                     progress(index+1,0)
+                    assertTrue(drainCues().isEmpty())
                 }
             }
             compose.onNodeWithText("Coastal adventure complete!").assertExists()
             reopen("finishHome")
             progress(2,3)
+            assertTrue(drainCues().isEmpty())
             compose.onNodeWithText("Coastal adventure complete!").assertExists()
             compose.onNodeWithTag("finishContinue").performClick()
             progress(0,0)
+            assertTrue(drainCues().isEmpty())
             compose.runOnIdle { visible.value = false }
             assertEquals(original,woodland.all)
         } finally {
