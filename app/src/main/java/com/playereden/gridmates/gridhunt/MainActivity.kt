@@ -106,8 +106,11 @@ import com.playereden.gridhunt.core.WorldBounds
 import com.playereden.gridhunt.core.WorldPoint
 
 class MainActivity : ComponentActivity() {
+    private lateinit var music: GridHuntMusic
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        music = GridHuntMusic(this)
         // Parchment UI and cream startup both require dark system-bar icons.
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = true
@@ -136,6 +139,21 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        music.setForeground(true)
+    }
+
+    override fun onPause() {
+        music.setForeground(false)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        music.close()
+        super.onDestroy()
     }
 }
 
