@@ -239,6 +239,9 @@ jobs:
             test -s vision-screenshots/47_generated_quick_finish.png
             test -s vision-screenshots/48_generated_quick_landscape.png
             test -s vision-screenshots/49_generated_quick_rotated_portrait.png
+            test -s vision-screenshots/50_music_corner_controls.png
+            test -s vision-screenshots/51_music_corner_catalog.png
+            test -s vision-screenshots/52_music_corner_unavailable.png
             test "$(cat instrumentation-exit.txt)" = 0
       - name: Publish Android instrumentation results
         if: always()
