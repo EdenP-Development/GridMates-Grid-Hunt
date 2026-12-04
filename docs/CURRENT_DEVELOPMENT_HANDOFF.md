@@ -1,5 +1,13 @@
 # GridMates: Grid Hunt — current development handoff
 
+## Authoritative current checkpoint — GH-V47-F4C2 shared trail acceptance and generated/custom cues
+
+- Fresh branch head at entry 78ad7be. Consolidated workflow 47297591815 was in progress; Coastal artwork 47297591858 passed. Earlier 177bee6 workflow cancelled. No new fully green baseline established; QA718 remains last confirmed.
+- 21055111b6aee33b1a5af8a4a04760f29af53ac5 extends existing CoastalTrailTest (shared FirstBearingsScreen implementation) with callback capture: SELECT only on movement, boundary silence, incorrect guess silence, exactly one DISCOVERY or COMPLETE on accepted objective, silent restore/next/replay. Pending compilation/execution; this tests callback emission, not sound output or production route wiring.
+- 264fed263c9962922826e8195774465ccc2550a1 adds optional onCue to shared CustomHuntScreen/GeneratedQuickPlayScreen and emits selection only for changed grid selection; DISCOVERY/COMPLETE after successful advanceStep, foreground only. Quick Play rejected persistence returns before cue; no cues during restore/replay. 1cf26f012b57145361e680b38f3f9ccbe9324297 connects both primary routes to existing activity-owned music::playCue. All five generated modes share the accepted-progress path. No automatic sound for wrong answer or identify choice. Other callers retain silent default. Pending compile/runtime and direct cue-count tests for generated/custom sessions.
+- Next F4C3: inspect newest consolidated CI, add generated/custom callback-count coverage (including save rejection where feasible), then audit and connect Reverse, Checklist, Identify, Mixed Expedition and published regional routes. Keep unreleased regional/expanded defaults unchanged unless explicitly scoped. Default effects mute, audio focus, save format, signing and release boundaries unchanged. Physical playback, private soundtrack packaging and environmental animation acceptance outstanding.
+
+
 ## Authoritative current checkpoint — GH-V47-F4C1 live First Bearings cues
 
 - Fresh branch head before changes f25c077. QA732 jobs confirmed build/JVM/instrumentation compilation and APK identity success; emulator runtime and install-over rehearsal cancelled, not passed. QA718 remains last fully green consolidated baseline. QA732 predates F4B SoundPool implementation.
