@@ -98,6 +98,7 @@ import com.playereden.gridhunt.core.HuntRules
 import com.playereden.gridhunt.core.ExplorationMap
 import com.playereden.gridhunt.core.ExplorationMaps
 import com.playereden.gridhunt.core.MapCamera
+import com.playereden.gridhunt.core.MapFeedbackPolicy
 import com.playereden.gridhunt.core.PixelPoint
 import com.playereden.gridhunt.core.WoodlandLandmarks
 import com.playereden.gridhunt.core.WoodlandTrainingMap
@@ -229,10 +230,10 @@ private fun TrainingMapCanvas(
         onDispose { lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(selectedCell, enableSelect, foreground) {
-        val changed = selectedCell != previousSelection
+        val changed = MapFeedbackPolicy.selectionChanged(previousSelection, selectedCell, enableSelect, foreground)
         previousSelection = selectedCell
         selectionPulse.snapTo(0f)
-        if (foreground && enableSelect && changed && selectedCell != null) {
+        if (changed) {
             selectionPulse.snapTo(1f)
             selectionPulse.animateTo(0f, tween(180))
         }
@@ -244,13 +245,12 @@ private fun TrainingMapCanvas(
     val stampPulse = remember { Animatable(0f) }
     LaunchedEffect(completed, foreground) {
         val current = completed.toSet()
-        val added = current - previousCompleted
-        val singleDiscovery = current.containsAll(previousCompleted) && added.size == 1
+        val earned = MapFeedbackPolicy.newlyEarned(previousCompleted, current, foreground)
         previousCompleted = current
         stampPulse.snapTo(0f)
         celebratedCell = null
-        if (foreground && singleDiscovery) {
-            celebratedCell = added.single()
+        if (earned != null) {
+            celebratedCell = earned
             stampPulse.snapTo(1f)
             stampPulse.animateTo(0f, tween(360))
             celebratedCell = null
