@@ -8,7 +8,7 @@ on:
       - 'core/**'
       - '.github/workflows/gh01-android-qa.yml'
   push:
-    branches: [main, feature/gh-v47-audio-focus-staging]
+    branches: [main, feature/gh-v47-audio-focus-staging, feature/gh-v47-soundtrack-packaging]
     paths:
       - 'core/**'
       - 'app/**'
@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleBeta --no-daemon --max-workers=2 --console=plain
+          ./gradlew :app:assembleBeta -PgridhuntSourceValidationOnly=true --no-daemon --max-workers=2 --console=plain
           apk=app/build/outputs/apk/beta/app-beta-unsigned.apk
           test -s "$apk"
           tools="$ANDROID_HOME/build-tools/35.0.0"
