@@ -20,6 +20,7 @@ on:
       - 'build.gradle.kts'
       - 'scripts/**'
       - 'distribution/qa-update-baseline.json'
+      - 'distribution/tabletop-soundtrack-v1.json'
       - '.github/workflows/gh01-android-qa.yml'
   workflow_dispatch:
 
@@ -74,6 +75,31 @@ jobs:
             echo 'Unexpected signed staging APK'; exit 1
           fi
           echo 'PASS: isolated unsigned beta APK verified; no private secrets used.'
+      - name: Require soundtrack-free source QA APKs
+        run: |
+          python3 scripts/check_soundtrack_apk.py --source-only app/build/outputs/apk/debug/app-debug.apk
+          python3 scripts/check_soundtrack_apk.py --source-only app/build/outputs/apk/beta/app-beta-unsigned.apk
+      - name: Verify Gradle soundtrack rejection gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          expect_rejection() {
+            local expected="$1"
+            shift
+            local log
+            log=$(mktemp)
+            if ./gradlew "$@" --no-daemon --max-workers=2 --console=plain >"$log" 2>&1; then
+              cat "$log"; rm -f "$log"; echo 'Unexpected successful build'; exit 1
+            fi
+            if ! grep -Fq "$expected" "$log"; then
+              cat "$log"; rm -f "$log"; echo 'Expected rejection reason absent'; exit 1
+            fi
+            rm -f "$log"
+            echo "PASS: $expected"
+          }
+          expect_rejection 'Beta and release require verified soundtrack or explicit source-only validation' :app:requireDistributionSoundtrack
+          expect_rejection 'Source-only build cannot import soundtrack' :app:prepareTabletopSoundtrack -PgridhuntSourceValidationOnly=true -PgridhuntSoundtrackZip=missing-private.zip
+          expect_rejection 'Private soundtrack import requires a local owner build' :app:prepareTabletopSoundtrack -PgridhuntSoundtrackZip=missing-private.zip
       - name: Verify exact startup artwork in APKs
         run: |
           python3 - <<'PY'
