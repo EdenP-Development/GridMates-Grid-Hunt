@@ -1,5 +1,12 @@
 # GridMates: Grid Hunt — current development handoff
 
+## Packaging checkpoint — GH-V47-F5A shared soundtrack integrity manifest
+
+- QA752 (47300337192) fully passed including emulator and signed install-over; replaces QA718 as last fully green baseline. Audio staging 47304224198 passed source/JVM/build but skipped emulator/upgrade; corrected workflow 38bd05d triggered 47495976281, with JVM/build and signed upgrade passed, Android runtime running at inspection.
+- New isolated branch feature/gh-v47-soundtrack-packaging from 38bd05df01b4b04709261b3eb73492f8cf79e2c9 keeps both acceptance branches intact. 3e2e4bc050612bcb638666a2a354781cd9b0b57c adds distribution/tabletop-soundtrack-v1.json, exact six member hashes parsed from Crossroads source 4e14bd14aa05ea6faa046b85adab2376dbc14776 app/build.gradle.kts, and archive hash/size from its recorded owner receipt. No private bytes accessed or imported; rights confirmation remains required.
+- Next F5B: implement manifest-driven Gradle import, source-only QA beta exception explicit in CI, fail-closed beta/release gate, uncompressed m4a, generated output isolation and no private public artifacts/caches. Add corruption/missing/duplicate tests and exact APK checker; verify staging runtime before integration. No merge, signing, save schema or publication changes.
+
+
 ## Staging checkpoint — GH-V47-F4C11 mixed expedition audio acceptance
 
 - Frozen QA752 workflow 47300337192: JVM/build/instrumentation compilation and signed save upgrade passed; Android runtime still running at inspection. Frozen branch unchanged.
