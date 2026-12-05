@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "collection": "Tabletop Strategy v0.1",
+  "source": {
+    "repository": "EdenP-Development/GridMates-Crossroads",
+    "commit": "4e14bd14aa05ea6faa046b85adab2376dbc14776",
+    "path": "app/build.gradle.kts"
+  },
+  "archive": {
+    "sha256": "e8f5c886cedb81881d23a4a8075ed33aa803ff9be77ffa2d58bc276099875fcd",
+    "bytes": 13548650
+  },
+  "apkDirectory": "assets/soundtrack/",
+  "tracks": [
+    {
+      "file": "tabletop_01.m4a",
+      "sha256": "4f5d43e6d0c23532e64450abab101419641dd7c75c4c1a74eb21b96e878b275d"
+    },
+    {
+      "file": "tabletop_02.m4a",
+      "sha256": "00e78e47b362419e7bba0abc9757976acac62f12bd69db6f7ae7e9db4a331957"
+    },
+    {
+      "file": "tabletop_03.m4a",
+      "sha256": "2f31914d2ec512fb957cce1ab9d3a66f0dec232c4327242a35959ece195abd21"
+    },
+    {
+      "file": "tabletop_04.m4a",
+      "sha256": "8a8926d7288879588ac86a4e62c3f0c0876531aab66e51e73ddb00e98bab47a7"
+    },
+    {
+      "file": "tabletop_05.m4a",
+      "sha256": "8c12b363aed8ef0376c841e556f9844a2c1d080242ae11974b3d39bd38db5eec"
+    },
+    {
+      "file": "tabletop_06.m4a",
+      "sha256": "ba3431e8329d321173b32b35335c8add59e8ce8509f83579383c45970b7902b2"
+    }
+  ]
+}
