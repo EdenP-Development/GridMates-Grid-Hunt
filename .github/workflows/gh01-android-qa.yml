@@ -150,7 +150,7 @@ jobs:
 
   android-instrumented-ui:
     name: Execute Compose navigation tests on Android emulator
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gh-v47-audio-focus-staging'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -258,7 +258,7 @@ jobs:
 
   android-save-upgrade:
     name: Rehearse QA345 to candidate APK save upgrade
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gh-v47-audio-focus-staging'
     needs: android-qa
     runs-on: ubuntu-latest
     timeout-minutes: 25
