@@ -16,7 +16,9 @@ class MixedAudioCueTest {
     @Test fun liveObjectivesEmitExactlyOneCueAndJournalRestoreReplayStaySilent() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val run = CoastalExpeditionPreview.chapter(1)
-        val names = listOf(run.saveName, "gridhunt_campaign_earned_preview_v1")
+        val woodland = listOf(WoodlandExpedition.saveName, WoodlandSupplyExpedition.saveName,
+            WoodlandReturnExpedition.saveName)
+        val names = listOf(run.saveName, "gridhunt_campaign_earned_preview_v1") + woodland
         val stores = names.map { context.getSharedPreferences(it, Context.MODE_PRIVATE) }
         val originals = stores.map { it.all.toMap() }
         val prefs = stores.first()
@@ -24,7 +26,11 @@ class MixedAudioCueTest {
         val cues = mutableListOf<HuntCue>()
         fun drain(): List<HuntCue> = compose.runOnIdle { cues.toList().also { cues.clear() } }
         fun progress(step: Int) {
-            compose.waitUntil(10000) { prefs.getInt("step", -1) == step }
+            try {
+                compose.waitUntil(10000) { prefs.getInt("step", -1) == step }
+            } catch (failure: androidx.compose.ui.test.ComposeTimeoutException) {
+                throw AssertionError("Expected expedition step $step, stored ${prefs.getInt("step", -1)}", failure)
+            }
         }
         fun move(direction: String) {
             compose.onNodeWithContentDescription("Expedition move " + direction).performClick()
@@ -38,6 +44,13 @@ class MixedAudioCueTest {
         }
         try {
             stores.forEach { assertTrue(it.edit().clear().commit()) }
+            // Match the established Coastal acceptance prerequisite. A direct
+            // host bypasses navigation, but replay still checks campaign access.
+            val chapters = GridHuntCampaign.registry.worlds.single().chapters.sortedBy { it.order }
+            woodland.zip(chapters).forEach { (name, chapter) ->
+                val prerequisite = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+                assertTrue(prerequisite.edit().putInt("step", chapter.chapter.objectives.size).commit())
+            }
             compose.setContent {
                 if (visible.value) WoodlandMixedExpeditionScreen(
                     onHome = { visible.value = false }, mapLook = MapLook.SURVEY_TABLE,

@@ -59,8 +59,8 @@ class GeneratedAudioCueTest {
             solve(codes[1])
             assertEquals(listOf(HuntCue.DISCOVERY), drain())
 
-            tap("customBack")
-            tap("customBack")
+            compose.onNodeWithTag("customBack").performClick()
+            compose.onNodeWithTag("customBack").performClick()
             compose.waitForIdle()
             compose.runOnIdle { visible.value = true }
             tap("customResume")
@@ -68,7 +68,7 @@ class GeneratedAudioCueTest {
             solve(codes[2])
             assertEquals(first.copy(step = 3), (store.read() as QuickPlayStore.ReadResult.Ready).session)
             assertEquals(listOf(HuntCue.COMPLETE), drain())
-            tap("finishContinue")
+            compose.onNodeWithTag("finishContinue").performClick()
             assertEquals(0, (store.read() as QuickPlayStore.ReadResult.Ready).session.step)
             assertTrue(drain().isEmpty())
         } finally {
