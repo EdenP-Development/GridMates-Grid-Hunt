@@ -1,4 +1,5 @@
 import java.net.URI
+import java.util.zip.ZipFile
 import java.security.MessageDigest
 import groovy.json.JsonSlurper
 
@@ -114,3 +115,72 @@ val prepareStartupBranding by tasks.registering {
 // Register generated resources with the normal Android resource merge.
 android.sourceSets.getByName("main").res.srcDir(startupRes)
 tasks.named("preBuild").configure { dependsOn(prepareStartupBranding) }
+
+
+// Owner-local, integrity-pinned soundtrack; source QA never imports private bytes.
+val soundtrackManifest = rootProject.file("distribution/tabletop-soundtrack-v1.json")
+val soundtrackZip = providers.gradleProperty("gridhuntSoundtrackZip")
+val sourceValidationOnly = providers.gradleProperty("gridhuntSourceValidationOnly").map { it == "true" }.orElse(false)
+val soundtrackAssets = layout.buildDirectory.dir("generated/tabletopSoundtrack/assets")
+val prepareTabletopSoundtrack = tasks.register("prepareTabletopSoundtrack") {
+    inputs.file(soundtrackManifest)
+    inputs.files(soundtrackZip.map { listOf(rootProject.file(it)) }.orElse(emptyList<java.io.File>()))
+    inputs.property("archiveProvided", soundtrackZip.isPresent)
+    inputs.property("sourceValidationOnly", sourceValidationOnly)
+    outputs.dir(soundtrackAssets)
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf("Private audio must not enter shared caches") { true }
+    doLast {
+        val output = soundtrackAssets.get().asFile
+        check(!output.exists() || output.deleteRecursively())
+        check(output.mkdirs() || output.isDirectory)
+        check(!(sourceValidationOnly.get() && soundtrackZip.isPresent)) { "Source-only build cannot import soundtrack" }
+        val path = soundtrackZip.orNull ?: return@doLast
+        check(System.getenv("CI").isNullOrBlank() && System.getenv("GITHUB_ACTIONS").isNullOrBlank()) {
+            "Private soundtrack import requires a local owner build"
+        }
+        val manifest = JsonSlurper().parse(soundtrackManifest) as Map<*, *>
+        check((manifest["schema"] as Number).toInt() == 1 && manifest["apkDirectory"] == "assets/soundtrack/")
+        val receipt = manifest["archive"] as Map<*, *>
+        val tracks = (manifest["tracks"] as List<*>).map { it as Map<*, *> }
+        val pins = tracks.associate { (it["file"] as String) to (it["sha256"] as String) }
+        val expected = (1..6).map { "tabletop_0$it.m4a" }.toSet()
+        check(tracks.size == 6 && pins.keys == expected && pins.values.all { it.matches(Regex("[0-9a-f]{64}")) })
+        fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256")
+            .digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
+        val archive = rootProject.file(path)
+        check(archive.isFile && archive.length() == (receipt["bytes"] as Number).toLong()) { "Soundtrack archive missing or wrong size" }
+        check(hash(archive.readBytes()) == receipt["sha256"]) { "Soundtrack archive checksum mismatch" }
+        val verified = mutableMapOf<String, ByteArray>()
+        ZipFile(archive).use { zip ->
+            val entries = zip.entries().toList()
+            check(entries.size == 6 && entries.map { it.name }.toSet() == expected && entries.none { it.isDirectory }) {
+                "Missing, duplicate or unexpected soundtrack members"
+            }
+            entries.forEach { entry ->
+                val bytes = zip.getInputStream(entry).use { it.readNBytes(16 * 1024 * 1024 + 1) }
+                check(bytes.size <= 16 * 1024 * 1024 && hash(bytes) == pins[entry.name]) {
+                    "Soundtrack member integrity mismatch: " + entry.name
+                }
+                verified[entry.name] = bytes
+            }
+        }
+        val folder = output.resolve("soundtrack")
+        check(folder.mkdirs())
+        verified.forEach { (name, bytes) -> folder.resolve(name).writeBytes(bytes) }
+    }
+}
+val requireDistributionSoundtrack = tasks.register("requireDistributionSoundtrack") {
+    dependsOn(prepareTabletopSoundtrack)
+    doLast {
+        check(soundtrackZip.isPresent || sourceValidationOnly.get()) {
+            "Beta and release require verified soundtrack or explicit source-only validation"
+        }
+    }
+}
+android.sourceSets.getByName("main").assets.srcDir(soundtrackAssets)
+android.androidResources.noCompress += "m4a"
+tasks.named("preBuild").configure { dependsOn(prepareTabletopSoundtrack) }
+tasks.matching { it.name in setOf("preBetaBuild", "preReleaseBuild") }.configureEach {
+    dependsOn(requireDistributionSoundtrack)
+}
