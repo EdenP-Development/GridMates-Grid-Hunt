@@ -25,8 +25,9 @@ class GeneratedAudioCueTest {
         fun drain(): List<HuntCue> = compose.runOnIdle { cues.toList().also { cues.clear() } }
         fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
         fun solve(code: String) {
-            compose.onNodeWithTag("customGoldInput").performTextReplacement(code)
-            compose.onNodeWithTag("customGoldCheck").performClick()
+            val input = compose.onNodeWithTag("customGoldInput")
+            input.performTextReplacement(code)
+            input.performImeAction()
             compose.waitForIdle()
         }
         try {
