@@ -179,7 +179,7 @@ internal fun ExplorerDeskHome(
         HomeDestinationStrip(
             icon = "✦",
             title = "Explorer’s Academy",
-            description = "Learn to read maps.",
+            description = "New to grids? Learn by playing.",
             actionLabel = "Learn",
             color = Color(0xFFE4EDDA),
             tag = "openAcademy",
