@@ -1,5 +1,10 @@
 # GridMates: Grid Hunt — current development handoff
 
+## GH-V47-F5D8 — Original runtime archive recovered (supersedes earlier retrieval blocker)
+
+Direct Google Drive paginated folder listing (list_folder_page, exact existing Tabletop Strategy Masters folder) succeeded after ordinary filename and parent-filter searches returned no results. All six masters and the original runtime ZIP were located. Drive metadata confirms 13,548,650 bytes, expected SHA256, shared=false. Raw fetch with download_raw_file=true and include_base64=false supplied complete local bytes. Independent SHA256 e8f5c886cedb81881d23a4a8075ed33aa803ff9be77ffa2d58bc276099875fcd matched canonical receipt; zipfile.testzip passed; all six runtime hashes matched manifest; exact eight members (six tabletop_XX.m4a, receipt.json, prepare.py) confirmed. No private locator in public Git. No reupload or regeneration needed. Corrected Gradle importer 25d13914db16e00df5f5c942f519f172b5b61689 matches actual member inventory; full workflow 47589411042 still running. QA763 workflow 47586906338 all three jobs passed, supersedes QA756 as full source-only baseline. Next: approved controlled runner delivery and positive import/build acceptance; do not commit raw soundtrack to public Git or weaken CI source-only exclusions. Existing signing identity unchanged; no signing or publication yet.
+
+
 ## GH-V47-F5D6 — 2026-12-05 packaging checkpoint
 
 - GitHub-first development; Codex only when genuinely necessary. Hub RELEASE_POLICY, SIGNING_KEY_MANAGEMENT and ASSET_LICENSING govern cumulative owner QA and existing signing identity.
