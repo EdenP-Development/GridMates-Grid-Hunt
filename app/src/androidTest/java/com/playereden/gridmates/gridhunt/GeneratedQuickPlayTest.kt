@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -114,6 +115,49 @@ class GeneratedQuickPlayTest {
             assertEquals(0, saved(gold).step)
             assertEquals(gridSession, saved(grid))
             assertEquals(before, protected.map { it.all.toMap() })
+        } finally {
+            slots.zip(originals).forEach { (prefs, original) ->
+                val edit = prefs.edit().clear()
+                original.forEach { (key, value) ->
+                    when (value) {
+                        is Int -> edit.putInt(key, value)
+                        is Long -> edit.putLong(key, value)
+                        is String -> edit.putString(key, value)
+                        is Boolean -> edit.putBoolean(key, value)
+                        is Float -> edit.putFloat(key, value)
+                        is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
+                    }
+                }
+                assertTrue(edit.commit())
+            }
+        }
+    }
+
+    @Test fun randomModePreservesUnfinishedHuntAndExcludesInvalidSlots() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val modes = com.playereden.gridhunt.core.QuickPlaySessions.modes
+        val stores = modes.map { QuickPlayStore(context, ExplorationMaps.woodland, it) }
+        val slots = stores.map { context.getSharedPreferences(it.namespace, Context.MODE_PRIVATE) }
+        val originals = slots.map { it.all.toMap() }
+        val gold = stores[modes.indexOf("gold")]
+        try {
+            slots.forEach { assertTrue(it.edit().clear().putInt("schema", -1).commit()) }
+            compose.onNodeWithTag("openQuickPlay").performScrollTo().performClick()
+            compose.onNodeWithTag("generatedQuickRandom").assertIsNotEnabled()
+            compose.onNodeWithTag("generatedQuickBack").performClick()
+            assertTrue(slots[modes.indexOf("gold")].edit().clear().commit())
+            val initial = requireNotNull(gold.startFresh(random = kotlin.random.Random(27)))
+            val partial = requireNotNull(gold.advance(initial))
+            val before = slots.map { it.all.toMap() }
+            compose.onNodeWithTag("openQuickPlay").performScrollTo().performClick()
+            compose.onNodeWithTag("generatedQuickRandom").assertIsEnabled()
+            compose.onNodeWithTag("generatedQuickRandom").performScrollTo().performClick()
+            compose.onNodeWithTag("customResume").assertExists()
+            assertEquals(before, slots.map { it.all.toMap() })
+            compose.onNodeWithTag("customResume").performScrollTo().performClick()
+            compose.onNodeWithTag("generatedQuickProgress").assertTextContains("1 of 3 discoveries found")
+            assertEquals(partial, (gold.read() as QuickPlayStore.ReadResult.Ready).session)
+            assertEquals(before, slots.map { it.all.toMap() })
         } finally {
             slots.zip(originals).forEach { (prefs, original) ->
                 val edit = prefs.edit().clear()
