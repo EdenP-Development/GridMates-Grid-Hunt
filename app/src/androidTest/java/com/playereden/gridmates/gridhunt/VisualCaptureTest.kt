@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -472,9 +473,13 @@ class VisualCaptureTest {
             val session = (store.read() as QuickPlayStore.ReadResult.Ready).session
             val codes = session.codes.split(",")
             fun solve(code: String) {
-                compose.onNodeWithTag("customGoldInput").performTextReplacement(code)
-                compose.onNodeWithTag("customGoldCheck").performClick()
+                val before = (store.read() as QuickPlayStore.ReadResult.Ready).session
+                val input = compose.onNodeWithTag("customGoldInput")
+                input.performTextReplacement(code)
+                input.performImeAction()
                 compose.waitForIdle()
+                org.junit.Assert.assertEquals(before.copy(step = before.step + 1),
+                    (store.read() as QuickPlayStore.ReadResult.Ready).session)
             }
             solve(codes.first())
             compose.activityRule.scenario.onActivity {
