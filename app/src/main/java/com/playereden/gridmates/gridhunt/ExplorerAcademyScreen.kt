@@ -105,7 +105,7 @@ internal fun ExplorerAcademyScreen(onHome: () -> Unit, mapLook: MapLook, onLook:
                         TextButton(onClick = { showLessonHelp = true },
                             contentPadding = PaddingValues(horizontal = 4.dp),
                             modifier = Modifier.testTag("academyLessonHelp").semantics { contentDescription = "Lesson help" }) {
-                            Text("?", color = Forest, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("Help", color = Forest, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     if (showLessonHelp) AlertDialog(onDismissRequest = { showLessonHelp = false },
@@ -158,7 +158,7 @@ internal fun ExplorerAcademyScreen(onHome: () -> Unit, mapLook: MapLook, onLook:
                                 showSuccessDetail = false
                             } else {
                                 success = ""
-                                feedback = "Not quite. Review the clue and Map Guide, then try again."
+                                feedback = "Not quite. Tap Help to review the lesson, then try again."
                             }
                         } else {
                         val next = ExplorerAcademy.accept(earned, active.id, choice)
@@ -170,7 +170,7 @@ internal fun ExplorerAcademyScreen(onHome: () -> Unit, mapLook: MapLook, onLook:
                             earned = next
                         } else {
                             success = ""
-                            feedback = "Try again. Use ? for a little help."
+                            feedback = "Try again. Tap Help for a reminder."
                         }
                         }
                     }
