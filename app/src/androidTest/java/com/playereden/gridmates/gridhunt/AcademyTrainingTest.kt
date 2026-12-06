@@ -101,6 +101,14 @@ class AcademyTrainingTest {
         assertEquals(setOf(ExplorerAcademy.qualificationId), prefs.getStringSet("qualifications", emptySet()))
         assertEquals(before, campaign.all.toMap())
         compose.onNodeWithTag("academyExploreAdventure").performScrollTo().performClick()
+        // QA exposes the expanded/classic choice; release routes directly to classic.
+        if (context.packageName == "com.playereden.gridmates.gridhunt.qa" &&
+            (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            compose.onNodeWithTag("classicAdventure").assertExists()
+            compose.onNodeWithTag("expandedAdventure").assertExists()
+            compose.onNodeWithTag("classicAdventure").performClick()
+        }
+        compose.onNodeWithTag("adventureRouteMap").assertExists()
         compose.onNodeWithTag("adventureBack").assertExists()
         assertEquals(before, campaign.all.toMap())
         assertEquals(setOf(ExplorerAcademy.qualificationId), prefs.getStringSet("qualifications", emptySet()))
