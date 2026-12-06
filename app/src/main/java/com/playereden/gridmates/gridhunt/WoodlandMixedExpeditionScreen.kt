@@ -81,6 +81,8 @@ import com.playereden.gridhunt.core.CoastalLightSurveyCandidate
 import com.playereden.gridhunt.core.WoodlandSupplyExpedition
 import com.playereden.gridhunt.core.WoodlandReturnExpedition
 import com.playereden.gridhunt.core.ExpeditionPlaythrough
+import com.playereden.gridhunt.core.ExpeditionMissionPlan
+import com.playereden.gridhunt.core.WoodlandFieldMissionPilot
 import com.playereden.gridhunt.core.WoodlandIdentifyMission
 import com.playereden.gridhunt.core.WoodlandLandmarks
 import com.playereden.gridhunt.core.WoodlandTrainingMap
@@ -230,6 +232,11 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     var replaySaveError by remember { mutableStateOf(false) }
     val active = mission.objectiveAt(step)
     val finished = mission.finished(step)
+    // Pilot uses existing candidate progress; no separate mission save or public route.
+    val missionPlan = if (mission === WoodlandFieldSurveyCandidate.run) WoodlandFieldMissionPilot.plan else null
+    var missionNotice by rememberSaveable(mission.chapter.id) { mutableStateOf<String?>(null) }
+    var showMissionBriefing by rememberSaveable(mission.chapter.id) { mutableStateOf(false) }
+    val activeMission = missionPlan?.activeMission(step)
     LaunchedEffect(mission.chapter.id, step, selectedCell, enteredCode, chosenLandmark) {
         prefs.edit()
             .putInt("step", step)
@@ -309,6 +316,9 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                 prefs.edit().putInt("step", next)
                     .remove("selected_cell").remove("entered_code")
                     .remove("chosen_landmark").apply()
+                if (missionPlan != null && missionPlan.completedMissions(next) > missionPlan.completedMissions(step)) {
+                    missionNotice = missionPlan.activeMission(step)?.id
+                }
                 step = next
                 selectedCell = null
                 enteredCode = ""
@@ -355,6 +365,8 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
             .remove("selected_cell").remove("entered_code")
             .remove("chosen_landmark").apply()
         step = 0
+        missionNotice = null
+        showMissionBriefing = false
         discoveryEarned = false
         selectedCell = null
         enteredCode = ""
@@ -421,6 +433,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                 ) {
                     MixedExpeditionHeader(mission.chapter.name, clueChapter, step, mission.size,
                         onHome, onGuide = { showGuide = true }, onJournal = { showJournal = true })
+                    if (missionPlan != null) MissionPilotHeader(missionPlan, step) { showMissionBriefing = true }
                     if (finished) MixedExpeditionFinish(chapterNumber, mission.size, onHome, replay, woodland = woodland, chapterName = mission.chapter.name,
                         onJournal = { showJournal = true }, onNextChapter = onNextChapter)
                     else if (active != null) {
@@ -439,6 +452,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MixedExpeditionHeader(mission.chapter.name, clueChapter, step, mission.size, onHome,
                     onGuide = { showGuide = true }, onJournal = { showJournal = true })
+                if (missionPlan != null) MissionPilotHeader(missionPlan, step) { showMissionBriefing = true }
                 if (active != null) MixedExpeditionPrompt(active, clueChapter, step + 1, mission.size)
                 HuntMapPanel(
                     modifier = Modifier.fillMaxWidth().weight(1f),
@@ -463,12 +477,43 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
             }
         }
     }
+    if (missionPlan != null && showMissionBriefing) {
+        AlertDialog(onDismissRequest = { showMissionBriefing = false },
+            title = { Text(activeMission?.title ?: "Chapter complete") },
+            text = { Text(activeMission?.briefing ?: missionPlan.missions.last().conclusion) },
+            confirmButton = { TextButton(onClick = { showMissionBriefing = false }) { Text("Got it") } })
+    }
+    // Completion recap does not change the durable objective step.
+    val completedMission = missionPlan?.missions?.find { it.id == missionNotice }
+    if (completedMission != null) {
+        AlertDialog(onDismissRequest = { missionNotice = null },
+            title = { Text("Mission complete", modifier = Modifier.testTag("missionPilotComplete")) },
+            text = { Text(completedMission.title + "\n\n" + completedMission.conclusion) },
+            confirmButton = { TextButton(onClick = { missionNotice = null }, modifier = Modifier.testTag("missionPilotContinue")) { Text("Continue") } })
+    }
     if (showJournal) {
         ExpeditionJournalDialog(mission, step, chapterNumber) { showJournal = false }
     }
     if (showGuide) {
         if (woodland) WoodlandMapGuideDialog(mapLook = mapLook, onDismiss = { showGuide = false })
         else CoastalMapGuideDialog(mapLook, onDismiss = { showGuide = false })
+    }
+}
+
+@Composable
+private fun MissionPilotHeader(plan: ExpeditionMissionPlan, step: Int, onBriefing: () -> Unit) {
+    val complete = plan.completedMissions(step)
+    val active = plan.activeMission(step)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("$complete / ${plan.missionCount} missions complete", color = Forest, fontSize = 12.sp,
+                modifier = Modifier.testTag("missionPilotProgress"))
+            Text(active?.title ?: "All missions complete", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                modifier = Modifier.testTag("missionPilotTitle"))
+        }
+        TextButton(onClick = onBriefing, modifier = Modifier.heightIn(min = 48.dp).testTag("missionPilotBriefing")) {
+            Text(if (active == null) "Summary" else "Briefing")
+        }
     }
 }
 
