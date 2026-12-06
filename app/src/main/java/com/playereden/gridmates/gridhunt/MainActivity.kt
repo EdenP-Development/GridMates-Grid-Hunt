@@ -241,7 +241,8 @@ private fun GridHuntScreen(music: GridHuntMusic) {
         "settings" -> GridHuntSettings(hapticsEnabled, { hapticsEnabled = it }, mapLook,
             onBack = { screen = settingsOrigin }, onMusic = { screen = "music" })
         "music" -> MusicCorner(music, onBack = { screen = "settings" })
-        "academy" -> ExplorerAcademyScreen(onHome = { screen = "home" }, mapLook = mapLook, onLook = { _ -> })
+        "academy" -> ExplorerAcademyScreen(onHome = { screen = "home" }, mapLook = mapLook, onLook = { _ -> },
+            onAdventure = { screen = if (expandedPlaytestEnabled) "adventureChoice" else "adventure" })
         "adventureChoice" -> if (expandedPlaytestEnabled) ExpandedAdventureChoice(
             onClassic = { screen = "adventure" }, onExpanded = { screen = "expandedAdventure" },
             onBack = { screen = "home" }) else LaunchedEffect(Unit) { screen = "adventure" }
