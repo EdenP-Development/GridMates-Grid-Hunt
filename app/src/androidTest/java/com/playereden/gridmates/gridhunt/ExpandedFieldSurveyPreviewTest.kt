@@ -64,9 +64,12 @@ class ExpandedFieldSurveyPreviewTest {
         try {
             check(prefs.edit().clear().commit())
             compose.setContent { if (visible.value) ExpandedFieldSurveyPreview { visible.value = false } }
+            val plan = WoodlandFieldMissionPilot.plan
             fun progress(n: Int) {
                 compose.waitUntil(10000) { prefs.getInt("step", -1) == n }
                 compose.onNodeWithTag("mixedProgress").assertTextEquals("$n of 12 discoveries recorded")
+                compose.onNodeWithTag("missionPilotProgress").assertTextEquals("${plan.completedMissions(n)} / ${plan.missionCount} missions complete")
+                compose.onNodeWithTag("missionPilotTitle").assertTextEquals(plan.activeMission(n)?.title ?: "All missions complete")
             }
             fun move(direction: String) {
                 compose.onNodeWithContentDescription("Expedition move $direction").performClick()
@@ -80,6 +83,9 @@ class ExpandedFieldSurveyPreviewTest {
                 repeat(cell.northIndex - minN) { move("north") }
             }
             progress(0)
+            compose.onNodeWithTag("missionPilotBriefing").performClick()
+            compose.onNodeWithText(plan.missions.first().briefing).assertExists()
+            compose.onNodeWithText("Got it").performClick()
             run.chapter.objectives.forEachIndexed { i, objective ->
                 when (objective.verb) {
                     ExpeditionVerb.FIND_SQUARE -> pick(objective.expectedCell)
@@ -90,6 +96,16 @@ class ExpandedFieldSurveyPreviewTest {
                 }
                 compose.onNodeWithTag("mixedCheck").performClick()
                 progress(i + 1)
+                if (plan.completedMissions(i + 1) > plan.completedMissions(i)) {
+                    val completed = requireNotNull(plan.activeMission(i))
+                    compose.onNodeWithTag("missionPilotComplete").assertExists()
+                    compose.onNodeWithText(completed.title + "\n\n" + completed.conclusion).assertExists()
+                    compose.onNodeWithTag("missionPilotContinue").performClick()
+                    compose.onNodeWithTag("missionPilotComplete").assertDoesNotExist()
+                    progress(i + 1)
+                } else {
+                    compose.onNodeWithTag("missionPilotComplete").assertDoesNotExist()
+                }
                 if (i == 3 || i == 7) {
                     compose.onNodeWithTag("mixedHome").performClick()
                     compose.runOnIdle { visible.value = true }
