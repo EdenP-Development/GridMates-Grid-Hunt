@@ -564,7 +564,10 @@ private fun MapTrailContent(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLo
     }
     var hintStage by rememberSaveable { mutableIntStateOf(prefs.savedInt("hint_stage", 0).coerceIn(0, 2)) }
     var feedback by rememberSaveable {
-        mutableStateOf("Ready for your first clue? Pick a square, then check your guess.")
+        mutableStateOf(if (initial.objectiveIndex == 0 && initial.huntIndex == 0 &&
+            prefs.savedString("selected", null) == null)
+            "Read the clue, tap a map square, then choose Try this square."
+        else "Continue your trail. Select a square or check your current pick.")
     }
     var showGuide by rememberSaveable {
         mutableStateOf(!prefs.savedBoolean("guide_seen", false))
@@ -657,7 +660,7 @@ private fun MapTrailContent(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLo
         if (!finished) {
             if (selected != ref) onCue(HuntCue.SELECT)
             selected = ref
-            feedback = "Square " + ref + " is your pick. Ready to try it?"
+            feedback = "Square " + ref + " selected. Choose Try this square or tap another."
         }
     }
 
