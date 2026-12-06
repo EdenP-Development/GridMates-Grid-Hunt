@@ -33,7 +33,8 @@ import com.playereden.gridhunt.core.PixelPoint
 import com.playereden.gridhunt.core.WoodlandTrainingMap
 
 @Composable
-internal fun ExplorerAcademyScreen(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLook) -> Unit) {
+internal fun ExplorerAcademyScreen(onHome: () -> Unit, mapLook: MapLook, onLook: (MapLook) -> Unit,
+    onAdventure: (() -> Unit)? = null) {
     val context = LocalContext.current
     val prefs = remember(context) {
         context.getSharedPreferences(ExplorerAcademy.saveName, Context.MODE_PRIVATE)
@@ -223,6 +224,12 @@ internal fun ExplorerAcademyScreen(onHome: () -> Unit, mapLook: MapLook, onLook:
         } else {
             if (graduated) {
                 AcademyGraduationCard()
+                if (onAdventure != null) {
+                    Button(shape = JournalActionShape, onClick = onAdventure,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("academyExploreAdventure")) {
+                        Text("Explore Adventure")
+                    }
+                }
             } else {
                 Text("Practice complete!", color = Forest, fontSize = 23.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.testTag("academyPracticeComplete"))
