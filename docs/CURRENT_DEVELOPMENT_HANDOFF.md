@@ -1,5 +1,16 @@
 # GridMates: Grid Hunt — current development handoff
 
+## GH-V47-F5D6 — 2026-12-05 packaging checkpoint
+
+- GitHub-first development; Codex only when genuinely necessary. Hub RELEASE_POLICY, SIGNING_KEY_MANAGEMENT and ASSET_LICENSING govern cumulative owner QA and existing signing identity.
+- QA756 (47500438984) remains fully accepted fallback. QA763 (47586906338, source 6a839c25f094e8fc231a4197f6817da67c523602) passed 24 Python tests, JVM/build and signed QA345 install-over; emulator acceptance still running. Artifact 15961275640 is source-only QA, not integrated soundtrack playtest. Save evidence 15960709659.
+- Packaging branch includes verified audio corrections, six-track manifest, importer, APK verifier, CI source-only exclusion/rejection gates and signing script rejection coverage. No positive production signer execution.
+- Historical Beta signing workflow recovered at 46b529fa7bc162f187d36fc7e90a71f9bc09aab5. Existing organization secret names and certificate in hub APP_REGISTRY. Do not generate replacement credentials.
+- Original private Tabletop Strategy runtime ZIP: 13,548,650 bytes, SHA256 e8f5c886cedb81881d23a4a8075ed33aa803ff9be77ffa2d58bc276099875fcd. Prior Crossroads recovery verified but no exact accessible filename/locator recovered by current Drive/Library/history searches. No inference of deletion. Do not duplicate masters or commit raw private audio to public Git.
+- See docs/REMOTE_BETA_SIGNING_CONTRACT.md. Next: recover exact archive (owner can attach existing ZIP if connector retrieval remains blocked); select controlled remote delivery, implement trusted manual signing workflow, verify cumulative APK, then physical owner testing. While archive blocked, prioritize gameplay/visual/tutorial Beta 1 readiness rather than duplicate infrastructure work.
+- No save schema, signing identity, main branch, or published build changes.
+
+
 ## Packaging checkpoint — GH-V47-F5A shared soundtrack integrity manifest
 
 - QA752 (47300337192) fully passed including emulator and signed install-over; replaces QA718 as last fully green baseline. Audio staging 47304224198 passed source/JVM/build but skipped emulator/upgrade; corrected workflow 38bd05d triggered 47495976281, with JVM/build and signed upgrade passed, Android runtime running at inspection.
