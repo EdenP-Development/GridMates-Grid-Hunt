@@ -154,10 +154,13 @@ val prepareTabletopSoundtrack = tasks.register("prepareTabletopSoundtrack") {
         val verified = mutableMapOf<String, ByteArray>()
         ZipFile(archive).use { zip ->
             val entries = zip.entries().toList()
-            check(entries.size == 6 && entries.map { it.name }.toSet() == expected && entries.none { it.isDirectory }) {
-                "Missing, duplicate or unexpected soundtrack members"
+            // Canonical runtime ZIP also contains the conversion recipe and receipt.
+            // The pinned whole-archive hash covers those files; never package them.
+            val archiveMembers = expected + setOf("prepare.py", "receipt.json")
+            check(entries.size == archiveMembers.size && entries.map { it.name }.toSet() == archiveMembers && entries.none { it.isDirectory }) {
+                "Missing, duplicate or unexpected soundtrack archive members"
             }
-            entries.forEach { entry ->
+            entries.filter { it.name in expected }.forEach { entry ->
                 val bytes = zip.getInputStream(entry).use { it.readNBytes(16 * 1024 * 1024 + 1) }
                 check(bytes.size <= 16 * 1024 * 1024 && hash(bytes) == pins[entry.name]) {
                     "Soundtrack member integrity mismatch: " + entry.name
