@@ -1,3 +1,33 @@
+# Adventure chapter level standard — GH-V48-B5B
+
+## Revised owner direction — December 6, 2026
+
+Supersedes the November 25 working target of 12 levels per chapter. Grid Hunt Beta 1 is intended to be a substantial, self-contained game with enough longevity for the owner to focus on other projects while Beta 2 develops gradually from feedback and refinements.
+
+- Working target: 24 meaningful authored levels per chapter, three chapters per world, 72 levels per world, 144 across Little Woodland and Whispering Coast if both reach acceptance.
+- Do not advertise these counts as implemented. Current content inventory, actual level definition, maps, clues, difficulty, and publication scope must be verified.
+- The owner explicitly accepts resetting their existing unreleased internal QA campaign progress to facilitate retesting. A complex migration solely to retain that experimental progress is no longer a blocker. Do not remotely delete actual saves, reset unrelated preferences or qualifications, alter signing identity, or silently reset future public player saves. Prefer an explicit scoped development reset or versioned namespace if needed; preserve stable authored identities where practical. From first public Beta 1 onward, normal player-save compatibility is a release requirement.
+- Prioritize campaign depth, varied skills, replayable Quick Play and Custom Play, and complete onboarding before new peripheral systems.
+- A level is an independently meaningful playable puzzle with a clear answer contract, not merely an inflated count of clicks or repeated identical objectives.
+- No new world publication, merge or storefront release implied by this planning decision.
+
+## Proposed 24-level chapter pacing
+
+1–4: orientation and introduction of the chapter's location and skills.
+5–8: grid and landmark interpretation with useful variation.
+9–12: reverse reading, directional reasoning and clue combinations.
+13–16: increasingly independent exploration and mixed objectives.
+17–20: advanced application and more demanding multi-clue puzzles.
+21–24: synthesis, narrative discoveries and satisfying chapter conclusion.
+
+Adapt this progression per chapter and region; do not force identical templates or unsupported mechanics. No mandatory time pressure. Author coherent clues, stable IDs, map bindings and verifiable answers. Use level selection/checkpoints and preserve legitimate progression. Review map capacity before adding objectives; expand meaningful landmark/terrain content rather than padding repeated squares. Existing four-objective chapters remain development inventory pending expansion. Assess actual playtime and replay variety before release.
+
+## Execution order
+
+Resolve current cumulative QA failures first (run 47594468585: external Maven HTTP 429, Academy Adventure destination assertion, Quick Play completion visual assertion; 91/93 instrumentation passed). Inventory existing classic and expanded content; decide level model and scoped pre-release reset strategy, author in batches of six, validate answers and difficulty, then run complete Android acceptance. Maintain hub release/signing/asset safeguards, original soundtrack integration and physical playtest requirements.
+
+## Historical standard (superseded scope; retained for provenance)
+
 # Adventure chapter level standard — GH-V41-B
 
 Owner direction 2026-11-25: eventually each chapter should contain at least 10 or 12 levels. Working target: 12 independently meaningful puzzle levels per chapter; minimum 10 for a mature chapter. Three chapters per world gives a target of 36 levels per world, 72 across Woodland and Coast. Current four-objective chapters are development scope, not the final content target.
