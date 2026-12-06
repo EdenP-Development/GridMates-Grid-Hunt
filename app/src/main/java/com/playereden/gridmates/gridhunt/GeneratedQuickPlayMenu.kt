@@ -25,6 +25,20 @@ internal fun GeneratedQuickPlayMenu(onMode: (String) -> Unit, onBack: () -> Unit
             TextButton(onClick = onBack, modifier = Modifier.testTag("generatedQuickBack")) { Text("Back") }
         }
         Text("Fresh hunts at your own pace", color = Muted)
+        // Choose an existing mode, never replace a saved session implicitly.
+        // Invalid slots remain accessible through their explicit mode entries.
+        Button(onClick = {
+            val eligible = com.playereden.gridhunt.core.QuickPlaySessions.modes.filter { mode ->
+                QuickPlayStore(context, ExplorationMaps.woodland, mode).read() != QuickPlayStore.ReadResult.Invalid
+            }
+            eligible.randomOrNull()?.let(onMode)
+        }, enabled = com.playereden.gridhunt.core.QuickPlaySessions.modes.any { mode ->
+            QuickPlayStore(context, ExplorationMaps.woodland, mode).read() != QuickPlayStore.ReadResult.Invalid
+        }, shape = JournalActionShape,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("generatedQuickRandom")) {
+            Text("Surprise me", fontWeight = FontWeight.Bold)
+        }
+        Text("Pick a random puzzle style. Unfinished hunts resume.", color = Muted, fontSize = 12.sp)
         listOf("grid" to "Trail Treasures", "gold" to "Golden Spots",
             "checklist" to "Treasure Checklist", "identify" to "What's at This Grid?",
             "mixed" to "Mixed Expedition").forEach { (mode, label) ->
