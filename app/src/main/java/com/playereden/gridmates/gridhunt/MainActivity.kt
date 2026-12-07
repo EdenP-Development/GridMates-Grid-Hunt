@@ -176,6 +176,8 @@ private fun GridHuntScreen(music: GridHuntMusic) {
     }
     // Preserve the originating hub when returning from a puzzle.
     var returnHub by rememberSaveable { mutableStateOf("originalQuick") }
+    var adventureChoiceOrigin by rememberSaveable { mutableStateOf("home") }
+    var adventureOrigin by rememberSaveable { mutableStateOf("home") }
     var settingsOrigin by rememberSaveable { mutableStateOf("home") }
     var generatedMode by rememberSaveable { mutableStateOf("grid") }
     val expandedPlaytestEnabled = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && context.packageName == "com.playereden.gridmates.gridhunt.qa"
@@ -187,8 +189,9 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             "generatedQuick" -> "home"
             "originalQuick", "quick" -> "generatedQuick"
             "expandedAdventure" -> "adventureChoice"
-            "adventureChoice" -> "home"
-            "adventure", "custom", "academy", "atlas" -> "home"
+            "adventureChoice" -> adventureChoiceOrigin
+            "adventure" -> adventureOrigin
+            "custom", "academy", "atlas" -> "home"
             else -> returnHub
         }
     }
@@ -213,7 +216,11 @@ private fun GridHuntScreen(music: GridHuntMusic) {
     when (screen) {
         "home" -> ExplorerDeskHome(
             worldProgress = GridHuntCampaign.registry.worldProgress(GridHuntCampaign.littleWoodlandId, campaignSnapshot),
-            onAdventure = { screen = if (expandedPlaytestEnabled) "adventureChoice" else "adventure" },
+            onAdventure = {
+                adventureChoiceOrigin = "home"
+                adventureOrigin = "home"
+                screen = if (expandedPlaytestEnabled) "adventureChoice" else "adventure"
+            },
             onQuickPlay = { screen = "generatedQuick" },
             onCustom = { screen = "custom" },
             onAcademy = { screen = "academy" },
@@ -227,6 +234,7 @@ private fun GridHuntScreen(music: GridHuntMusic) {
                     !it.everCompleted && (it.status == CampaignChapterStatus.READY ||
                         it.status == CampaignChapterStatus.IN_PROGRESS)
                 }
+                adventureOrigin = "home"
                 returnHub = "adventure"
                 screen = when (next?.chapterId) {
                     WoodlandExpedition.chapter.id -> "expedition"
@@ -242,10 +250,14 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             onBack = { screen = settingsOrigin }, onMusic = { screen = "music" })
         "music" -> MusicCorner(music, onBack = { screen = "settings" })
         "academy" -> ExplorerAcademyScreen(onHome = { screen = "home" }, mapLook = mapLook, onLook = { _ -> },
-            onAdventure = { screen = if (expandedPlaytestEnabled) "adventureChoice" else "adventure" })
+            onAdventure = {
+                adventureChoiceOrigin = "academy"
+                adventureOrigin = "academy"
+                screen = if (expandedPlaytestEnabled) "adventureChoice" else "adventure"
+            })
         "adventureChoice" -> if (expandedPlaytestEnabled) ExpandedAdventureChoice(
-            onClassic = { screen = "adventure" }, onExpanded = { screen = "expandedAdventure" },
-            onBack = { screen = "home" }) else LaunchedEffect(Unit) { screen = "adventure" }
+            onClassic = { adventureOrigin = "adventureChoice"; screen = "adventure" }, onExpanded = { screen = "expandedAdventure" },
+            onBack = goBack) else LaunchedEffect(Unit) { screen = "adventure" }
         "expandedAdventure" -> if (expandedPlaytestEnabled) ExpandedAdventureSelector(
             onExit = { screen = "adventureChoice" }) else LaunchedEffect(Unit) { screen = "adventure" }
         "adventure" -> WoodlandAdventureJourney(
@@ -273,7 +285,7 @@ private fun GridHuntScreen(music: GridHuntMusic) {
                 returnHub = "adventure"
                 screen = "expedition"
             },
-            onBack = { screen = "home" }
+            onBack = goBack
         )
         "custom" -> CustomHuntScreen(mapLook = mapLook, onLook = { _ -> }, onHome = { screen = "home" }, hapticsEnabled = hapticsEnabled, onCue = music::playCue)
         "chapter" -> FirstBearingsScreen(
