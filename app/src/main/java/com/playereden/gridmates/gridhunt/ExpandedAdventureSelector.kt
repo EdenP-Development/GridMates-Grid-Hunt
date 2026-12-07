@@ -24,7 +24,7 @@ internal fun ExpandedAdventureChoice(onClassic: () -> Unit, onExpanded: () -> Un
         .verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Adventure", Modifier.weight(1f), color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            TextButton(onClick = onBack) { Text("Home") }
+            TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp).testTag("adventureChoiceBack")) { Text("Back") }
         }
         Text("Choose your expedition", color = Muted)
         Button(onClick = onClassic, modifier = Modifier.fillMaxWidth().testTag("classicAdventure")) {
