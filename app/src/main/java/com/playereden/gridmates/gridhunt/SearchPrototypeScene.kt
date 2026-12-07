@@ -8,12 +8,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.playereden.gridhunt.core.ExplorationMap
 import com.playereden.gridhunt.core.SearchExpeditionPrototype
+import com.playereden.gridhunt.core.SearchTerrainPrototype
+import com.playereden.gridhunt.core.WorldPoint
 import com.playereden.gridhunt.core.WoodlandLandmark
 import com.playereden.gridhunt.core.WoodlandLandmarks
 
@@ -45,6 +51,7 @@ internal fun SearchPrototypeSwatch(landmark: WoodlandLandmark, symbolSize: Dp) {
 
 internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
     require(isExpandedSearchMap(map))
+    val terrain = SearchTerrainPrototype.forMap(map)
     return MapScene(
         map = map,
         backdrop = listOf(Color(0xFFCFDBCB), Color(0xFFB4C9B3)),
@@ -64,6 +71,27 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
                             size = Size(cellSize * .7f, cellSize * .56f))
                     }
                 }
+            }
+            // Water and trails are below every canonical landmark and grid overlay.
+            fun route(points: List<WorldPoint>, color: Color, width: Float) {
+                val path = Path().apply {
+                    val first = p(points.first().easting, points.first().northing)
+                    moveTo(first.x, first.y)
+                    points.drop(1).forEach { point ->
+                        val next = p(point.easting, point.northing)
+                        lineTo(next.x, next.y)
+                    }
+                }
+                drawPath(path, color, style = Stroke(width = width,
+                    cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            for (stream in listOf(terrain.stream, SearchTerrainPrototype.westernStream)) {
+                route(stream, Color(0xFF8DAE91), cellSize * .28f)
+                route(stream, Color(0xFF79A7AE), cellSize * .16f)
+            }
+            for (trail in terrain.trails) {
+                route(trail, Color(0xFFB69B70), cellSize * .115f)
+                route(trail, Color(0xFFD5BB91), cellSize * .07f)
             }
             val radius = (cellSize * .32f).coerceIn(4f, 28f)
             for (landmark in map.landmarks) {
