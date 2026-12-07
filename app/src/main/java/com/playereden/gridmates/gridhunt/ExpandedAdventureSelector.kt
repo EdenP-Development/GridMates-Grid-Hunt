@@ -47,7 +47,7 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit) {
     val context = LocalContext.current
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     val returnToSelector = { selected = -1 }
-    BackHandler(enabled = selected in expandedRuns.indices || selected == expandedRuns.size) { returnToSelector() }
+    BackHandler(enabled = selected in expandedRuns.indices || selected == expandedRuns.size || selected == expandedRuns.size + 1) { returnToSelector() }
     when (selected) {
         0 -> ExpandedFieldSurveyPreview(returnToSelector)
         1 -> ExpandedSupplySurveyPreview(returnToSelector)
@@ -56,6 +56,7 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit) {
         4 -> ExpandedTideSurveyPreview(returnToSelector)
         5 -> ExpandedLightSurveyPreview(returnToSelector)
         expandedRuns.size -> FullFieldNotesPreview(returnToSelector)
+        expandedRuns.size + 1 -> SearchPrototypePlaytest(returnToSelector)
         else -> Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -64,6 +65,10 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit) {
                 TextButton(onClick = onExit, modifier = Modifier.testTag("expandedBack")) { Text("Back") }
             }
             Text("Development playtest · Independent progress", color = Muted)
+            OutlinedButton(onClick = { selected = expandedRuns.size + 1 },
+                modifier = Modifier.fillMaxWidth().testTag("searchPrototypeLab")) {
+                Text("Search expedition lab · 4 missions")
+            }
             val fullRun = fullFieldNotesRun
             val fullPlan = WoodlandFieldMissionComplete.plan
             val fullRaw = context.getSharedPreferences(fullRun.saveName, Context.MODE_PRIVATE).all["step"]
