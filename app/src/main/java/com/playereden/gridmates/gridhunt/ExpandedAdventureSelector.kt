@@ -34,7 +34,7 @@ internal fun ExpandedAdventureChoice(onClassic: () -> Unit, onExpanded: () -> Un
         OutlinedButton(onClick = onExpanded, modifier = Modifier.fillMaxWidth().testTag("expandedAdventure")) {
             Text("Expanded Adventure")
         }
-        Text("Development playtest · 72 discoveries · Independent progress", color = Muted)
+        Text("Development playtest · Chapter content previews · Independent progress", color = Muted)
     }
 }
 
@@ -47,7 +47,7 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit) {
     val context = LocalContext.current
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     val returnToSelector = { selected = -1 }
-    BackHandler(enabled = selected in expandedRuns.indices) { returnToSelector() }
+    BackHandler(enabled = selected in expandedRuns.indices || selected == expandedRuns.size) { returnToSelector() }
     when (selected) {
         0 -> ExpandedFieldSurveyPreview(returnToSelector)
         1 -> ExpandedSupplySurveyPreview(returnToSelector)
@@ -55,6 +55,7 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit) {
         3 -> ExpandedBeaconSurveyPreview(returnToSelector)
         4 -> ExpandedTideSurveyPreview(returnToSelector)
         5 -> ExpandedLightSurveyPreview(returnToSelector)
+        expandedRuns.size -> FullFieldNotesPreview(returnToSelector)
         else -> Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -63,6 +64,19 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit) {
                 TextButton(onClick = onExit, modifier = Modifier.testTag("expandedBack")) { Text("Back") }
             }
             Text("Development playtest · Independent progress", color = Muted)
+            val fullRun = fullFieldNotesRun
+            val fullPlan = WoodlandFieldMissionComplete.plan
+            val fullRaw = context.getSharedPreferences(fullRun.saveName, Context.MODE_PRIVATE).all["step"]
+            val fullStep = (fullRaw as? Int)?.takeIf { it in 0..fullRun.size } ?: 0
+            OutlinedButton(onClick = { selected = expandedRuns.size },
+                modifier = Modifier.fillMaxWidth().testTag("fullFieldNotes")) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("The Missing Field Notes · Full chapter", fontWeight = FontWeight.Bold)
+                    Text("${fullPlan.completedMissions(fullStep)} of ${fullPlan.missionCount} missions · $fullStep of ${fullRun.size} discoveries", color = Muted, fontSize = 12.sp)
+                    LinearProgressIndicator(progress = { fullStep.toFloat() / fullRun.size }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+            Text("Earlier chapter pilots", color = Muted)
             listOf("Little Woodland", "Whispering Coast").forEachIndexed { world, name ->
                 Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, border = JournalPanelBorder) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
