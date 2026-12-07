@@ -83,6 +83,7 @@ import com.playereden.gridhunt.core.WoodlandReturnExpedition
 import com.playereden.gridhunt.core.ExpeditionPlaythrough
 import com.playereden.gridhunt.core.ExpeditionMissionPlan
 import com.playereden.gridhunt.core.WoodlandFieldMissionPilot
+import com.playereden.gridhunt.core.WoodlandFieldMissionComplete
 import com.playereden.gridhunt.core.WoodlandIdentifyMission
 import com.playereden.gridhunt.core.WoodlandLandmarks
 import com.playereden.gridhunt.core.WoodlandTrainingMap
@@ -150,6 +151,18 @@ private fun ExpandedWoodlandPreview(chapterNumber: Int, onExit: () -> Unit) {
     }
 }
 
+/** Separate full-chapter QA slot; preserves the earlier 12-objective pilot. */
+internal val fullFieldNotesRun by lazy {
+    ExpeditionPlaythrough(WoodlandFieldMissionComplete.chapter, "gridhunt_candidate_field_missions_r5")
+}
+
+@Composable
+internal fun FullFieldNotesPreview(onExit: () -> Unit) {
+    key(fullFieldNotesRun.chapter.id, fullFieldNotesRun.chapter.revision) {
+        MapExpeditionContent(fullFieldNotesRun, 1, onExit, MapLook.FIELD_GUIDE, {}, false, null)
+    }
+}
+
 /** Internal coastal revision-two preview, not a published navigation destination. */
 @Composable
 internal fun ExpandedBeaconSurveyPreview(onExit: () -> Unit) =
@@ -185,7 +198,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     val woodland = map == ExplorationMaps.woodland
     val chapterTwo = chapterNumber == 2
     val chapterThree = chapterNumber == 3
-    val expandedPreview = mission === WoodlandFieldSurveyCandidate.run ||
+    val expandedPreview = mission === fullFieldNotesRun || mission === WoodlandFieldSurveyCandidate.run ||
         mission === WoodlandSupplySurveyCandidate.run ||
         mission === WoodlandReturnSurveyCandidate.run ||
         mission === CoastalBeaconSurveyCandidate.run ||
@@ -233,7 +246,11 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     val active = mission.objectiveAt(step)
     val finished = mission.finished(step)
     // Pilot uses existing candidate progress; no separate mission save or public route.
-    val missionPlan = if (mission === WoodlandFieldSurveyCandidate.run) WoodlandFieldMissionPilot.plan else null
+    val missionPlan = when {
+        mission === fullFieldNotesRun -> WoodlandFieldMissionComplete.plan
+        mission === WoodlandFieldSurveyCandidate.run -> WoodlandFieldMissionPilot.plan
+        else -> null
+    }
     var missionNotice by rememberSaveable(mission.chapter.id) { mutableStateOf<String?>(null) }
     var showMissionBriefing by rememberSaveable(mission.chapter.id) { mutableStateOf(false) }
     val activeMission = missionPlan?.activeMission(step)
