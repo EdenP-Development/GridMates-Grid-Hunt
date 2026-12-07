@@ -97,7 +97,11 @@ private fun RegionalQuickPlayPreview(map: ExplorationMap, hapticsEnabled: Boolea
         else -> Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding()
             .navigationBarsPadding().journalScroll().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(map.name, color = Ink, fontSize = 24.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(map.name, color = Ink, fontSize = 24.sp, modifier = Modifier.weight(1f))
+                TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)
+                    .testTag("regionalQuickBack")) { Text("Back") }
+            }
             Text("Quick Play", color = Forest, fontSize = 18.sp)
             listOf(Triple("trail","Trail Treasures",trail != null),
                 Triple("gold","Golden Spots",reverse != null),
@@ -110,8 +114,6 @@ private fun RegionalQuickPlayPreview(map: ExplorationMap, hapticsEnabled: Boolea
                         Text(label)
                     }
                 }
-            TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)
-                .testTag("regionalQuickBack")) { Text("Region") }
         }
     }
 }
