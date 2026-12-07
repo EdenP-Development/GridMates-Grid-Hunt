@@ -5,14 +5,17 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.playereden.gridhunt.core.*
@@ -77,11 +80,25 @@ private fun SearchPrototypeStage(plan: ExpeditionMissionPlan, prefs: android.con
     val scene = if (map == ExplorationMaps.woodland) woodlandMapScene(MapLook.FIELD_GUIDE)
         else remember(map) { searchPrototypeScene(map) }
     val objective = run.objectiveAt(step)
+    val focus = LocalFocusManager.current
+    val submit: () -> Unit = {
+        if (objective != null && answer.length == 4) {
+            focus.clearFocus()
+            val next = run.acceptGrid(step, answer)
+            if (next > step) {
+                if (prefs.edit().putInt(chapter.id, next).commit()) {
+                    step = next
+                    answer = ""
+                    feedback = objective.discovery
+                } else feedback = "Progress could not be saved. Please try again."
+            } else feedback = "Not quite. Check the feature\u0027s square."
+        }
+    }
     Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
         .padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row {
             Text(chapter.name, Modifier.weight(1f), color = Ink)
-            TextButton(onClick = onBack) { Text("Back") }
+            TextButton(onClick = onBack, modifier = Modifier.testTag("searchBack")) { Text("Back") }
         }
         Text("$step / ${run.size} discoveries", color = Forest,
             modifier = Modifier.testTag("searchProgress"))
@@ -116,18 +133,10 @@ private fun SearchPrototypeStage(plan: ExpeditionMissionPlan, prefs: android.con
         } else {
             OutlinedTextField(value = answer, onValueChange = { answer = it.filter { c -> c in '0'..'9' }.take(4) },
                 label = { Text("Four-digit reference") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
                 modifier = Modifier.fillMaxWidth().testTag("searchAnswer"))
-            Button(onClick = {
-                val next = run.acceptGrid(step, answer)
-                if (next > step) {
-                    if (prefs.edit().putInt(chapter.id, next).commit()) {
-                        step = next
-                        answer = ""
-                        feedback = objective.discovery
-                    } else feedback = "Progress could not be saved. Please try again."
-                } else feedback = "Not quite. Check the feature's square."
-            }, enabled = answer.length == 4, modifier = Modifier.fillMaxWidth().testTag("searchCheck")) {
+            Button(onClick = submit, enabled = answer.length == 4, modifier = Modifier.fillMaxWidth().testTag("searchCheck")) {
                 Text("Record discovery")
             }
         }
