@@ -56,7 +56,7 @@ class CoastalCustomHuntTest {
                 if (mode=="mixed") assertTrue(saved.restored.objectives.map { it.type }.containsAll(listOf("grid","gold","identify","checklist")))
                 if (mode=="gold") {
                     compose.onNodeWithTag("customGoldInput").performTextReplacement(saved.restored.objectives.first().cell.reference)
-                    compose.onNodeWithTag("customGoldCheck").performClick()
+                    compose.onNodeWithTag("customGoldInput").performImeAction()
                     assertEquals(1,ready().session.step)
                 }
                 setup()
@@ -144,7 +144,7 @@ class CoastalCustomHuntTest {
                     "gold", "checklist" -> {
                         val prefix = if (objective.type=="gold") "customGold" else "customChecklist"
                         compose.onNodeWithTag(prefix+"Input").performTextReplacement(objective.cell.reference)
-                        compose.onNodeWithTag(prefix+"Check").performClick()
+                        compose.onNodeWithTag(prefix+"Input").performImeAction()
                     }
                     "identify" -> {
                         val landmark = map.landmarks.single { it.cell==objective.cell }
@@ -153,7 +153,7 @@ class CoastalCustomHuntTest {
                     }
                     else -> error("Unexpected objective type")
                 }
-                assertEquals(index+1,ready().session.step)
+                assertEquals("Objective $index (${objective.type}, ${objective.cell.reference})", index+1,ready().session.step)
                 assertEquals(listOf(if (index == first.restored.objectives.lastIndex) HuntCue.COMPLETE else HuntCue.DISCOVERY), drain())
             }
             compose.onNodeWithText("Your hunt is complete!").assertExists()
