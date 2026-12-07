@@ -8,7 +8,7 @@ on:
       - 'core/**'
       - '.github/workflows/gh01-android-qa.yml'
   push:
-    branches: [main, feature/gh-v47-audio-focus-staging, feature/gh-v47-soundtrack-packaging, feature/gh-v51-field-notes-content]
+    branches: [main, feature/gh-v47-audio-focus-staging, feature/gh-v47-soundtrack-packaging, feature/gh-v51-field-notes-content, feature/gh-v53-landmark-art]
     paths:
       - 'core/**'
       - 'app/**'
@@ -176,7 +176,7 @@ jobs:
 
   android-instrumented-ui:
     name: Execute Compose navigation tests on Android emulator
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gh-v47-audio-focus-staging' || github.ref == 'refs/heads/feature/gh-v47-soundtrack-packaging' || github.ref == 'refs/heads/feature/gh-v51-field-notes-content'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gh-v47-audio-focus-staging' || github.ref == 'refs/heads/feature/gh-v47-soundtrack-packaging' || github.ref == 'refs/heads/feature/gh-v51-field-notes-content' || github.ref == 'refs/heads/feature/gh-v53-landmark-art'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -284,7 +284,7 @@ jobs:
 
   android-save-upgrade:
     name: Rehearse QA345 to candidate APK save upgrade
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gh-v47-audio-focus-staging' || github.ref == 'refs/heads/feature/gh-v47-soundtrack-packaging' || github.ref == 'refs/heads/feature/gh-v51-field-notes-content'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gh-v47-audio-focus-staging' || github.ref == 'refs/heads/feature/gh-v47-soundtrack-packaging' || github.ref == 'refs/heads/feature/gh-v51-field-notes-content' || github.ref == 'refs/heads/feature/gh-v53-landmark-art'
     needs: android-qa
     runs-on: ubuntu-latest
     timeout-minutes: 25
