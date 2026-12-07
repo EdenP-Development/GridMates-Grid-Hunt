@@ -1,7 +1,5 @@
 package com.playereden.gridmates.gridhunt
 
-import android.graphics.Paint
-import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
@@ -11,8 +9,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -27,7 +23,7 @@ internal fun isExpandedSearchMap(map: ExplorationMap): Boolean =
         map == SearchExpeditionPrototype.milestone.chapter.map
 
 /**
- * Temporary cartographic symbol language for readability experiments.
+ * Shared woodland illustration language for readability experiments.
  * All features (including distractors) are drawn from canonical map data.
  * No active objective, answer or target selection is supplied to this renderer.
  */
@@ -36,19 +32,7 @@ internal fun DrawScope.drawSearchPrototypeSymbol(landmark: WoodlandLandmark, cen
         drawWoodlandLandmark(landmark.id, center, radius * .72f, false)
         return
     }
-    val ink = Color(0xFF425E49)
-    drawCircle(Color(0xFFECE2C5), radius, center)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.rgb(54, 75, 56)
-        textAlign = Paint.Align.CENTER
-        textSize = radius * 1.5f
-        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-    }
-    drawIntoCanvas { canvas ->
-        canvas.nativeCanvas.drawText(landmark.glyph, center.x,
-            center.y - (paint.ascent() + paint.descent()) / 2f, paint)
-    }
-    drawCircle(ink, radius, center, style = androidx.compose.ui.graphics.drawscope.Stroke(radius * .08f))
+    drawSearchLandmarkIllustration(landmark.id, center, radius)
 }
 
 @Composable
