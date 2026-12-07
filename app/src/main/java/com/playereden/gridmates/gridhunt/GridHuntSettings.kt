@@ -38,7 +38,7 @@ internal fun GridHuntSettings(
             Text("Settings", color = Ink, fontWeight = FontWeight.ExtraBold,
                 fontSize = 27.sp, modifier = Modifier.weight(1f))
             TextButton(onClick = onBack, modifier = Modifier.testTag("settingsBack")) {
-                Text("Home", color = Forest)
+                Text("Back", color = Forest)
             }
         }
         Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFFF5E8C9),
