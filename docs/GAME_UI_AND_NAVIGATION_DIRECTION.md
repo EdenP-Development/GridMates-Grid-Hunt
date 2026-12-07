@@ -1,0 +1,25 @@
+# GH-V54-D — Game-first UI and unified navigation direction
+Owner direction December 7, 2026: streamline everything, make UI visually intuitive, and make menus and gameplay look and feel like a game. Prior owner feedback requires discoverable in-game navigation without depending on phone system Back. Apply METT-TC rather than uniform controls regardless of context.
+
+## Intent
+A cohesive illustrated exploration game, not a collection of utilities or development menus. Home prioritizes continue/resume, Adventure Atlas, Quick Play and Custom Play. Academy and Settings remain discoverable secondary actions. Atlas is the proposed canonical Adventure world/chapter gateway, not a competing Adventure menu. Regional modes may remain accessible where useful, without redundant mandatory steps. Keep existing QA classic/expanded routes isolated until content and migration acceptance; no premature publication of draft worlds.
+
+## Visual and interaction requirements
+- Preserve established woodland field-guide palette, illustrated parchment and readable typography; unify regional art direction without erasing individual world identity.
+- Distinguish primary actions from secondary controls; reduce repeated copy, nested cards, redundant titles and needless transitions.
+- Use familiar icons with readable labels where ambiguity exists, consistent header/return placement and minimum comfortable touch targets.
+- Preserve map space; adapt portrait, landscape, tablet and large text. Never clip key controls merely to avoid scrolling.
+- Use restrained feedback animations and existing sound cues where appropriate; avoid obstructing gameplay, honor audio and accessibility preferences.
+- Home resume bypasses menus and preserves progress. Back returns to logical parent; explicit Home is a distinct action. Overlay dismissal precedes screen departure.
+- Hide development experiments from public menus; keep a discoverable internal Grand Expedition demonstration as documented in CUSTOM_PLAY_AND_GRAND_EXPEDITION.md.
+
+## Implementation order
+1. Finish navigation correctness and parity tests for current routes.
+2. Establish shared header/control conventions, compact Home and logical menu hierarchy.
+3. Validate unified Atlas entry with published catalog, locked worlds, resume, independent saves and QA access. Preserve rollback until verified.
+4. Optimize gameplay controls, search hints, replay and map area; capture device screenshots.
+5. Grand Expedition demonstration and formative playtest, then campaign and later Custom Play redesign.
+6. Publish applicable verified design/navigation lessons to Eden Development Standards.
+
+## Acceptance
+Test all onscreen exits, system Back equivalence, overlay order, resume and progress preservation, small phone/tablet, landscape, larger font, touch targets, and clear primary/secondary actions. Compare actual before/after screenshots; seek owner feedback. The proposed Home hierarchy is design direction, not an implemented layout. No release approval implied.
