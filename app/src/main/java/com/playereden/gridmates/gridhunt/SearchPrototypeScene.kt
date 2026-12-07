@@ -72,6 +72,20 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
                     }
                 }
             }
+            // Low-contrast woodland clusters, deliberately excluded from landmark
+            // cells and drawn below paths so they cannot hide searchable objects.
+            val occupied = map.landmarks.map { it.cell }.toSet()
+            for (cell in map.cells) {
+                if (cell in occupied || (cell.eastIndex * 37 + cell.northIndex * 19) % 7 > 1) continue
+                val point = p(cell.westMeters + 500.0, cell.southMeters + 500.0)
+                if (point.x !in -cellSize..(size.width + cellSize) ||
+                    point.y !in -cellSize..(size.height + cellSize)) continue
+                for (i in 0..2) {
+                    val c = point + Offset((i - 1) * cellSize * .19f, (i % 2) * cellSize * .13f)
+                    drawCircle(Color(0x557B9967), cellSize * .13f, c)
+                    drawCircle(Color(0x44729357), cellSize * .085f, c - Offset(cellSize * .025f, cellSize * .04f))
+                }
+            }
             // Water and trails are below every canonical landmark and grid overlay.
             fun route(points: List<WorldPoint>, color: Color, width: Float) {
                 val path = Path().apply {
