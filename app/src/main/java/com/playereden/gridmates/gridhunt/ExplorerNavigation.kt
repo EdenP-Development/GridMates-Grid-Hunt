@@ -316,8 +316,8 @@ internal fun WoodlandAdventureJourney(
                 Text("Your journey through Little Woodland", color = Muted,
                     fontSize = 12.sp)
             }
-            TextButton(onClick = onBack, modifier = Modifier.testTag("adventureBack")) {
-                Text("Home", color = Forest)
+            TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp).testTag("adventureBack")) {
+                Text("Back", color = Forest)
             }
         }
         Surface(shape = RoundedCornerShape(21.dp),
