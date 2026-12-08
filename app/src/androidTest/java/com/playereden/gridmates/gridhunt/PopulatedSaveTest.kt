@@ -79,6 +79,7 @@ class PopulatedSaveTest {
             compose.onNodeWithTag("closeJournal").performClick()
             compose.onNodeWithTag("mixedHome").performClick()
             compose.onNodeWithTag("adventureBack").performClick()
+            compose.onNodeWithTag("adventureChoiceBack").performClick()
             compose.onNodeWithTag("openAcademy").performScrollTo().performClick()
             compose.onNodeWithTag("academyQualification").assertExists()
             compose.onNodeWithTag("academyHome").performClick()
