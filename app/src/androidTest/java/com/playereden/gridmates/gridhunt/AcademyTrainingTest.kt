@@ -118,9 +118,7 @@ class AcademyTrainingTest {
             compose.onNodeWithTag("adventureChoiceBack").performClick()
         }
         compose.onNodeWithTag("academyHome").assertExists()
-        if (compose.onAllNodesWithTag("academyContinueSchool").fetchSemanticsNodes().isNotEmpty()) {
-            compose.onNodeWithTag("academyContinueSchool").performScrollTo().performClick()
-        }
+        compose.onNodeWithTag("academyContinueSchool").performScrollTo().performClick()
         compose.onNodeWithTag("academyReplay").performScrollTo().performClick()
         compose.onNodeWithText("Finding your bearings").assertExists()
         assertEquals(emptySet<String>(), prefs.getStringSet("earned", emptySet()))
