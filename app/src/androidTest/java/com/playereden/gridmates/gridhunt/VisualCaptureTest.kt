@@ -184,6 +184,7 @@ class VisualCaptureTest {
         compose.onNodeWithTag("openSecondChapter").assertIsNotEnabled()
         capture("20_chapter_two_locked.png")
         compose.onNodeWithTag("adventureBack").performClick()
+        compose.onNodeWithTag("adventureChoiceBack").performClick()
         compose.onNodeWithTag("openCustomPlay").performScrollTo().performClick()
         compose.onNodeWithTag("customStart").assertExists()
         capture("18_custom_play_setup.png")
