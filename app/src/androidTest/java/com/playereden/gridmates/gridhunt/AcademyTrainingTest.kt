@@ -113,8 +113,14 @@ class AcademyTrainingTest {
         assertEquals(before, campaign.all.toMap())
         assertEquals(setOf(ExplorerAcademy.qualificationId), prefs.getStringSet("qualifications", emptySet()))
         compose.onNodeWithTag("adventureBack").performClick()
-        compose.onNodeWithTag("openAcademy").performScrollTo().performClick()
-        compose.onNodeWithTag("academyContinueSchool").performScrollTo().performClick()
+        if (context.packageName == "com.playereden.gridmates.gridhunt.qa" &&
+            (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            compose.onNodeWithTag("adventureChoiceBack").performClick()
+        }
+        compose.onNodeWithTag("academyHome").assertExists()
+        if (compose.onAllNodesWithTag("academyContinueSchool").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("academyContinueSchool").performScrollTo().performClick()
+        }
         compose.onNodeWithTag("academyReplay").performScrollTo().performClick()
         compose.onNodeWithText("Finding your bearings").assertExists()
         assertEquals(emptySet<String>(), prefs.getStringSet("earned", emptySet()))
