@@ -246,6 +246,7 @@ class HomeNavigationTest {
         compose.onNodeWithText("The Missing Field Notes").assertExists()
         compose.onNodeWithTag("mixedHome").performClick()
         compose.onNodeWithTag("adventureBack").performClick()
+        compose.onNodeWithTag("adventureChoiceBack").performClick()
         compose.onNodeWithTag("openCustomPlay").performScrollTo().performClick()
         compose.onNodeWithTag("customStart").assertExists()
         compose.onNodeWithTag("customLength_3").assertExists()
@@ -602,6 +603,7 @@ class HomeNavigationTest {
         compose.onNodeWithTag("openSecondChapter").assertExists()
         compose.onNodeWithTag("openSecondChapter").assertIsNotEnabled()
         compose.onNodeWithTag("adventureBack").performClick()
+        compose.onNodeWithTag("adventureChoiceBack").performClick()
 
         context.getSharedPreferences("gridhunt_mixed_woodland_v1", Context.MODE_PRIVATE)
             .edit().putInt("step", 4).commit()
@@ -690,6 +692,7 @@ class HomeNavigationTest {
             compose.onNodeWithTag("chapterEarned_3").assertExists()
             compose.onNodeWithTag("openThirdChapter").assertIsEnabled()
             compose.onNodeWithTag("adventureBack").performClick()
+            compose.onNodeWithTag("adventureChoiceBack").performClick()
             compose.onNodeWithText("3 of 3 chapters complete").assertExists()
             compose.activityRule.scenario.recreate()
             compose.onNodeWithText("3 of 3 chapters complete").assertExists()
