@@ -34,6 +34,7 @@ class ExpandedAdventureNavigationTest {
         compose.onNodeWithTag("classicAdventure").performClick()
         compose.onNodeWithTag("adventureRouteMap").assertExists()
         compose.onNodeWithTag("adventureBack").performClick()
+        compose.onNodeWithTag("adventureChoiceBack").performClick()
         compose.onNodeWithTag("openAdventure").assertExists()
     }
 
