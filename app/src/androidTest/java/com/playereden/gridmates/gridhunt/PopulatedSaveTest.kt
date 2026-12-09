@@ -71,6 +71,7 @@ class PopulatedSaveTest {
             compose.onNodeWithTag("openAdventure").performClick()
             compose.onNodeWithTag("classicAdventure").performClick()
             compose.onNodeWithTag("openThirdChapter").performClick()
+            compose.onNodeWithTag("chapterCardAction_3").performScrollTo().performClick()
             compose.onNodeWithTag("mixedJournal").performClick()
             compose.onNodeWithTag("journalEntry_return-waystone").assertExists()
             compose.onNodeWithTag("journalEntry_return-glow").assertExists()
