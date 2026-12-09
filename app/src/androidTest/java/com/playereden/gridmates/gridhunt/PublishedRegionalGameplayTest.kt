@@ -63,6 +63,8 @@ class PublishedRegionalGameplayTest {
                     visible.value=false
                 }
             }
+            compose.onNodeWithTag("atlasPrevious").assertDoesNotExist()
+            compose.onNodeWithTag("atlasNext").assertDoesNotExist()
             compose.onNodeWithTag("atlasWorld_"+coast.world.id).assertDoesNotExist()
             compose.onNodeWithTag("atlasProgress_"+woodland.world.id)
                 .assertTextEquals("0 of 3 chapters complete")
