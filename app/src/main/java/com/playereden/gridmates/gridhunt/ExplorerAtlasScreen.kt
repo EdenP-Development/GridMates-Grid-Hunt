@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,11 @@ internal fun ExplorerAtlasScreen(
     val choices = remember(navigation, refresh) { navigation.choices() }
     val selectedId = remember(navigation, refresh) { navigation.current()?.destination?.world?.id }
 
+    var page by rememberSaveable(selectedId) {
+        mutableIntStateOf(choices.indexOfFirst { it.destination.world.id == selectedId }.coerceAtLeast(0))
+    }
+    val currentPage = page.coerceIn(0, (choices.size - 1).coerceAtLeast(0))
+
     Column(
         Modifier.fillMaxSize().journalPaper()
             .statusBarsPadding().navigationBarsPadding().journalScroll()
@@ -56,7 +62,18 @@ internal fun ExplorerAtlasScreen(
                 Text("Back", color = Forest)
             }
         }
-        choices.forEach { choice ->
+        if (choices.size > 1) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { page = currentPage - 1 }, enabled = currentPage > 0,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("atlasPrevious")) { Text("‹ Previous") }
+                Text("Region ${currentPage + 1} of ${choices.size}", color = Forest,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.weight(1f).testTag("atlasPage"))
+                TextButton(onClick = { page = currentPage + 1 }, enabled = currentPage < choices.lastIndex,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("atlasNext")) { Text("Next ›") }
+            }
+        }
+        choices.getOrNull(currentPage)?.let { choice ->
             AtlasWorldCard(choice, choice.destination.world.id == selectedId) {
                 // Revalidate availability at the moment of selection.
                 if (navigation.choose(choice.destination.world.id)) {
@@ -95,15 +112,12 @@ private fun AtlasWorldCard(choice: WorldChoice, selected: Boolean, onOpen: () ->
     ) {
         Column(Modifier.fillMaxWidth().padding(13.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                RegionMapPortrait(map,Modifier.size(84.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(world.name, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                    Text("$widthKm × $heightKm km · ${map.cells.size} grid squares",
-                        color = Muted, fontSize = 12.sp)
-                }
+            BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                RegionMapPortrait(map, Modifier.size(maxWidth.coerceAtMost(280.dp)))
             }
+            Text(world.name, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+            Text("$widthKm × $heightKm km · ${map.cells.size} grid squares",
+                color = Muted, fontSize = 12.sp)
             Text("${choice.completedChapters} of ${choice.chapters.size} chapters complete",
                 color = Forest, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                 modifier = Modifier.testTag("atlasProgress_${world.id}"))
