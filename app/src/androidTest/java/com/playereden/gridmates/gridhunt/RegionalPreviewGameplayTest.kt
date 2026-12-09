@@ -70,6 +70,7 @@ class RegionalPreviewGameplayTest {
             compose.setContent {
                 if (visible.value) RegionalPreviewGameplay { visible.value=false }
             }
+            click("atlasNext")
             compose.onNodeWithTag("regionPortrait_"+coast.map.id).performScrollTo().assertIsDisplayed()
             capture("28_atlas_coast_unlocked.png")
             click("atlasOpen_"+coast.world.id)
@@ -166,7 +167,9 @@ class RegionalPreviewGameplayTest {
             compose.setContent {
                 if (visible.value) RegionalPreviewGameplay { visible.value=false }
             }
+            click("atlasNext")
             compose.onNodeWithTag("atlasOpen_"+coast.world.id).assertIsNotEnabled()
+            click("atlasPrevious")
             compose.onNodeWithTag("regionPortrait_"+woodland.map.id).performScrollTo().assertIsDisplayed()
             capture("26_atlas_woodland.png")
             click("atlasOpen_"+woodland.world.id)
@@ -211,6 +214,7 @@ class RegionalPreviewGameplayTest {
             compose.onNodeWithTag("customBack").performClick()
             click("regionBack")
             compose.onNodeWithTag("atlasSelected_"+woodland.world.id).assertExists()
+            click("atlasNext")
             compose.onNodeWithTag("atlasOpen_"+coast.world.id).assertIsNotEnabled()
             assertEquals(coastalBefore,coastalBefore.keys.associateWith { stores.getValue(it).all.toMap() })
             assertEquals(1,stores.getValue("gridhunt_reverse_v1").getInt("step",0))
