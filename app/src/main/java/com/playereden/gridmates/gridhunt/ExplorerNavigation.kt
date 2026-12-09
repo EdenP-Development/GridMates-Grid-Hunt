@@ -115,7 +115,7 @@ internal fun ExplorerDeskHome(
                 Modifier.fillMaxWidth().padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                WoodlandPostcard(Modifier.fillMaxWidth().height(116.dp), showLabel = false)
+                WoodlandPostcard(Modifier.fillMaxWidth().height(92.dp), showLabel = false)
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -174,100 +174,36 @@ internal fun ExplorerDeskHome(
                 Text("Resume " + (nextName ?: "chapter"))
             }
         }
-        Text("Or choose your own path", color = Ink, fontSize = 16.sp,
-            fontWeight = FontWeight.Bold)
-        HomeDestinationStrip(
-            icon = "✦",
-            title = "Explorer’s Academy",
-            description = "New to grids? Learn by playing.",
-            actionLabel = "Learn",
-            color = Color(0xFFE4EDDA),
-            tag = "openAcademy",
-            onClick = onAcademy
-        )
-        HomeDestinationStrip(
-            icon = "◇",
-            title = "Quick Play",
-            description = "Choose a puzzle style.",
-            actionLabel = "Choose",
-            color = Color(0xFFF5E8C9),
-            tag = "openQuickPlay",
-            onClick = onQuickPlay
-        )
-        HomeDestinationStrip(
-            icon = "✎",
-            title = "Custom Play",
-            description = "Build a fresh hunt",
-            actionLabel = "Play",
-            color = Color(0xFFE5E9E3),
-            tag = "openCustomPlay",
-            onClick = onCustom
-        )
-        Text("Offline adventures. Discoveries stay on your device.",
-            color = Muted, fontSize = 11.sp)
+        // Bounded illustrated choices rather than a full-width feed of cards.
+        // A scroll fallback remains available for short windows and large text.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HomeModeTile("Quick Play", R.drawable.gh_tool_map,
+                "openQuickPlay", Color(0xFFF5E8C9), onQuickPlay, Modifier.weight(1f))
+            HomeModeTile("Custom Play", R.drawable.gh_tool_notebook,
+                "openCustomPlay", Color(0xFFE5E9E3), onCustom, Modifier.weight(1f))
+        }
+        HomeModeTile("Explorer’s Academy", R.drawable.gh_tool_compass,
+            "openAcademy", Color(0xFFE4EDDA), onAcademy, Modifier.fillMaxWidth())
+
     }
 }
 
 @Composable
-private fun HomeDestinationStrip(
-    icon: String,
-    title: String,
-    description: String,
-    actionLabel: String,
-    color: Color,
-    tag: String,
-    onClick: () -> Unit
-) {
+private fun HomeModeTile(title: String, artwork: Int, tag: String,
+    color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
-        modifier = Modifier.fillMaxWidth().testTag(tag)
+        modifier = modifier.heightIn(min = 64.dp).testTag(tag)
             .clickable(role = Role.Button, onClick = onClick),
-        color = color,
-        border = JournalPanelBorder,
-        shape = RoundedCornerShape(18.dp),
-        shadowElevation = 1.dp
+        color = color, border = JournalPanelBorder,
+        shape = RoundedCornerShape(16.dp), shadowElevation = 1.dp
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(11.dp),
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
-            Surface(
-                color = Color(0xFFFFFAED),
-                shape = JournalActionShape
-            ) {
-                val artwork = when (tag) {
-                    "openAcademy" -> R.drawable.gh_tool_compass
-                    "openQuickPlay" -> R.drawable.gh_tool_map
-                    "openCustomPlay" -> R.drawable.gh_tool_notebook
-                    else -> null
-                }
-                if (artwork != null) {
-                    Image(painterResource(artwork), contentDescription = null,
-                        modifier = Modifier.size(38.dp).padding(2.dp))
-                } else {
-                    Text(icon, modifier = Modifier.padding(7.dp),
-                        color = Forest, fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp)
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                Text(title, color = Ink, fontWeight = FontWeight.ExtraBold,
-                    fontSize = 17.sp)
-                Text(description, color = Muted, fontSize = 11.sp)
-            }
-            Surface(
-                modifier = Modifier.heightIn(min = 48.dp),
-                color = Forest,
-                shape = JournalActionShape
-            ) {
-                androidx.compose.foundation.layout.Box(
-                    Modifier.padding(horizontal = 11.dp, vertical = 4.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(actionLabel, color = Color.White, fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold)
-                }
-            }
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Image(painterResource(artwork), contentDescription = null,
+                modifier = Modifier.size(30.dp))
+            Text(title, modifier = Modifier.weight(1f), color = Ink,
+                fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
