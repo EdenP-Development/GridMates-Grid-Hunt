@@ -78,8 +78,10 @@ class RegionalPreviewGameplayTest {
             compose.onNodeWithTag("regionPortrait_"+coast.map.id).performScrollTo().assertIsDisplayed()
             capture("29_coastal_region_hub.png")
             val first = coast.world.chapters.first()
+            repeat(2) { click("regionNext") }
             compose.onNodeWithTag("regionChapter_"+coast.world.chapters.last().chapter.id)
                 .assertIsNotEnabled()
+            repeat(2) { click("regionPrevious") }
             click("regionChapter_"+first.chapter.id)
             compose.onNodeWithText(first.chapter.name).assertExists()
             compose.onNodeWithTag("mixedGuide").performClick()
@@ -176,8 +178,10 @@ class RegionalPreviewGameplayTest {
             val first = woodland.world.chapters.first()
             compose.onNodeWithTag("regionPortrait_"+woodland.map.id).performScrollTo().assertIsDisplayed()
             capture("27_woodland_region_hub.png")
+            repeat(2) { click("regionNext") }
             compose.onNodeWithTag("regionChapter_"+woodland.world.chapters.last().chapter.id)
                 .assertIsNotEnabled()
+            repeat(2) { click("regionPrevious") }
             click("regionChapter_"+first.chapter.id)
             compose.onNodeWithText(first.chapter.name).assertExists()
             compose.onNodeWithTag("mixedGuide").performClick()
