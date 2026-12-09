@@ -64,6 +64,13 @@ class ExplorerAtlasTest {
             compose.onNodeWithTag("explorerAtlas").assertExists()
             compose.onNodeWithTag("atlasSelected_$w").assertExists()
             compose.onNodeWithTag("atlasOpen_$w").assertIsEnabled()
+            compose.onNodeWithTag("atlasPrevious").assertIsNotEnabled()
+            compose.onNodeWithTag("atlasPage").assertTextEquals("Region 1 of 2")
+            compose.onNodeWithTag("atlasWorld_$c").assertDoesNotExist()
+            compose.onNodeWithTag("atlasNext").performClick()
+            compose.onNodeWithTag("atlasPage").assertTextEquals("Region 2 of 2")
+            compose.onNodeWithTag("atlasNext").assertIsNotEnabled()
+            compose.onNodeWithTag("atlasWorld_$w").assertDoesNotExist()
             compose.onNodeWithTag("atlasOpen_$c").performScrollTo().assertIsNotEnabled()
             compose.onNodeWithTag("atlasProgress_$c").assertTextEquals("0 of 3 chapters complete")
             assertTrue(opened.isEmpty())
@@ -80,6 +87,7 @@ class ExplorerAtlasTest {
             compose.runOnIdle { generation.intValue++ }
             compose.onNodeWithTag("atlasProgress_$w").assertTextEquals("3 of 3 chapters complete")
             compose.onNodeWithText("Replaying: 1 of 4 objectives solved").assertExists()
+            compose.onNodeWithTag("atlasNext").performScrollTo().performClick()
             compose.onNodeWithTag("atlasOpen_$c").performScrollTo().assertIsEnabled().performClick()
             compose.runOnIdle {
                 assertEquals(listOf(coast),opened)
@@ -90,6 +98,7 @@ class ExplorerAtlasTest {
                 generation.intValue++
             }
             compose.onNodeWithTag("atlasSelected_$c").assertExists()
+            compose.onNodeWithTag("atlasPrevious").performScrollTo().performClick()
             compose.onNodeWithTag("atlasProgress_$w").assertTextEquals("3 of 3 chapters complete")
             compose.onNodeWithTag("atlasBack").performScrollTo().performClick()
             compose.runOnIdle { assertEquals(1,backCount) }
