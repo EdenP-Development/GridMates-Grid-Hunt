@@ -4,6 +4,13 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # GridMates: Grid Hunt — current development handoff
 
+## CURRENT — GH-V56-F regional chapter browsing regression (2026-12-09)
+- Atlas pagination fully automated verified at edd03a9bfc1802b034a3ce738541a7d749e0f7da, run 48276609942 all three jobs successful. Physical acceptance not established.
+- Regional chapter panel source be7b9329963455b3dd483a9d622f89f84b35eb8a compiles; run 48399280869 JVM/APK and QA797 save upgrade passed, 90/94 Android tests passed. Four failures all missing off-page chapter tags in CoastalAdventureTest, PublishedRegionalGameplayTest, and two RegionalPreviewGameplayTest cases.
+- Test corrections b239733, 3e322c8, 6e6148c explicitly browse regional chapters before locked checks/entry and retain complete campaign/replay/save isolation assertions. Cumulative candidate 6e6148c032e49f44aa2b4e05006dcf7df66b0c1e not yet verified. Next inspect CI, then unify illustrated route and public Adventure entry; do not remove QA lab access or direct Resume. No production merge or release.
+- Hub main ec8772c375a2156a1225113abc335214d0561057 inspected recent commit summaries; new production deployment/artwork recovery receipt identified for release review, not fully reviewed. Previous applicable standards review remains pinned below. Repeat ESIP at next major milestone. Audio audit and Grand Expedition remain open.
+
+
 ## CURRENT — GH-V56-B Atlas pagination and recovered upgrade acceptance (2026-12-09)
 - Verified cumulative QA804 at source 0283d1f8857de879dd3cabcf3b4ea74c23521b06, workflow 48256595627: all three jobs passed, including QA797-to-candidate signed install-over. APK archive artifact 16261655705; UI evidence 16261573783; save-upgrade evidence 16261587639. Compact Home and contextual chapter selector automated acceptance complete; physical review remains separate.
 - QA797 original APK archive and original save-upgrade evidence transferred into existing authorized private QA archive and retrieved. Prior recovery checkpoint reported matching provider ZIP digests/CRC/inner APK receipt. Current successful runner independently verifies pinned baseline APK SHA256 719a16fca2625c974ac8abd4988969980e955084642e7fd32cc9ee6187bdfc5c, source 4aa53836c4519940e826ab2b9872870c952342eb, QA signer and version code 10797, plus actual 11-map save upgrade. No private Drive locators in Git. Workflow still depends on Actions artifact availability; successor or controlled archive retrieval required before expiry. Original QA345 unavailable through Actions; no claim recovered.
