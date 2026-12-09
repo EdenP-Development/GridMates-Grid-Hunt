@@ -32,6 +32,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -232,6 +236,13 @@ internal fun WoodlandAdventureJourney(
     secondEarned: Boolean = secondStatus == CampaignChapterStatus.COMPLETE,
     thirdEarned: Boolean = thirdStatus == CampaignChapterStatus.COMPLETE
 ) {
+    var selectedChapter by rememberSaveable { mutableIntStateOf(when {
+        thirdStatus == CampaignChapterStatus.IN_PROGRESS -> 3
+        secondStatus == CampaignChapterStatus.IN_PROGRESS -> 2
+        progress < WoodlandExpedition.size -> 1
+        secondStatus != CampaignChapterStatus.COMPLETE -> 2
+        else -> 3
+    }) }
     val oakArt = ImageBitmap.imageResource(R.drawable.gh_wood_oak_sm)
     val pineArt = ImageBitmap.imageResource(R.drawable.gh_wood_pine_sm)
     val rocksArt = ImageBitmap.imageResource(R.drawable.gh_env_rocks)
@@ -358,7 +369,7 @@ internal fun WoodlandAdventureJourney(
                     AdventureRouteNode(
                         number = 1, label = firstLabel,
                         complete = firstEarned,
-                        enabled = true, tag = "openAdventureChapter", onClick = onChapter,
+                        enabled = true, tag = "openAdventureChapter", selected = selectedChapter == 1, onClick = { selectedChapter = 1 },
                         modifier = Modifier.offset(x = (maxWidth * .47f - nodeSize / 2).coerceAtLeast(0.dp),
                             y = maxHeight * .49f - nodeSize / 2).size(nodeSize)
                     )
@@ -366,7 +377,7 @@ internal fun WoodlandAdventureJourney(
                         number = 2, label = secondLabel,
                         complete = secondEarned,
                         enabled = secondStatus != CampaignChapterStatus.LOCKED,
-                        tag = "openSecondChapter", onClick = onSecondChapter,
+                        tag = "openSecondChapter", selected = selectedChapter == 2, onClick = { selectedChapter = 2 },
                         modifier = Modifier.offset(x = (maxWidth * .85f - nodeSize / 2)
                             .coerceIn(0.dp, (maxWidth - nodeSize).coerceAtLeast(0.dp)),
                             y = (maxHeight * .13f - nodeSize / 2).coerceAtLeast(0.dp)).size(nodeSize)
@@ -376,7 +387,7 @@ internal fun WoodlandAdventureJourney(
                             (if (thirdEarned && thirdStatus != CampaignChapterStatus.COMPLETE) "previously completed, replay available" else thirdStatus.name.lowercase().replace('_', ' ')),
                         complete = thirdEarned,
                         enabled = thirdStatus != CampaignChapterStatus.LOCKED,
-                        tag = "openThirdChapter", onClick = onThirdChapter,
+                        tag = "openThirdChapter", selected = selectedChapter == 3, onClick = { selectedChapter = 3 },
                         modifier = Modifier.offset(
                             x = (maxWidth * .18f - nodeSize / 2).coerceAtLeast(0.dp),
                             y = (maxHeight * .14f - nodeSize / 2).coerceAtLeast(0.dp)).size(nodeSize)
@@ -384,26 +395,34 @@ internal fun WoodlandAdventureJourney(
                 }
             }
         }
-        AdventureChapterCard(1, "The Missing Field Notes", "Four kinds of clues. Recover every missing page.",
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { selectedChapter-- }, enabled = selectedChapter > 1,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("previousChapter")) { Text("‹ Previous") }
+            Text("Chapter $selectedChapter of 3", modifier = Modifier.weight(1f),
+                color = Forest, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            TextButton(onClick = { selectedChapter++ }, enabled = selectedChapter < 3,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("nextChapter")) { Text("Next ›") }
+        }
+        when (selectedChapter) {
+        1 -> AdventureChapterCard(1, "The Missing Field Notes", "Four kinds of clues. Recover every missing page.",
             if (progress == WoodlandExpedition.size) CampaignChapterStatus.COMPLETE
             else if (progress > 0) CampaignChapterStatus.IN_PROGRESS else CampaignChapterStatus.READY,
             "$progress of 4 pages recovered", "adventureProgress", onChapter, firstEarned)
-        AdventureChapterCard(2, "The Lost Supplies", "Four new clues across Little Woodland.",
+        2 -> AdventureChapterCard(2, "The Lost Supplies", "Four new clues across Little Woodland.",
             secondStatus, when (secondStatus) {
                 CampaignChapterStatus.LOCKED -> "Locked — finish Chapter 1 to follow the supply trail"
                 CampaignChapterStatus.READY -> "Ready for a new adventure"
                 CampaignChapterStatus.IN_PROGRESS -> "$secondProgress of 4 clues solved"
                 CampaignChapterStatus.COMPLETE -> "4 of 4 clues solved · Complete"
             }, "secondChapterStatus", onSecondChapter, secondEarned)
-        AdventureChapterCard(3, "The Return Trail", "Make a final circuit and return to the trailhead.",
+        else -> AdventureChapterCard(3, "The Return Trail", "Make a final circuit and return to the trailhead.",
             thirdStatus, when (thirdStatus) {
                 CampaignChapterStatus.LOCKED -> "Locked — finish Chapters 1 and 2"
                 CampaignChapterStatus.READY -> "Ready for a new adventure"
                 CampaignChapterStatus.IN_PROGRESS -> "$thirdProgress of 4 clues solved"
                 CampaignChapterStatus.COMPLETE -> "4 of 4 clues solved · Complete"
             }, "thirdChapterStatus", onThirdChapter, thirdEarned)
-        Text("Choose a chapter or a numbered destination to explore.",
-            color = Muted, fontSize = 12.sp)
+        }
     }
 }
 
@@ -450,17 +469,17 @@ private fun AdventureChapterCard(
 @Composable
 private fun AdventureRouteNode(
     number: Int, label: String, complete: Boolean, enabled: Boolean,
-    tag: String, onClick: () -> Unit, modifier: Modifier
+    tag: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier
 ) {
     Button(
         onClick = onClick, enabled = enabled,
-        modifier = modifier.testTag(tag).semantics { contentDescription = label },
+        modifier = modifier.testTag(tag).semantics { contentDescription = label + if (selected) ", selected" else "" },
         shape = RoundedCornerShape(24.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Forest,
             disabledContainerColor = Color(0xFFEFE5D2),
             disabledContentColor = Color(0xFF53685E)),
-        border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFD5B575))
+        border = androidx.compose.foundation.BorderStroke(if (selected) 4.dp else 2.dp, Color(0xFFD5B575))
     ) {
         Text(if (complete) "✓" else number.toString(),
             fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
