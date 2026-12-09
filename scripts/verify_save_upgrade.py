@@ -103,7 +103,7 @@ def main():
     assert PACKAGE not in adb("shell", "pm", "list", "packages", PACKAGE).decode(), "Expected fresh disposable emulator"
     print(adb("install", str(old)).decode(), flush=True)
     old_version = version()
-    assert old_version == 10345, old_version
+    assert old_version == int(sys.argv[3]), old_version
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "run-as", PACKAGE, "mkdir", "-p", "shared_prefs")
     for name, values in FIXTURE.items():
