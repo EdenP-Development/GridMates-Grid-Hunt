@@ -8,6 +8,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -83,7 +87,29 @@ internal fun RegionGameplayHub(
                 }
             }
             Text("Adventure", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-            destination.world.chapters.sortedBy { it.order }.forEach { chapter ->
+            val chapters = destination.world.chapters.sortedBy { it.order }
+            var selected by rememberSaveable(destination.world.id) {
+                mutableIntStateOf(chapters.indexOfFirst { chapter ->
+                    choice.chapters.any { it.chapterId == chapter.chapter.id &&
+                        it.status == CampaignChapterStatus.IN_PROGRESS }
+                }.takeIf { it >= 0 } ?: chapters.indexOfFirst { chapter ->
+                    choice.chapters.any { it.chapterId == chapter.chapter.id &&
+                        it.status == CampaignChapterStatus.READY }
+                }.takeIf { it >= 0 } ?: 0)
+            }
+            val page = selected.coerceIn(0, (chapters.size - 1).coerceAtLeast(0))
+            if (chapters.size > 1) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { selected = page - 1 }, enabled = page > 0,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("regionPrevious")) { Text("‹ Previous") }
+                    Text("Chapter ${page + 1} of ${chapters.size}", color = Forest,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.weight(1f).testTag("regionChapterPage"))
+                    TextButton(onClick = { selected = page + 1 }, enabled = page < chapters.lastIndex,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("regionNext")) { Text("Next ›") }
+                }
+            }
+            chapters.getOrNull(page)?.let { chapter ->
                 val progress = choice.chapters.first { it.chapterId == chapter.chapter.id }
                 val locked = progress.status == CampaignChapterStatus.LOCKED
                 Surface(
