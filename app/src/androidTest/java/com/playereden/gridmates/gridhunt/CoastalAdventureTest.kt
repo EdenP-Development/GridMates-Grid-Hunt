@@ -57,7 +57,9 @@ class CoastalAdventureTest {
             compose.onNodeWithTag("regionChapter_"+runs[chapter-1].chapter.id)
                 .performScrollTo().assertIsEnabled().performClick()
         }
-        compose.onNodeWithTag("atlasOpen_"+destination.world.id).performScrollTo().performClick()
+        compose.onNodeWithTag("atlasNext").performScrollTo().performClick()
+        compose.onNodeWithTag("atlasPage").assertTextEquals("Region 2 of 2")
+        compose.onNodeWithTag("atlasOpen_"+destination.world.id).performScrollTo().assertIsEnabled().performClick()
         compose.onNodeWithTag("regionChapter_"+runs.last().chapter.id).assertIsNotEnabled()
         openChapter(1)
         fun progress(chapter: Int, step: Int) {
