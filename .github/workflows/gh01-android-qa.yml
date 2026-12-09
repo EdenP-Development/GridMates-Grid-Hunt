@@ -283,7 +283,7 @@ jobs:
           retention-days: 14
 
   android-save-upgrade:
-    name: Rehearse QA345 to candidate APK save upgrade
+    name: Rehearse QA797 to candidate APK save upgrade
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gh-v47-audio-focus-staging' || github.ref == 'refs/heads/feature/gh-v47-soundtrack-packaging' || github.ref == 'refs/heads/feature/gh-v51-field-notes-content' || github.ref == 'refs/heads/feature/gh-v53-landmark-art'
     needs: android-qa
     runs-on: ubuntu-latest
@@ -297,8 +297,8 @@ jobs:
       - name: Download exact earlier QA artifact
         uses: actions/download-artifact@v4
         with:
-          name: gridhunt-visionlab-345
-          run-id: 45562420181
+          name: gridhunt-visionlab-797
+          run-id: 48229103305
           github-token: ${{ github.token }}
           path: upgrade-baseline
       - name: Download this run's candidate
@@ -313,6 +313,8 @@ jobs:
             (cd "$folder" && sha256sum -c APK_SHA256.txt)
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$folder/GridHunt-VisionLab-QA.apk" | grep -F 'Signer #1 certificate SHA-256 digest: 0ff2e763e5667bdfda45aab662639ea6c1c7efa813f82cd4a5cdba8225febd52'
           done
+          echo "719a16fca2625c974ac8abd4988969980e955084642e7fd32cc9ee6187bdfc5c  upgrade-baseline/GridHunt-VisionLab-QA.apk" | sha256sum -c -
+          test "$(cat upgrade-baseline/SOURCE_SHA.txt)" = "4aa53836c4519940e826ab2b9872870c952342eb"
           test "$(cat upgrade-candidate/SOURCE_SHA.txt)" = "$GITHUB_SHA"
       - name: Allow KVM acceleration
         run: |
@@ -332,7 +334,7 @@ jobs:
             adb shell am force-stop com.google.android.apps.nexuslauncher
             adb shell input keyevent KEYCODE_WAKEUP
             adb shell wm dismiss-keyguard
-            bash -o pipefail -c 'python3 scripts/verify_save_upgrade.py upgrade-baseline/GridHunt-VisionLab-QA.apk upgrade-candidate/GridHunt-VisionLab-QA.apk 2>&1 | tee save-upgrade-result.txt'
+            bash -o pipefail -c 'python3 scripts/verify_save_upgrade.py upgrade-baseline/GridHunt-VisionLab-QA.apk upgrade-candidate/GridHunt-VisionLab-QA.apk 10797 2>&1 | tee save-upgrade-result.txt'
       - name: Preserve upgrade evidence
         if: always()
         uses: actions/upload-artifact@v4
