@@ -54,12 +54,18 @@ class CoastalAdventureTest {
             if (visible.value) RegionalPreviewGameplay { visible.value=false }
         }
         fun openChapter(chapter: Int) {
+            repeat(2) {
+                val previous = compose.onNodeWithTag("regionPrevious")
+                if (previous.fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled).not()) previous.performScrollTo().performClick()
+            }
+            repeat(chapter - 1) { compose.onNodeWithTag("regionNext").performScrollTo().performClick() }
             compose.onNodeWithTag("regionChapter_"+runs[chapter-1].chapter.id)
                 .performScrollTo().assertIsEnabled().performClick()
         }
         compose.onNodeWithTag("atlasNext").performScrollTo().performClick()
         compose.onNodeWithTag("atlasPage").assertTextEquals("Region 2 of 2")
         compose.onNodeWithTag("atlasOpen_"+destination.world.id).performScrollTo().assertIsEnabled().performClick()
+        repeat(2) { compose.onNodeWithTag("regionNext").performScrollTo().performClick() }
         compose.onNodeWithTag("regionChapter_"+runs.last().chapter.id).assertIsNotEnabled()
         openChapter(1)
         fun progress(chapter: Int, step: Int) {
