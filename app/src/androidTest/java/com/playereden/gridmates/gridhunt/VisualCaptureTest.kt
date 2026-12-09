@@ -203,6 +203,7 @@ class VisualCaptureTest {
         compose.onNodeWithTag("openSecondChapter").assertIsEnabled()
         capture("21_chapter_two_unlocked.png")
         compose.onNodeWithTag("openSecondChapter").performClick()
+        compose.onNodeWithTag("chapterCardAction_2").performScrollTo().performClick()
         compose.onNodeWithText("The Lost Supplies").assertExists()
         capture("22_lost_supplies_opening.png")
     }
@@ -290,6 +291,7 @@ class VisualCaptureTest {
         compose.onNodeWithTag("openAdventure").performClick()
         compose.onNodeWithTag("classicAdventure").performClick()
         compose.onNodeWithTag("openAdventureChapter").performClick()
+        compose.onNodeWithTag("chapterCardAction_1").performScrollTo().performClick()
         compose.onNodeWithTag("finishReplay").assertExists()
         compose.onNodeWithTag("nextExpedition").performClick()
         compose.onNodeWithText("The Lost Supplies").assertExists()
