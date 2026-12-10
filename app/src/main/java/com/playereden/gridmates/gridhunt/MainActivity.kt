@@ -327,14 +327,13 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             onLook = { _ -> },
             hapticsEnabled = hapticsEnabled,
             onCue = music::playCue,
-            onNextChapter = if (returnHub == "adventure") ({
+            onNextChapter = if (returnHub == "adventure" || returnHub == "atlas") ({
                 // Read current persisted progress, not the snapshot from before the final clue.
                 val snapshot = currentCampaignSnapshot()
                 val next = GridHuntCampaign.registry.state(
                     WoodlandSupplyExpedition.chapter.id, snapshot
                 )
                 if (next != null && next.status != CampaignChapterStatus.LOCKED) {
-                    returnHub = "adventure"
                     screen = "supplies"
                 }
             }) else null
@@ -343,9 +342,9 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             val isReturn = screen == "returnTrail"
             val status = if (isReturn) returnState.status else supplyState.status
             if (status == CampaignChapterStatus.LOCKED) {
-                LaunchedEffect(screen) { screen = "adventure" }
+                LaunchedEffect(screen) { screen = returnHub }
             } else WoodlandMixedExpeditionScreen(
-                onHome = { screen = "adventure" },
+                onHome = { screen = returnHub },
                 mapLook = mapLook,
                 onLook = { _ -> },
                 hapticsEnabled = hapticsEnabled,
@@ -357,7 +356,6 @@ private fun GridHuntScreen(music: GridHuntMusic) {
                         WoodlandReturnExpedition.chapter.id, currentCampaignSnapshot()
                     )
                     if (next?.status != CampaignChapterStatus.LOCKED && next != null) {
-                        returnHub = "adventure"
                         screen = "returnTrail"
                     }
                 }) else null
