@@ -178,6 +178,7 @@ private fun GridHuntScreen(music: GridHuntMusic) {
     var returnHub by rememberSaveable { mutableStateOf("originalQuick") }
     var adventureChoiceOrigin by rememberSaveable { mutableStateOf("home") }
     var adventureOrigin by rememberSaveable { mutableStateOf("home") }
+    var atlasOrigin by rememberSaveable { mutableStateOf("home") }
     var settingsOrigin by rememberSaveable { mutableStateOf("home") }
     var generatedMode by rememberSaveable { mutableStateOf("grid") }
     val expandedPlaytestEnabled = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && context.packageName == "com.playereden.gridmates.gridhunt.qa"
@@ -191,7 +192,8 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             "expandedAdventure" -> "adventureChoice"
             "adventureChoice" -> adventureChoiceOrigin
             "adventure" -> adventureOrigin
-            "custom", "academy", "atlas" -> "home"
+            "atlas" -> atlasOrigin
+            "custom", "academy" -> "home"
             else -> returnHub
         }
     }
@@ -219,13 +221,14 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             onAdventure = {
                 adventureChoiceOrigin = "home"
                 adventureOrigin = "home"
-                screen = if (expandedPlaytestEnabled) "adventureChoice" else "adventure"
+                atlasOrigin = "home"
+                screen = if (expandedPlaytestEnabled) "adventureChoice" else "atlas"
             },
             onQuickPlay = { screen = "generatedQuick" },
             onCustom = { screen = "custom" },
             onAcademy = { screen = "academy" },
             onSettings = { settingsOrigin = "home"; screen = "settings" },
-            onAtlas = { screen = "atlas" },
+            onAtlas = if (expandedPlaytestEnabled) ({ atlasOrigin = "home"; screen = "atlas" }) else null,
             onContinue = {
                 // Re-read durable progress on tap; use the same eligibility rule as Home.
                 val next = GridHuntCampaign.registry.worldProgress(
@@ -235,17 +238,18 @@ private fun GridHuntScreen(music: GridHuntMusic) {
                         it.status == CampaignChapterStatus.IN_PROGRESS)
                 }
                 adventureOrigin = "home"
-                returnHub = "adventure"
+                atlasOrigin = "home"
+                returnHub = if (expandedPlaytestEnabled) "adventure" else "atlas"
                 screen = when (next?.chapterId) {
                     WoodlandExpedition.chapter.id -> "expedition"
                     WoodlandSupplyExpedition.chapter.id -> "supplies"
                     WoodlandReturnExpedition.chapter.id -> "returnTrail"
-                    else -> "adventure"
+                    else -> returnHub
                 }
             }
         )
         "atlas" -> PublishedRegionalGameplay(hapticsEnabled = hapticsEnabled, onCue = music::playCue,
-            onExit = { screen = "home" })
+            onExit = { screen = atlasOrigin })
         "settings" -> GridHuntSettings(hapticsEnabled, { hapticsEnabled = it }, mapLook,
             onBack = { screen = settingsOrigin }, onMusic = { screen = "music" })
         "music" -> MusicCorner(music, onBack = { screen = "settings" })
@@ -253,13 +257,14 @@ private fun GridHuntScreen(music: GridHuntMusic) {
             onAdventure = {
                 adventureChoiceOrigin = "academy"
                 adventureOrigin = "academy"
-                screen = if (expandedPlaytestEnabled) "adventureChoice" else "adventure"
+                atlasOrigin = "academy"
+                screen = if (expandedPlaytestEnabled) "adventureChoice" else "atlas"
             })
         "adventureChoice" -> if (expandedPlaytestEnabled) ExpandedAdventureChoice(
             onClassic = { adventureOrigin = "adventureChoice"; screen = "adventure" }, onExpanded = { screen = "expandedAdventure" },
-            onBack = goBack) else LaunchedEffect(Unit) { screen = "adventure" }
+            onBack = goBack) else LaunchedEffect(Unit) { atlasOrigin = adventureChoiceOrigin; screen = "atlas" }
         "expandedAdventure" -> if (expandedPlaytestEnabled) ExpandedAdventureSelector(
-            onExit = { screen = "adventureChoice" }) else LaunchedEffect(Unit) { screen = "adventure" }
+            onExit = { screen = "adventureChoice" }) else LaunchedEffect(Unit) { atlasOrigin = adventureChoiceOrigin; screen = "atlas" }
         "adventure" -> WoodlandAdventureJourney(
             progress = expeditionProgress,
             secondStatus = supplyState.status,
