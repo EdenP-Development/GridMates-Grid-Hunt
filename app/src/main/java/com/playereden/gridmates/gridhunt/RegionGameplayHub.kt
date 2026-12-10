@@ -1,6 +1,13 @@
 package com.playereden.gridmates.gridhunt
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -65,7 +72,6 @@ internal fun RegionGameplayHub(
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                RegionMapPortrait(destination.map,Modifier.size(100.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("${choice.completedChapters} of ${choice.chapters.size} chapters complete",
                         color = Forest, fontWeight = FontWeight.Bold, fontSize = 13.sp,
@@ -98,6 +104,54 @@ internal fun RegionGameplayHub(
                 }.takeIf { it >= 0 } ?: 0)
             }
             val page = selected.coerceIn(0, (chapters.size - 1).coerceAtLeast(0))
+            // Decorative route over the region's own terrain; not puzzle coordinates.
+            // A bounded three-node window scales to larger chapter catalogs.
+            if (chapters.isNotEmpty()) {
+                val start = (page - 1).coerceIn(0, (chapters.size - 3).coerceAtLeast(0))
+                val visible = chapters.drop(start).take(3)
+                BoxWithConstraints(Modifier.fillMaxWidth().height(168.dp)
+                    .testTag("regionAdventureRoute")) {
+                    RegionMapPortrait(destination.map, Modifier.fillMaxSize())
+                    fun x(index: Int) = maxWidth * ((index + 1f) / (visible.size + 1f))
+                    fun y(index: Int) = maxHeight * (if (index % 2 == 0) .65f else .32f)
+                    val xs = visible.indices.map { x(it) }
+                    val ys = visible.indices.map { y(it) }
+                    Canvas(Modifier.fillMaxSize()) {
+                        val route = Path()
+                        xs.forEachIndexed { index, value ->
+                            if (index == 0) route.moveTo(value.toPx(), ys[index].toPx())
+                            else route.lineTo(value.toPx(), ys[index].toPx())
+                        }
+                        drawPath(route, Color(0xFF806A46), style = Stroke(width = 9.dp.toPx()))
+                        drawPath(route, Color(0xFFFFE7B0), style = Stroke(width = 5.dp.toPx()))
+                    }
+                    visible.forEachIndexed { index, chapter ->
+                        val progress = choice.chapters.first { it.chapterId == chapter.chapter.id }
+                        val isSelected = start + index == page
+                        val status = progress.status.name.lowercase().replace('_', ' ')
+                        Button(
+                            onClick = { selected = start + index },
+                            modifier = Modifier.offset(
+                                x = (xs[index] - 24.dp).coerceIn(0.dp, (maxWidth - 48.dp).coerceAtLeast(0.dp)),
+                                y = ys[index] - 24.dp).size(48.dp)
+                                .testTag("regionRouteNode_${chapter.chapter.id}")
+                                .semantics {
+                                    contentDescription = "Chapter ${chapter.order + 1}, ${chapter.chapter.name}, $status"
+                                    this.selected = isSelected
+                                },
+                            shape = RoundedCornerShape(24.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            border = androidx.compose.foundation.BorderStroke(
+                                if (isSelected) 4.dp else 2.dp, Color(0xFFD5B575)),
+                            colors = ButtonDefaults.buttonColors(containerColor =
+                                if (progress.status == CampaignChapterStatus.LOCKED) Color(0xFF6D7465) else Forest)
+                        ) {
+                            Text(if (progress.everCompleted) "✓" else (chapter.order + 1).toString(),
+                                fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        }
+                    }
+                }
+            }
             if (chapters.size > 1) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { selected = page - 1 }, enabled = page > 0,
