@@ -4,6 +4,14 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # GridMates: Grid Hunt — current development handoff
 
+## CURRENT — GH-V56-K illustrated route acceptance and Home consolidation (2026-12-10)
+- Regional chapter panels accepted at 6e6148c032e49f44aa2b4e05006dcf7df66b0c1e, run 48404561298 all three jobs passed (QA813 artifact 16334837315).
+- Illustrated regional route accepted by cumulative QA at 6e91035659752ea5ecc83e41cec66aad19e14ab4, run 48461391829 all three jobs passed. Artifacts: gridhunt-android-ui-test-results 16363175726; gridhunt-visionlab-814 16362170449; gridhunt-save-upgrade-evidence 16362126705. Physical visual acceptance remains open.
+- Dedicated route-marker tests at 0ebc6e5fd84329ef1631e44afde1bb8906b8f173, run 48629409178: JVM/APK passed, UI instrumentation active at last check, save-upgrade job 149451696335 failed before emulator boot (SDK emulator download Premature EOF); APK hash and certificate checks passed. Attempted targeted job retry returned 403 because containing run is still running. Retry failed job after run completion; no save test weakening or replacement credentials. Do not claim upgrade executed.
+- Next Home consolidation: public Adventure opens published Atlas, Academy origin must return logically, direct Resume preserves existing eligible chapter and save handling, keep QA-only classic/expanded/search routes accessible. Avoid duplicate public Atlas button. First inspect actual published/QA route tests, then implement and verify. No Home source changes in this checkpoint.
+- Hub main ec8772c375a2156a1225113abc335214d0561057 unchanged at last inspection. Existing scoped standards remain applicable. Next gameplay HUD, audio adoption audit, Grand Expedition, campaign expansion, later Custom Play. No merge/release or Codex.
+
+
 ## CURRENT — GH-V56-F regional chapter browsing regression (2026-12-09)
 - Atlas pagination fully automated verified at edd03a9bfc1802b034a3ce738541a7d749e0f7da, run 48276609942 all three jobs successful. Physical acceptance not established.
 - Regional chapter panel source be7b9329963455b3dd483a9d622f89f84b35eb8a compiles; run 48399280869 JVM/APK and QA797 save upgrade passed, 90/94 Android tests passed. Four failures all missing off-page chapter tags in CoastalAdventureTest, PublishedRegionalGameplayTest, and two RegionalPreviewGameplayTest cases.
