@@ -154,28 +154,34 @@ internal fun ExplorerDeskHome(
                     }
                     Text("✦", color = Gold, fontSize = 27.sp)
                 }
-                Button(
-                    onClick = onAdventure,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .testTag("openAdventure"),
-                    colors = ButtonDefaults.buttonColors(containerColor = Forest),
-                    shape = JournalActionShape
-                ) {
-                    Text(when {
-                        worldComplete -> "Revisit Adventure"
-                        completedChapters > 0 || nextChapter?.status == CampaignChapterStatus.IN_PROGRESS -> if (onContinue != null) "View Adventure chapters" else "Continue your journey"
-                        else -> "Explore Adventure"
-                    },
-                        fontWeight = FontWeight.Bold)
+                val canResume = onContinue != null && !worldComplete && nextChapter != null &&
+                    (completedChapters > 0 || nextChapter.status == CampaignChapterStatus.IN_PROGRESS)
+                if (canResume) {
+                    Button(onClick = { onContinue?.invoke() },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .testTag("resumeAdventure"), shape = JournalActionShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = Forest)) {
+                        Text("Resume " + (nextName ?: "chapter"))
+                    }
+                    OutlinedButton(onClick = onAdventure,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .testTag("openAdventure"), shape = JournalActionShape) {
+                        Text(if (onAtlas == null) "Explorer’s Atlas" else "View Adventure chapters",
+                            color = Forest, fontWeight = FontWeight.Bold)
+                    }
+                } else {
+                    Button(onClick = onAdventure,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .testTag("openAdventure"),
+                        colors = ButtonDefaults.buttonColors(containerColor = Forest),
+                        shape = JournalActionShape) {
+                        Text(when {
+                            onAtlas == null -> "Explorer’s Atlas"
+                            worldComplete -> "Revisit Adventure"
+                            else -> "Explore Adventure"
+                        }, fontWeight = FontWeight.Bold)
+                    }
                 }
-            }
-        }
-        if (onContinue != null && !worldComplete && nextChapter != null &&
-            (completedChapters > 0 || nextChapter.status == CampaignChapterStatus.IN_PROGRESS)) {
-            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .testTag("resumeAdventure"), shape = JournalActionShape,
-                colors = ButtonDefaults.buttonColors(containerColor = Forest)) {
-                Text("Resume " + (nextName ?: "chapter"))
             }
         }
         // Bounded illustrated choices rather than a full-width feed of cards.
