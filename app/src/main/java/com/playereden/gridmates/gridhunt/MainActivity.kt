@@ -159,7 +159,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun GridHuntScreen(music: GridHuntMusic) {
+internal fun GridHuntScreen(music: GridHuntMusic, allowQaRoutes: Boolean = true) {
     val context = LocalContext.current
     val prefs = remember(context) {
         context.getSharedPreferences("gridhunt_visual_lab_v1", Context.MODE_PRIVATE)
@@ -181,7 +181,7 @@ private fun GridHuntScreen(music: GridHuntMusic) {
     var atlasOrigin by rememberSaveable { mutableStateOf("home") }
     var settingsOrigin by rememberSaveable { mutableStateOf("home") }
     var generatedMode by rememberSaveable { mutableStateOf("grid") }
-    val expandedPlaytestEnabled = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && context.packageName == "com.playereden.gridmates.gridhunt.qa"
+    val expandedPlaytestEnabled = allowQaRoutes && (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && context.packageName == "com.playereden.gridmates.gridhunt.qa"
     val goBack = {
         screen = when (screen) {
             "music" -> "settings"
