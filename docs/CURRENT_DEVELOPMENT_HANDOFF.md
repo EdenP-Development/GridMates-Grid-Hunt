@@ -4,6 +4,10 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # GridMates: Grid Hunt — current development handoff
 
+## CURRENT — GH-V57-A public routing implementation boundary (2026-12-10)
+- Dedicated marker interaction UI and JVM/APK jobs passed at 0ebc6e5, run 48629409178. Targeted retry of failed upgrade job accepted and active; preserve its execution. No claim of cumulative acceptance until retry completes.
+- MainActivity and RegionalPreviewGameplay reviewed: public Adventure and Academy should route to published Atlas, with an explicit Atlas origin; public direct Resume should return to published navigation rather than classic selector; QA retains classic chooser and separate Atlas access. Existing canonical chapter identities and cue callbacks match. Public Home should hide redundant top Atlas button and label Adventure selection clearly. Implement as bounded source change after active retry, then test actual public routing separately from QA-only chooser. No source change yet.
+ 
 ## CURRENT — GH-V56-K illustrated route acceptance and Home consolidation (2026-12-10)
 - Regional chapter panels accepted at 6e6148c032e49f44aa2b4e05006dcf7df66b0c1e, run 48404561298 all three jobs passed (QA813 artifact 16334837315).
 - Illustrated regional route accepted by cumulative QA at 6e91035659752ea5ecc83e41cec66aad19e14ab4, run 48461391829 all three jobs passed. Artifacts: gridhunt-android-ui-test-results 16363175726; gridhunt-visionlab-814 16362170449; gridhunt-save-upgrade-evidence 16362126705. Physical visual acceptance remains open.
