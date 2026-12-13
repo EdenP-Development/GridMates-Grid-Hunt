@@ -275,7 +275,7 @@ class VisualCaptureTest {
         compose.onNodeWithTag("mixedCheck").performClick()
         compose.onNodeWithTag("mixedCodeInput").performTextInput("2538")
         compose.onNodeWithTag("mixedCheck").performClick()
-        compose.onNodeWithTag("mixedOption_old-waystone").performClick()
+        compose.onNodeWithTag("mixedOption_old-waystone").performScrollTo().performClick()
         compose.onNodeWithTag("mixedCheck").performClick()
         compose.onNodeWithTag("puzzleFinishCard").assertExists()
         capture("15_mixed_expedition_finish.png")
