@@ -72,7 +72,7 @@ class MixedAudioCueTest {
                     ExpeditionVerb.READ_MARKER, ExpeditionVerb.LOCATE_LANDMARK ->
                         compose.onNodeWithTag("mixedCodeInput").performTextReplacement(objective.expectedCell.reference)
                     ExpeditionVerb.IDENTIFY_LANDMARK ->
-                        compose.onNodeWithTag("mixedOption_" + objective.landmarkId).performClick()
+                        compose.onNodeWithTag("mixedOption_" + objective.landmarkId).performScrollTo().performClick()
                 }
                 assertTrue(drain().all { it == HuntCue.SELECT })
                 compose.onNodeWithTag("mixedCheck").performClick()
