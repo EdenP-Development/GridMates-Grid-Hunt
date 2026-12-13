@@ -579,6 +579,12 @@ private fun MixedExpeditionPrompt(
             Text(objective.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Text(objective.prompt, color = Ink, fontSize = 12.sp,
                 modifier = Modifier.testTag("mixedPrompt"))
+            Text(when (objective.verb) {
+                ExpeditionVerb.FIND_SQUARE -> "Select a square · right, then up"
+                ExpeditionVerb.READ_MARKER -> "Enter the marked square’s 4-digit code"
+                ExpeditionVerb.LOCATE_LANDMARK -> "Enter the landmark’s 4-digit code"
+                ExpeditionVerb.IDENTIFY_LANDMARK -> "Choose the matching landmark"
+            }, color = Muted, fontSize = 11.sp, modifier = Modifier.testTag("mixedActionHelp"))
         }
     }
 }
@@ -613,12 +619,6 @@ private fun MixedExpeditionControls(
             enteredCode.length == 4
         ExpeditionVerb.IDENTIFY_LANDMARK -> chosenLandmark != null
     }
-    Text(when (active.verb) {
-        ExpeditionVerb.FIND_SQUARE -> "Read right, then up. Select the matching square."
-        ExpeditionVerb.READ_MARKER -> "Find the marked spot. Enter its square’s four-digit code."
-        ExpeditionVerb.LOCATE_LANDMARK -> "Find the pictured landmark. Enter its square’s four-digit code."
-        ExpeditionVerb.IDENTIFY_LANDMARK -> "Find the clue’s square. Choose the matching landmark."
-    }, color = Muted, fontSize = 12.sp, modifier = Modifier.testTag("mixedActionHelp"))
     when (active.verb) {
         ExpeditionVerb.FIND_SQUARE -> {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp),
