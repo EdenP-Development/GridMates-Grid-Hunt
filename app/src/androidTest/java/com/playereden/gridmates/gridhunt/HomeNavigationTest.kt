@@ -599,10 +599,10 @@ class HomeNavigationTest {
         compose.onNodeWithText("3 of 4 pages found").assertExists()
 
         // Stage 4 asks WHAT lives at 2941. Code entry is no longer valid.
-        compose.onNodeWithTag("mixedOption_mushroom-nook").performClick()
+        compose.onNodeWithTag("mixedOption_mushroom-nook").performScrollTo().performClick()
         compose.onNodeWithTag("mixedCheck").performClick()
         compose.onNodeWithText("3 of 4 pages found").assertExists()
-        compose.onNodeWithTag("mixedOption_old-waystone").performClick()
+        compose.onNodeWithTag("mixedOption_old-waystone").performScrollTo().performClick()
         compose.onNodeWithTag("mixedCheck").performClick()
         compose.onNodeWithText("4 of 4 pages found").assertExists()
         compose.onNodeWithTag("puzzleFinishCard").assertExists()
@@ -640,7 +640,7 @@ class HomeNavigationTest {
         compose.onNodeWithTag("mixedCodeInput").performTextInput("2840")
         compose.onNodeWithTag("mixedCheck").performClick()
         compose.onNodeWithText("2 of 4 clues solved").assertExists()
-        compose.onNodeWithTag("mixedOption_acorn-nook").performClick()
+        compose.onNodeWithTag("mixedOption_acorn-nook").performScrollTo().performClick()
         compose.onNodeWithTag("mixedCheck").performClick()
         compose.onNodeWithText("3 of 4 clues solved").assertExists()
         compose.onNodeWithTag("mixedCodeInput").performTextInput("2941")
@@ -675,10 +675,10 @@ class HomeNavigationTest {
             compose.onNodeWithText("0 of 4 clues solved").assertExists()
             val earlier = listOf(first, second).map { it.all.toMap() }
 
-            compose.onNodeWithTag("mixedOption_acorn-nook").performClick()
+            compose.onNodeWithTag("mixedOption_acorn-nook").performScrollTo().performClick()
             compose.onNodeWithTag("mixedCheck").performClick()
             compose.onNodeWithText("0 of 4 clues solved").assertExists()
-            compose.onNodeWithTag("mixedOption_old-waystone").performClick()
+            compose.onNodeWithTag("mixedOption_old-waystone").performScrollTo().performClick()
             compose.onNodeWithTag("mixedCheck").performClick()
             compose.onNodeWithText("1 of 4 clues solved").assertExists()
             compose.onNodeWithTag("mixedCodeInput").performTextReplacement("2440")
