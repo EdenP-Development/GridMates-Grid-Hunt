@@ -50,7 +50,7 @@ class ExpandedSupplySurveyPreviewTest {
                     ExpeditionVerb.READ_MARKER, ExpeditionVerb.LOCATE_LANDMARK ->
                         compose.onNodeWithTag("mixedCodeInput").performTextReplacement(objective.expectedCell.reference)
                     ExpeditionVerb.IDENTIFY_LANDMARK ->
-                        compose.onNodeWithTag("mixedOption_" + objective.landmarkId).performClick()
+                        compose.onNodeWithTag("mixedOption_" + objective.landmarkId).performScrollTo().performClick()
                 }
                 compose.onNodeWithTag("mixedCheck").performClick()
                 progress(i + 1)
