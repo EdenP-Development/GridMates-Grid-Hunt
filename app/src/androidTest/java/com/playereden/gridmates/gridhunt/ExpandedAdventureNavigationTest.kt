@@ -138,7 +138,7 @@ class ExpandedAdventureNavigationTest {
                 ExpeditionVerb.READ_MARKER, ExpeditionVerb.LOCATE_LANDMARK ->
                     compose.onNodeWithTag("mixedCodeInput").performTextReplacement(objective.expectedCell.reference)
                 ExpeditionVerb.IDENTIFY_LANDMARK ->
-                    compose.onNodeWithTag("mixedOption_" + objective.landmarkId).performClick()
+                    compose.onNodeWithTag("mixedOption_" + objective.landmarkId).performScrollTo().performClick()
             }
             compose.onNodeWithTag("mixedCheck").performClick()
             compose.waitUntil(10000) { prefs.getInt("step", -1) == 1 }
