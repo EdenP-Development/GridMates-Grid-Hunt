@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -639,7 +641,7 @@ private fun MixedExpeditionControls(
                 }
                 OutlinedButton(
                     onClick = { onSelected(null) },
-                    modifier = Modifier.weight(0.8f).heightIn(min = 46.dp),
+                    modifier = Modifier.weight(0.8f).heightIn(min = 48.dp),
                     contentPadding = PaddingValues(0.dp)
                 ) { Text("Clear", fontSize = 10.sp, color = Forest) }
             }
@@ -669,35 +671,35 @@ private fun MixedExpeditionControls(
             }
         }
         ExpeditionVerb.IDENTIFY_LANDMARK -> {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                active.map.landmarks.chunked(2).forEach { pair ->
-                    Row(Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        pair.forEach { landmark ->
-                            OutlinedButton(
-                                onClick = { onChoose(landmark.id) },
-                                shape = JournalActionShape,
-                                modifier = Modifier.weight(1f).heightIn(min = 65.dp)
-                                    .testTag("mixedOption_${landmark.id}"),
-                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 3.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = if (chosenLandmark == landmark.id)
-                                        Color(0xFFF8DCA0) else Color(0xFFFFFBF2)
-                                )
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    if (active.map == ExplorationMaps.woodland) WoodlandLandmarkSwatch(landmark.id,mapLook,symbolSize=36.dp)
-                                    else CoastalLandmarkSwatch(landmark,mapLook,36.dp)
-                                    Text(landmark.name, fontSize = 10.sp, color = Ink,
-                                        maxLines = 2,
-                                        modifier = Modifier.weight(1f))
-                                }
-                            }
+            // Keep all answers reachable without taking vertical space from the map.
+            // The bounded strip scrolls horizontally, not the gameplay screen.
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                .testTag("mixedLandmarkChoices"),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                active.map.landmarks.forEach { landmark ->
+                    OutlinedButton(
+                        onClick = { onChoose(landmark.id) },
+                        shape = JournalActionShape,
+                        modifier = Modifier.width(132.dp).heightIn(min = 56.dp)
+                            .testTag("mixedOption_${landmark.id}")
+                            .semantics { selected = chosenLandmark == landmark.id },
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (chosenLandmark == landmark.id)
+                                Color(0xFFF8DCA0) else Color(0xFFFFFBF2)
+                        )
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (active.map == ExplorationMaps.woodland) WoodlandLandmarkSwatch(landmark.id,mapLook,symbolSize=32.dp)
+                            else CoastalLandmarkSwatch(landmark,mapLook,32.dp)
+                            Text(landmark.name, fontSize = 11.sp, color = Ink,
+                                modifier = Modifier.weight(1f))
                         }
                     }
                 }
             }
+            Text("Swipe to see more landmarks", color = Muted, fontSize = 11.sp)
         }
     }
     Text(if (discoveryEarned) "✓ $feedback" else feedback,
