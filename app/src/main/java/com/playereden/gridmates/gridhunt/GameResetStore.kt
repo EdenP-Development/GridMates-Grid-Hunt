@@ -21,7 +21,7 @@ internal object GameResetStore {
         WoodlandFieldSurveyCandidate.run.saveName, WoodlandSupplySurveyCandidate.run.saveName,
         WoodlandReturnSurveyCandidate.run.saveName, CoastalBeaconSurveyCandidate.run.saveName,
         CoastalTideSurveyCandidate.run.saveName, CoastalLightSurveyCandidate.run.saveName,
-        fullFieldNotesRun.saveName, GrandExpedition.saveName, "gridhunt_search_prototype_r1",
+        fullFieldNotesRun.saveName, GrandExpedition.saveName, UnifiedAdventureStore.namespace, "gridhunt_search_prototype_r1",
         "gridhunt_campaign_earned_v1", "gridhunt_campaign_earned_preview_v1",
         "gridhunt_world_selection_v1", "gridhunt_world_selection_preview_v1"
     ) + (1..3).map { CoastalExpeditionPreview.chapter(it).saveName }
