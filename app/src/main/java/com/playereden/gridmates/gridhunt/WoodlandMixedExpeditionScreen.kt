@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import kotlin.math.roundToInt
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.liveRegion
@@ -443,15 +445,26 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         } else null
         if (wide) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HuntMapPanel(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    bounds = bounds, camera = camera,
-                    selectedCell = selected, completed = mission.solvedCells(step),
-                    viewport = viewport, onViewport = onViewport, onCamera = ::setCamera,
-                    onSelect = onMapSelect, markerPoint = marker,
-                    enableSelect = active?.verb == ExpeditionVerb.FIND_SQUARE,
-                    mapLook = mapLook, onLook = onLook, scene = scene, map = map
-                )
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    HuntMapPanel(
+                        modifier = Modifier.fillMaxSize(),
+                        bounds = bounds, camera = camera,
+                        selectedCell = selected, completed = mission.solvedCells(step),
+                        viewport = viewport, onViewport = onViewport, onCamera = ::setCamera,
+                        onSelect = onMapSelect, markerPoint = marker,
+                        enableSelect = active?.verb == ExpeditionVerb.FIND_SQUARE,
+                        mapLook = mapLook, onLook = onLook, scene = scene, map = map
+                    )
+                    Surface(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        shape = RoundedCornerShape(8.dp), color = Color(0xFFFFFBF1)
+                    ) {
+                        Text(if (zoom <= 1.001) "Overview" else "${(zoom * 100).roundToInt()}%",
+                            color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                .testTag("mixedMapZoom"))
+                    }
+                }
                 Column(
                     Modifier.width(sideWidth).fillMaxHeight()
                         .journalScroll(),
@@ -480,15 +493,26 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                     onGuide = { showGuide = true }, onJournal = { showJournal = true })
                 if (missionPlan != null) MissionPilotHeader(missionPlan, step) { showMissionBriefing = true }
                 if (active != null) MixedExpeditionPrompt(active, clueChapter, step + 1, mission.size)
-                HuntMapPanel(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    bounds = bounds, camera = camera,
-                    selectedCell = selected, completed = mission.solvedCells(step),
-                    viewport = viewport, onViewport = onViewport, onCamera = ::setCamera,
-                    onSelect = onMapSelect, markerPoint = marker,
-                    enableSelect = active?.verb == ExpeditionVerb.FIND_SQUARE,
-                    mapLook = mapLook, onLook = onLook, scene = scene, map = map
-                )
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    HuntMapPanel(
+                        modifier = Modifier.fillMaxSize(),
+                        bounds = bounds, camera = camera,
+                        selectedCell = selected, completed = mission.solvedCells(step),
+                        viewport = viewport, onViewport = onViewport, onCamera = ::setCamera,
+                        onSelect = onMapSelect, markerPoint = marker,
+                        enableSelect = active?.verb == ExpeditionVerb.FIND_SQUARE,
+                        mapLook = mapLook, onLook = onLook, scene = scene, map = map
+                    )
+                    Surface(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        shape = RoundedCornerShape(8.dp), color = Color(0xFFFFFBF1)
+                    ) {
+                        Text(if (zoom <= 1.001) "Overview" else "${(zoom * 100).roundToInt()}%",
+                            color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                .testTag("mixedMapZoom"))
+                    }
+                }
                 if (finished) MixedExpeditionFinish(chapterNumber, mission.size, onHome, replay, woodland = woodland, chapterName = mission.chapter.name,
                         onJournal = { showJournal = true }, onNextChapter = onNextChapter)
                 else if (active != null) {
