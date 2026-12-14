@@ -391,6 +391,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         missionNotice = null
         showMissionBriefing = false
         discoveryEarned = false
+        retryFeedback = false
         selectedCell = null
         enteredCode = ""
         chosenLandmark = null
