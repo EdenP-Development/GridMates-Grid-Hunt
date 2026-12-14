@@ -80,10 +80,32 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
                 val point = p(cell.westMeters + 500.0, cell.southMeters + 500.0)
                 if (point.x !in -cellSize..(size.width + cellSize) ||
                     point.y !in -cellSize..(size.height + cellSize)) continue
+                // Decorative groves use a stable cell seed, never the objective.
+                val seed = cell.eastIndex * 37 + cell.northIndex * 19
+                drawOval(Color(0x18728A58), point - Offset(cellSize * .37f, cellSize * .22f),
+                    Size(cellSize * .74f, cellSize * .44f))
                 for (i in 0..2) {
-                    val c = point + Offset((i - 1) * cellSize * .19f, (i % 2) * cellSize * .13f)
-                    drawCircle(Color(0x557B9967), cellSize * .13f, c)
-                    drawCircle(Color(0x44729357), cellSize * .085f, c - Offset(cellSize * .025f, cellSize * .04f))
+                    val c = point + Offset((i - 1) * cellSize * .21f,
+                        (((seed + i * 7) % 5) - 2) * cellSize * .055f)
+                    val r = cellSize * (.105f + ((seed + i * 3) % 4) * .012f)
+                    drawOval(Color(0x224A6644), c + Offset(-r, r * .38f), Size(r * 2.2f, r * .95f))
+                    if ((seed + i) % 3 == 0) {
+                        // Quiet tapered evergreen silhouette, distinct from named landmark art.
+                        val tree = Path().apply {
+                            moveTo(c.x, c.y - r * 1.55f)
+                            lineTo(c.x - r * .72f, c.y - r * .12f)
+                            lineTo(c.x - r * .4f, c.y - r * .12f)
+                            lineTo(c.x - r, c.y + r * .66f)
+                            lineTo(c.x + r, c.y + r * .66f)
+                            lineTo(c.x + r * .4f, c.y - r * .12f)
+                            lineTo(c.x + r * .72f, c.y - r * .12f)
+                            close()
+                        }
+                        drawPath(tree, Color(0x66728F62))
+                    } else {
+                        drawOval(Color(0x6686A370), c - Offset(r, r * .9f), Size(r * 2f, r * 1.8f))
+                        drawOval(Color(0x559EAF7A), c - Offset(r * .72f, r * .75f), Size(r * 1.2f, r))
+                    }
                 }
             }
             // Water and trails are below every canonical landmark and grid overlay.
@@ -100,12 +122,15 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
                     cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
             for (stream in listOf(terrain.stream, SearchTerrainPrototype.westernStream)) {
-                route(stream, Color(0xFF8DAE91), cellSize * .28f)
-                route(stream, Color(0xFF79A7AE), cellSize * .16f)
+                route(stream, Color(0x4483A783), cellSize * .32f)
+                route(stream, Color(0xFF9BB5A2), cellSize * .22f)
+                route(stream, Color(0xFF79A7AE), cellSize * .15f)
+                route(stream, Color(0x669BC4C7), cellSize * .065f)
             }
             for (trail in terrain.trails) {
-                route(trail, Color(0xFFB69B70), cellSize * .115f)
-                route(trail, Color(0xFFD5BB91), cellSize * .07f)
+                route(trail, Color(0x338E7953), cellSize * .15f)
+                route(trail, Color(0xFFB69B70), cellSize * .105f)
+                route(trail, Color(0xFFDDC49B), cellSize * .065f)
             }
             val radius = (cellSize * .32f).coerceIn(4f, 28f)
             for (landmark in map.landmarks) {
