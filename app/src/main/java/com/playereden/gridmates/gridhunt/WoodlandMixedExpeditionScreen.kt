@@ -268,11 +268,11 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     }
 
     val bounds = map.bounds
-    var viewport by remember { mutableStateOf(IntSize.Zero) }
-    var camera by remember { mutableStateOf<MapCamera?>(null) }
-    var centerE by rememberSaveable { mutableStateOf(bounds.center.easting) }
-    var centerN by rememberSaveable { mutableStateOf(bounds.center.northing) }
-    var zoom by rememberSaveable { mutableStateOf(1.0) }
+    var viewport by remember(mission.chapter.id) { mutableStateOf(IntSize.Zero) }
+    var camera by remember(mission.chapter.id) { mutableStateOf<MapCamera?>(null) }
+    var centerE by rememberSaveable(mission.chapter.id) { mutableStateOf(bounds.center.easting) }
+    var centerN by rememberSaveable(mission.chapter.id) { mutableStateOf(bounds.center.northing) }
+    var zoom by rememberSaveable(mission.chapter.id) { mutableStateOf(1.0) }
 
     fun setCamera(next: MapCamera) {
         camera = next
@@ -303,12 +303,14 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
             viewport = size
             if (size.width > 80 && size.height > 80) {
                 val fitted = MapCamera.fit(bounds, size.width.toDouble(), size.height.toDouble())
-                camera = MapCamera(WorldPoint(centerE, centerN), fitted.pixelsPerMeter * zoom)
+                // Store the constrained camera as well as rendering it. A resize
+                // must not retain an obsolete center for the next recreation.
+                setCamera(MapCamera(WorldPoint(centerE, centerN), fitted.pixelsPerMeter * zoom)
                     .transform(
                         bounds, size.width.toDouble(), size.height.toDouble(),
                         PixelPoint(size.width / 2.0, size.height / 2.0),
                         PixelPoint(0.0, 0.0), 1.0
-                    )
+                    ))
             }
         }
     }
