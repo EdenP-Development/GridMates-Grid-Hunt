@@ -47,7 +47,7 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit, hapticsEnabled: Boole
     val context = LocalContext.current
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     val returnToSelector = { selected = -1 }
-    BackHandler(enabled = selected in expandedRuns.indices || selected == expandedRuns.size || selected == expandedRuns.size + 1 || selected == expandedRuns.size + 2) { returnToSelector() }
+    BackHandler(enabled = selected in expandedRuns.indices || selected == expandedRuns.size || selected == expandedRuns.size + 1 || selected == expandedRuns.size + 2 || selected == expandedRuns.size + 3) { returnToSelector() }
     when (selected) {
         0 -> ExpandedFieldSurveyPreview(returnToSelector)
         1 -> ExpandedSupplySurveyPreview(returnToSelector)
@@ -58,6 +58,7 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit, hapticsEnabled: Boole
         expandedRuns.size -> FullFieldNotesPreview(returnToSelector)
         expandedRuns.size + 1 -> SearchPrototypePlaytest(returnToSelector)
         expandedRuns.size + 2 -> GrandExpeditionPreview(returnToSelector, hapticsEnabled, onCue)
+        expandedRuns.size + 3 -> UnifiedAdventureScreen(returnToSelector, hapticsEnabled, onCue)
         else -> Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -66,6 +67,10 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit, hapticsEnabled: Boole
                 TextButton(onClick = onExit, modifier = Modifier.testTag("expandedBack")) { Text("Back") }
             }
             Text("Development playtest · Independent progress", color = Muted)
+            Button(onClick = { selected = expandedRuns.size + 3 },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("unifiedAdventure")) {
+                Text("Unified Adventure · 24 missions")
+            }
             val grandRun = GrandExpedition.run
             val grandRaw = context.getSharedPreferences(grandRun.saveName, Context.MODE_PRIVATE).all["step"]
             val grandStep = (grandRaw as? Int)?.takeIf { it in 0..grandRun.size } ?: 0

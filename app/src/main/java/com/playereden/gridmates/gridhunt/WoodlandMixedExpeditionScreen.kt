@@ -88,6 +88,7 @@ import com.playereden.gridhunt.core.WoodlandReturnExpedition
 import com.playereden.gridhunt.core.ExpeditionPlaythrough
 import com.playereden.gridhunt.core.ExpeditionMissionPlan
 import com.playereden.gridhunt.core.GrandExpedition
+import com.playereden.gridhunt.core.UnifiedAdventureCandidate
 import com.playereden.gridhunt.core.GridCell
 import com.playereden.gridhunt.core.WoodlandFieldMissionPilot
 import com.playereden.gridhunt.core.WoodlandFieldMissionComplete
@@ -204,8 +205,21 @@ internal fun GrandExpeditionPreview(onExit: () -> Unit, hapticsEnabled: Boolean 
 }
 
 @Composable
+internal fun UnifiedMissionPreview(entry: UnifiedAdventureCandidate.Entry, progress: UnifiedAdventureStore.Progress,
+    onExit: () -> Unit, onSubmit: (UnifiedAdventureStore.Progress, String) -> UnifiedAdventureStore.Progress?,
+    hapticsEnabled: Boolean, onCue: (HuntCue) -> Unit) {
+    val run = remember(entry.id) { ExpeditionPlaythrough(entry.source.copy(
+        name = entry.mission.title, story = entry.mission.briefing, objectives = entry.objectives),
+        UnifiedAdventureStore.namespace) }
+    MapExpeditionContent(run, 1, onExit, MapLook.FIELD_GUIDE, {}, hapticsEnabled, null, onCue,
+        unifiedProgress = progress, unifiedSubmit = onSubmit)
+}
+
+@Composable
 private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: Int, onHome: () -> Unit,
-    mapLook: MapLook, onLook: (MapLook) -> Unit, hapticsEnabled: Boolean, onNextChapter: (() -> Unit)?, onCue: (HuntCue) -> Unit = {}) {
+    mapLook: MapLook, onLook: (MapLook) -> Unit, hapticsEnabled: Boolean, onNextChapter: (() -> Unit)?, onCue: (HuntCue) -> Unit = {},
+    unifiedProgress: UnifiedAdventureStore.Progress? = null,
+    unifiedSubmit: ((UnifiedAdventureStore.Progress, String) -> UnifiedAdventureStore.Progress?)? = null) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val map = mission.chapter.map
@@ -213,7 +227,9 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     val chapterTwo = chapterNumber == 2
     val chapterThree = chapterNumber == 3
     val grand = mission === GrandExpedition.run
-    val expandedPreview = grand || mission === fullFieldNotesRun || mission === WoodlandFieldSurveyCandidate.run ||
+    val searchMap = isExpandedSearchMap(map)
+    val unified = unifiedProgress != null
+    val expandedPreview = unified || grand || mission === fullFieldNotesRun || mission === WoodlandFieldSurveyCandidate.run ||
         mission === WoodlandSupplySurveyCandidate.run ||
         mission === WoodlandReturnSurveyCandidate.run ||
         mission === CoastalBeaconSurveyCandidate.run ||
@@ -221,7 +237,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         mission === CoastalLightSurveyCandidate.run
     val clueChapter = !woodland || chapterTwo || chapterThree || expandedPreview
     val scene = when {
-        grand -> remember(map) { searchPrototypeScene(map) }
+        searchMap -> remember(map) { searchPrototypeScene(map) }
         woodland -> publishedMapScene(map,mapLook)
         else -> coastalTerrainDraftScene(map,mapLook)
     }
@@ -229,7 +245,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         context.getSharedPreferences(mission.saveName, Context.MODE_PRIVATE)
     }
     var step by androidx.compose.runtime.saveable.rememberSaveable(mission.chapter.id) {
-        mutableStateOf(mission.restoreStep(prefs.savedInt("step", 0)))
+        mutableStateOf(unifiedProgress?.step ?: mission.restoreStep(prefs.savedInt("step", 0)))
     }
     var selectedCell by rememberSaveable(mission.chapter.id) {
         mutableStateOf(prefs.savedString("selected_cell", null)?.takeIf {
@@ -276,7 +292,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     var showMissionBriefing by rememberSaveable(mission.chapter.id) { mutableStateOf(false) }
     val activeMission = missionPlan?.activeMission(step)
     LaunchedEffect(mission.chapter.id, step, selectedCell, enteredCode, chosenLandmark) {
-        prefs.edit()
+        if (!unified) prefs.edit()
             .putInt("step", step)
             .putString("selected_cell", selectedCell)
             .putString("entered_code", enteredCode)
@@ -335,7 +351,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         val base = selectedCell?.let {
             runCatching { GridReference.parse(it) }.getOrNull()
         }
-        val next = if (grand) {
+        val next = if (searchMap) {
             val minE = map.cells.minOf { it.eastIndex }
             val maxE = map.cells.maxOf { it.eastIndex }
             val minN = map.cells.minOf { it.northIndex }
@@ -347,7 +363,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         if (selectedCell != next) onCue(HuntCue.SELECT)
         selectedCell = next
     }
-    val check: () -> Unit = {
+    val check: () -> Unit = checkAction@{
         val current = active
         if (current != null) {
             val next = when (current.verb) {
@@ -358,10 +374,22 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                     mission.acceptLandmark(step, chosenLandmark)
             }
             if (next > step) {
+                if (unified) {
+                    val answer = when (current.verb) {
+                        ExpeditionVerb.FIND_SQUARE -> selectedCell
+                        ExpeditionVerb.IDENTIFY_LANDMARK -> chosenLandmark
+                        else -> enteredCode
+                    }
+                    if (answer == null || unifiedSubmit?.invoke(requireNotNull(unifiedProgress), answer) == null) {
+                        retryFeedback = true
+                        feedback = "Progress could not be saved. Please try again."
+                        return@checkAction
+                    }
+                }
                 if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 // Persist the earned objective before navigating away or
                 // recomposing. A sudden Home tap cannot lose the unlock.
-                prefs.edit().putInt("step", next)
+                if (!unified) prefs.edit().putInt("step", next)
                     .remove("selected_cell").remove("entered_code")
                     .remove("chosen_landmark").apply()
                 if (missionPlan != null && missionPlan.completedMissions(next) > missionPlan.completedMissions(step)) {
@@ -557,7 +585,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         ExpeditionJournalDialog(mission, step, chapterNumber) { showJournal = false }
     }
     if (showGuide) {
-        if (grand) AlertDialog(onDismissRequest = { showGuide = false },
+        if (searchMap) AlertDialog(onDismissRequest = { showGuide = false },
             title = { Text("Outer Woodland map guide") },
             text = { Text("North is up. Read right, then up. Pinch or use the zoom tools to inspect features, drag to pan, and use See all for the overview. Match the illustrated landmarks or select the requested square.") },
             confirmButton = { TextButton(onClick = { showGuide = false }) { Text("Done") } })
