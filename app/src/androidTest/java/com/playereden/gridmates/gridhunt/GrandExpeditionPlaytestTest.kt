@@ -63,9 +63,10 @@ class GrandExpeditionPlaytestTest {
         val before = protected.map { it.all.toMap() }
         val original = prefs.all.toMap()
         val visible = mutableStateOf(true)
+        val cues = mutableListOf<HuntCue>()
         try {
             check(prefs.edit().clear().commit())
-            compose.setContent { if (visible.value) GrandExpeditionPreview { visible.value = false } }
+            compose.setContent { if (visible.value) GrandExpeditionPreview(onExit = { visible.value = false }, onCue = { cues.add(it) }) }
             val plan = GrandExpedition.plan
             fun progress(n: Int) {
                 compose.waitUntil(10000) { prefs.getInt("step", -1) == n }
@@ -101,11 +102,16 @@ class GrandExpeditionPlaytestTest {
                     compose.onNodeWithTag("mixedCodeInput").performTextReplacement("9999")
                     compose.onNodeWithTag("mixedCheck").performClick()
                     progress(i)
+                    compose.runOnIdle { assertEquals(i, cues.count { it == HuntCue.DISCOVERY || it == HuntCue.COMPLETE }) }
                     compose.onNodeWithText("Try again ·", substring = true).assertExists()
                     compose.onNodeWithTag("mixedCodeInput").performTextReplacement(objective.expectedCell.reference)
                 }
                 compose.onNodeWithTag("mixedCheck").performClick()
                 progress(i + 1)
+                compose.runOnIdle {
+                    assertEquals(minOf(i + 1, 15), cues.count { it == HuntCue.DISCOVERY })
+                    assertEquals(if (i == 15) 1 else 0, cues.count { it == HuntCue.COMPLETE })
+                }
                 if (plan.completedMissions(i + 1) > plan.completedMissions(i)) {
                     val completed = requireNotNull(plan.activeMission(i))
                     compose.onNodeWithTag("missionPilotComplete").assertExists()
@@ -138,6 +144,10 @@ class GrandExpeditionPlaytestTest {
             compose.onNodeWithTag("closeJournal").performClick()
             compose.onNodeWithTag("finishContinue").performClick()
             progress(0)
+            compose.runOnIdle {
+                assertEquals(15, cues.count { it == HuntCue.DISCOVERY })
+                assertEquals(1, cues.count { it == HuntCue.COMPLETE })
+            }
             assertEquals(before, protected.map { it.all.toMap() })
         } finally {
             compose.runOnIdle { visible.value = false }
