@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
@@ -576,6 +577,26 @@ class HomeNavigationTest {
         compose.onNodeWithText("0 of 4 pages found").assertExists()
 
         // Stage 1 needs a MAP square selection, not an object tile.
+        compose.onNodeWithTag("mixedMapZoom").assertTextEquals("Overview")
+        compose.onNodeWithContentDescription("Expedition move west").performClick()
+        val pick = compose.onNodeWithTag("mixedSquarePick").fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsProperties.Text]
+            .joinToString("") { it.text }
+        compose.onNodeWithContentDescription("Zoom in").performClick()
+        compose.onNodeWithTag("mixedMapZoom").assertTextEquals("160%")
+        compose.onNodeWithTag("mixedSquarePick").assertTextEquals(pick)
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("mixedMapZoom").assertTextEquals("160%")
+        compose.onNodeWithTag("mixedSquarePick").assertTextEquals(pick)
+        compose.onNodeWithContentDescription("Zoom out").performClick()
+        compose.onNodeWithTag("mixedMapZoom").assertTextEquals("Overview")
+        compose.onNodeWithContentDescription("Zoom in").performClick()
+        compose.onNodeWithContentDescription("See all").performClick()
+        compose.onNodeWithTag("mixedMapZoom").assertTextEquals("Overview")
+        compose.onNodeWithTag("mixedSquarePick").assertTextEquals(pick)
+        compose.onNodeWithContentDescription("Expedition move east").performClick()
+        // Return to the default selection before the established solution helper.
+        compose.onNodeWithText("Clear", useUnmergedTree = false).performClick()
         playFirstMixedSquare()
         compose.onNodeWithText("1 of 4 pages found").assertExists()
 
