@@ -18,14 +18,13 @@ internal object GameResetStore {
         SearchExpeditionPrototype.survey.chapter.map, GrandExpedition.map).distinct()
     private val adventure get() = setOf(
         WoodlandExpedition.saveName, WoodlandSupplyExpedition.saveName, WoodlandReturnExpedition.saveName,
-        CoastalBeaconExpedition.saveName, CoastalTideExpedition.saveName, CoastalLightExpedition.saveName,
         WoodlandFieldSurveyCandidate.run.saveName, WoodlandSupplySurveyCandidate.run.saveName,
         WoodlandReturnSurveyCandidate.run.saveName, CoastalBeaconSurveyCandidate.run.saveName,
         CoastalTideSurveyCandidate.run.saveName, CoastalLightSurveyCandidate.run.saveName,
         fullFieldNotesRun.saveName, GrandExpedition.saveName, "gridhunt_search_prototype_r1",
         "gridhunt_campaign_earned_v1", "gridhunt_campaign_earned_preview_v1",
         "gridhunt_world_selection_v1", "gridhunt_world_selection_preview_v1"
-    )
+    ) + (1..3).map { CoastalExpeditionPreview.chapter(it).saveName }
     private val hunts get() = setOf("gridhunt_first_bearings_v1", "gridhunt_reverse_v1",
         "gridhunt_treasure_checklist_v1", WoodlandIdentifyMission.saveName, "gridhunt_custom_v1",
         "gridhunt_first_bearings_whispering-coast-01_r1_v1",
