@@ -79,7 +79,7 @@ class GrandExpeditionTest {
         assertEquals(Pair(10, -5), delta("lookout", "boulder"))
         assertEquals(Pair(1, 1), delta("shelter", "stump"))
         assertEquals(Pair(-3, -11), delta("stump", "flowers"))
-        assertEquals(map.bounds.south, byId.getValue("flowers").expectedCell.southMeters)
+        assertEquals(map.bounds.south, byId.getValue("flowers").expectedCell.southMeters.toDouble(), 0.0)
     }
 
     @Test fun bridgeAndPoolAreAnchoredToAuthoredWatercourse() {
