@@ -580,12 +580,15 @@ class HomeNavigationTest {
         compose.onNodeWithText("1 of 4 pages found").assertExists()
 
         // Stage 2 reads the actual golden dot; wrong guesses do not advance.
+        compose.onNodeWithText("✓", substring = true).assertExists()
         compose.onNodeWithTag("mixedCodeInput").performTextInput("2538")
         compose.onNodeWithTag("mixedCheck").performClick()
         compose.onNodeWithText("1 of 4 pages found").assertExists()
+        compose.onNodeWithText("Try again ·", substring = true).assertExists()
         compose.onNodeWithTag("mixedCodeInput").performTextReplacement("2440")
         compose.onNodeWithTag("mixedCodeInput").performImeAction()
         compose.onNodeWithText("2 of 4 pages found").assertExists()
+        compose.onNodeWithText("Try again ·", substring = true).assertDoesNotExist()
 
         compose.onNodeWithTag("mixedHome").performClick()
         compose.activityRule.scenario.recreate()
