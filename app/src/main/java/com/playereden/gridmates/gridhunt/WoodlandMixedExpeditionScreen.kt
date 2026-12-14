@@ -725,9 +725,20 @@ private fun MixedExpeditionControls(
                     label = { Text("Grid square") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { submitCode() }),
-                    modifier = Modifier.weight(1f).testTag("mixedCodeInput")
+                    modifier = Modifier.weight(1f).testTag("mixedCodeInput"),
+                    trailingIcon = {
+                        if (enteredCode.isNotEmpty()) {
+                            androidx.compose.material3.IconButton(
+                                onClick = { onCode("") },
+                                modifier = Modifier.testTag("mixedClearCode")
+                                    .semantics { contentDescription = "Clear grid reference" }
+                            ) { Text("×", color = Forest, fontSize = 22.sp) }
+                        }
+                    }
                 )
             }
+            Text("Easting first · Northing second · ${enteredCode.length}/4 digits",
+                color = Muted, fontSize = 11.sp, modifier = Modifier.testTag("mixedCodeHelp"))
         }
         ExpeditionVerb.IDENTIFY_LANDMARK -> {
             // Keep all answers reachable without taking vertical space from the map.
