@@ -478,7 +478,8 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                         viewport = viewport, onViewport = onViewport, onCamera = ::setCamera,
                         onSelect = onMapSelect, markerPoint = marker,
                         enableSelect = active?.verb == ExpeditionVerb.FIND_SQUARE,
-                        mapLook = mapLook, onLook = onLook, scene = scene, map = map
+                        mapLook = mapLook, onLook = onLook, scene = scene, map = map,
+                        showCompassOverlay = false
                     )
                 }
                 Column(
@@ -518,7 +519,8 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                         viewport = viewport, onViewport = onViewport, onCamera = ::setCamera,
                         onSelect = onMapSelect, markerPoint = marker,
                         enableSelect = active?.verb == ExpeditionVerb.FIND_SQUARE,
-                        mapLook = mapLook, onLook = onLook, scene = scene, map = map
+                        mapLook = mapLook, onLook = onLook, scene = scene, map = map,
+                        showCompassOverlay = false
                     )
                 }
                 if (finished) MixedExpeditionFinish(chapterNumber, mission.size, onHome, replay, woodland = woodland, chapterName = mission.chapter.name, grand = grand,
@@ -569,7 +571,9 @@ private fun MixedMapZoomStatus(zoom: Double) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("North is up", color = Muted, fontSize = 11.sp)
+        Text("↑ N · North is up", color = Forest, fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { contentDescription = "North is up" }.testTag("mapNorthCompass"))
         Text(if (zoom <= 1.001) "Overview" else "${(zoom * 100).roundToInt()}%",
             color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.testTag("mixedMapZoom"))

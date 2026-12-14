@@ -129,7 +129,8 @@ internal fun HuntMapPanel(
     discoveryMessage: String? = null,
     onLook: ((MapLook) -> Unit)? = null,
     scene: MapScene? = null,
-    map: ExplorationMap = ExplorationMaps.woodland
+    map: ExplorationMap = ExplorationMaps.woodland,
+    showCompassOverlay: Boolean = true
 ) {
     val activeScene = scene ?: publishedMapScene(map, mapLook)
     requireSceneMap(activeScene.map, map, bounds)
@@ -163,7 +164,7 @@ internal fun HuntMapPanel(
         }
         // Compact, fixed north-up cartographic cue. Decorative only: no
         // pointer input, no camera rotation, no new interaction surface.
-        Row(
+        if (showCompassOverlay) Row(
             modifier = Modifier.align(Alignment.TopEnd)
                 .padding(7.dp)
                 .clip(RoundedCornerShape(8.dp))
