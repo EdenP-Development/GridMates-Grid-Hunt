@@ -4,6 +4,13 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # GridMates: Grid Hunt — current development handoff
 
+## CURRENT — GH-V58-I map-first HUD and Grand Expedition boundary
+- Fully accepted HUD baseline fc332a1d77a174a12050d8fdb4fed5bbc1e54d30, run 49161543624 all three jobs passed: bounded horizontal landmark strip, updated 11 test files, consolidated clue instructions.
+- Feedback, replay reset, chapter-scoped camera restoration, zoom indicator and exploration acceptance tests committed through cba920f9358427dee83c40ce58bec56aa7e31298. Run 49209814852 JVM/APK and instrumentation compile passed; UI and signed upgrade still active. Do not treat as accepted yet. Avoid unnecessary cancellation.
+- Grand Expedition: reviewed existing SearchExpeditionPrototype, SearchTerrainPrototype, SearchPrototypePlaytest and CUSTOM_PLAY_AND_GRAND_EXPEDITION. Existing Outer Woodland map 12x12, 20 landmarks, shared terrain, three objectives only. Reuse exact map and artwork. Proposed independent Grand Expedition plan of 16 varied discoveries grouped into four narrative phases, no timer, no public progression. Need actual terrain verification before using relational clues, and use objective/answer validators for each. Search stage UI presently assumes LOCATE_LANDMARK and single mission; generalize to mixed objectives and reusable camera/HUD, not a second competing engine. Existing four search stages and keys must remain intact. New independent save identity, explicit resume/replay, QA-only entry. Physical testing remains open.
+- Next: author and unit-test standalone Grand Expedition plan while preserving current acceptance evidence, then wire mixed-objective UI and QA entry. Audio alignment remains separate; pinned QA797 artifact recovery remains outstanding. No release or Codex.
+
+
 ## CURRENT — GH-V57-F unified navigation accepted; gameplay HUD next (2026-12-13)
 - Latest cumulative QA820 accepted at be8c71cb10f32f1ddaa001834b35cfe18dc8bda8, run 48645474745, all three jobs passed. APK artifact 16455866929 (13075299 bytes), UI evidence 16456323840, save-upgrade evidence 16455759115. Public navigation exercised inside QA host with allowQaRoutes=false; not a separately installed release APK. Physical acceptance outstanding.
 - Public Adventure routes via published Atlas; QA retains classic and experimental chooser. Direct Resume returns to Atlas publicly, retains next chapter transitions, Academy origin restored. Home Resume inside illustrated panel; no duplicate public Atlas button. Changes a327dd0, b2e8750, ebce9ba, 544cc95, be8c71c. Prior marker run 48629409178 targeted upgrade retry passed after SDK download EOF. No save schema changes.
