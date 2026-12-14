@@ -87,6 +87,8 @@ import com.playereden.gridhunt.core.WoodlandSupplyExpedition
 import com.playereden.gridhunt.core.WoodlandReturnExpedition
 import com.playereden.gridhunt.core.ExpeditionPlaythrough
 import com.playereden.gridhunt.core.ExpeditionMissionPlan
+import com.playereden.gridhunt.core.GrandExpedition
+import com.playereden.gridhunt.core.GridCell
 import com.playereden.gridhunt.core.WoodlandFieldMissionPilot
 import com.playereden.gridhunt.core.WoodlandFieldMissionComplete
 import com.playereden.gridhunt.core.WoodlandIdentifyMission
@@ -195,6 +197,13 @@ private fun ExpandedCoastalSurveyPreview(chapterNumber: Int, onExit: () -> Unit)
 }
 
 @Composable
+internal fun GrandExpeditionPreview(onExit: () -> Unit) {
+    key(GrandExpedition.chapter.id, GrandExpedition.chapter.revision) {
+        MapExpeditionContent(GrandExpedition.run, 1, onExit, MapLook.FIELD_GUIDE, {}, false, null)
+    }
+}
+
+@Composable
 private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: Int, onHome: () -> Unit,
     mapLook: MapLook, onLook: (MapLook) -> Unit, hapticsEnabled: Boolean, onNextChapter: (() -> Unit)?, onCue: (HuntCue) -> Unit = {}) {
     val context = LocalContext.current
@@ -203,14 +212,19 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     val woodland = map == ExplorationMaps.woodland
     val chapterTwo = chapterNumber == 2
     val chapterThree = chapterNumber == 3
-    val expandedPreview = mission === fullFieldNotesRun || mission === WoodlandFieldSurveyCandidate.run ||
+    val grand = mission === GrandExpedition.run
+    val expandedPreview = grand || mission === fullFieldNotesRun || mission === WoodlandFieldSurveyCandidate.run ||
         mission === WoodlandSupplySurveyCandidate.run ||
         mission === WoodlandReturnSurveyCandidate.run ||
         mission === CoastalBeaconSurveyCandidate.run ||
         mission === CoastalTideSurveyCandidate.run ||
         mission === CoastalLightSurveyCandidate.run
     val clueChapter = !woodland || chapterTwo || chapterThree || expandedPreview
-    val scene = if (woodland) publishedMapScene(map,mapLook) else coastalTerrainDraftScene(map,mapLook)
+    val scene = when {
+        grand -> remember(map) { searchPrototypeScene(map) }
+        woodland -> publishedMapScene(map,mapLook)
+        else -> coastalTerrainDraftScene(map,mapLook)
+    }
     val prefs = remember(context, mission.saveName) {
         context.getSharedPreferences(mission.saveName, Context.MODE_PRIVATE)
     }
@@ -253,6 +267,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     val finished = mission.finished(step)
     // Pilot uses existing candidate progress; no separate mission save or public route.
     val missionPlan = when {
+        grand -> GrandExpedition.plan
         mission === fullFieldNotesRun -> WoodlandFieldMissionComplete.plan
         mission === WoodlandFieldSurveyCandidate.run -> WoodlandFieldMissionPilot.plan
         else -> null
@@ -320,7 +335,15 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         val base = selectedCell?.let {
             runCatching { GridReference.parse(it) }.getOrNull()
         }
-        val next = requireNotNull(TrailChapterCatalog.forAuthoredMap(map)).moveSelection(base,dx,dy).reference
+        val next = if (grand) {
+            val minE = map.cells.minOf { it.eastIndex }
+            val maxE = map.cells.maxOf { it.eastIndex }
+            val minN = map.cells.minOf { it.northIndex }
+            val maxN = map.cells.maxOf { it.northIndex }
+            val origin = base?.takeIf { it in map.cells } ?: GridCell((minE + maxE) / 2, (minN + maxN + 1) / 2)
+            GridCell((origin.eastIndex + dx).coerceIn(minE,maxE),
+                (origin.northIndex + dy).coerceIn(minN,maxN)).reference
+        } else requireNotNull(TrailChapterCatalog.forAuthoredMap(map)).moveSelection(base,dx,dy).reference
         if (selectedCell != next) onCue(HuntCue.SELECT)
         selectedCell = next
     }
@@ -399,7 +422,8 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         selectedCell = null
         enteredCode = ""
         chosenLandmark = null
-        feedback = if (expandedPreview && !woodland && chapterThree) "The coastal verification record is ready to explore again."
+        feedback = if (grand) "The Outer Woodland survey is ready to explore again."
+            else if (expandedPreview && !woodland && chapterThree) "The coastal verification record is ready to explore again."
             else if (expandedPreview && !woodland && chapterTwo) "The tide route is ready to explore again."
             else if (expandedPreview && !woodland) "The coastal chart is ready to explore again."
             else if (expandedPreview && chapterThree) "The navigation circuit is ready to explore again."
@@ -456,7 +480,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                         mapLook = mapLook, onLook = onLook, scene = scene, map = map
                     )
                     Surface(
-                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
                         shape = RoundedCornerShape(8.dp), color = Color(0xFFFFFBF1)
                     ) {
                         Text(if (zoom <= 1.001) "Overview" else "${(zoom * 100).roundToInt()}%",
@@ -473,7 +497,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                     MixedExpeditionHeader(mission.chapter.name, clueChapter, step, mission.size,
                         onHome, onGuide = { showGuide = true }, onJournal = { showJournal = true })
                     if (missionPlan != null) MissionPilotHeader(missionPlan, step) { showMissionBriefing = true }
-                    if (finished) MixedExpeditionFinish(chapterNumber, mission.size, onHome, replay, woodland = woodland, chapterName = mission.chapter.name,
+                    if (finished) MixedExpeditionFinish(chapterNumber, mission.size, onHome, replay, woodland = woodland, chapterName = mission.chapter.name, grand = grand,
                         onJournal = { showJournal = true }, onNextChapter = onNextChapter)
                     else if (active != null) {
                         MixedExpeditionPrompt(active, clueChapter, step + 1, mission.size)
@@ -504,7 +528,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                         mapLook = mapLook, onLook = onLook, scene = scene, map = map
                     )
                     Surface(
-                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
                         shape = RoundedCornerShape(8.dp), color = Color(0xFFFFFBF1)
                     ) {
                         Text(if (zoom <= 1.001) "Overview" else "${(zoom * 100).roundToInt()}%",
@@ -513,7 +537,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                                 .testTag("mixedMapZoom"))
                     }
                 }
-                if (finished) MixedExpeditionFinish(chapterNumber, mission.size, onHome, replay, woodland = woodland, chapterName = mission.chapter.name,
+                if (finished) MixedExpeditionFinish(chapterNumber, mission.size, onHome, replay, woodland = woodland, chapterName = mission.chapter.name, grand = grand,
                         onJournal = { showJournal = true }, onNextChapter = onNextChapter)
                 else if (active != null) {
                     MixedExpeditionControls(
@@ -545,7 +569,11 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         ExpeditionJournalDialog(mission, step, chapterNumber) { showJournal = false }
     }
     if (showGuide) {
-        if (woodland) WoodlandMapGuideDialog(mapLook = mapLook, onDismiss = { showGuide = false })
+        if (grand) AlertDialog(onDismissRequest = { showGuide = false },
+            title = { Text("Outer Woodland map guide") },
+            text = { Text("North is up. Read right, then up. Pinch or use the zoom tools to inspect features, drag to pan, and use See all for the overview. Match the illustrated landmarks or select the requested square.") },
+            confirmButton = { TextButton(onClick = { showGuide = false }) { Text("Done") } })
+        else if (woodland) WoodlandMapGuideDialog(mapLook = mapLook, onDismiss = { showGuide = false })
         else CoastalMapGuideDialog(mapLook, onDismiss = { showGuide = false })
     }
 }
@@ -686,6 +714,7 @@ private fun MixedExpeditionControls(
                 verticalAlignment = Alignment.CenterVertically) {
                 if (active.verb == ExpeditionVerb.LOCATE_LANDMARK) {
                     if (active.map == ExplorationMaps.woodland) WoodlandLandmarkSwatch(active.landmarkId!!, mapLook, symbolSize = 48.dp)
+                    else if (active.map == GrandExpedition.map) SearchPrototypeSwatch(requireNotNull(active.map.landmark(active.landmarkId!!)),48.dp)
                     else CoastalLandmarkSwatch(requireNotNull(active.map.landmark(active.landmarkId!!)),mapLook,48.dp)
                 }
                 OutlinedTextField(
@@ -724,6 +753,7 @@ private fun MixedExpeditionControls(
                         Row(verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (active.map == ExplorationMaps.woodland) WoodlandLandmarkSwatch(landmark.id,mapLook,symbolSize=32.dp)
+                            else if (active.map == GrandExpedition.map) SearchPrototypeSwatch(landmark,32.dp)
                             else CoastalLandmarkSwatch(landmark,mapLook,32.dp)
                             Text(landmark.name, fontSize = 11.sp, color = Ink,
                                 modifier = Modifier.weight(1f))
@@ -780,16 +810,16 @@ private fun MixedExpeditionControls(
 @Composable
 private fun MixedExpeditionFinish(
     chapterNumber: Int, total: Int, onHome: () -> Unit, onReplay: () -> Unit,
-    onJournal: () -> Unit, onNextChapter: (() -> Unit)?, woodland: Boolean, chapterName: String
+    onJournal: () -> Unit, onNextChapter: (() -> Unit)?, woodland: Boolean, chapterName: String, grand: Boolean = false
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PuzzleFinishCard(
-            title = if (total > 4 && !woodland && chapterNumber == 3) "Coastal verification complete!" else if (total > 4 && !woodland && chapterNumber == 2) "Tide route complete!" else if (total > 4 && !woodland) "Coastal chart complete!" else if (total > 4 && woodland && chapterNumber == 3) "Navigation circuit complete!" else if (total > 4 && woodland && chapterNumber == 2) "Supply route complete!" else if (total > 4) "Field survey complete!" else if (!woodland) "$chapterName complete!" else when (chapterNumber) {
+            title = if (grand) "Outer Woodland survey complete!" else if (total > 4 && !woodland && chapterNumber == 3) "Coastal verification complete!" else if (total > 4 && !woodland && chapterNumber == 2) "Tide route complete!" else if (total > 4 && !woodland) "Coastal chart complete!" else if (total > 4 && woodland && chapterNumber == 3) "Navigation circuit complete!" else if (total > 4 && woodland && chapterNumber == 2) "Supply route complete!" else if (total > 4) "Field survey complete!" else if (!woodland) "$chapterName complete!" else when (chapterNumber) {
                 3 -> "Your woodland circuit is complete!"
                 2 -> "The supply trail is complete!"
                 else -> "The field notes are together!"
             },
-            description = if (total > 4 && !woodland && chapterNumber == 3) "The original survey and final chart checks are recorded in your journal." else if (total > 4 && !woodland && chapterNumber == 2) "The supply stop and coastal route checks are recorded in your journal." else if (total > 4 && !woodland) "The recovered chart and coastal survey entries are recorded in your journal." else if (total > 4 && woodland && chapterNumber == 3) "Both woodland circuits and the navigation checks are recorded in your journal." else if (total > 4 && woodland && chapterNumber == 2) "The last known stop and route checks are recorded in your journal." else if (total > 4) "The recovered journal and survey appendix are complete." else if (!woodland) "Every coastal discovery is recorded in your journal." else when (chapterNumber) {
+            description = if (grand) "All sixteen discoveries are recorded in your field journal." else if (total > 4 && !woodland && chapterNumber == 3) "The original survey and final chart checks are recorded in your journal." else if (total > 4 && !woodland && chapterNumber == 2) "The supply stop and coastal route checks are recorded in your journal." else if (total > 4 && !woodland) "The recovered chart and coastal survey entries are recorded in your journal." else if (total > 4 && woodland && chapterNumber == 3) "Both woodland circuits and the navigation checks are recorded in your journal." else if (total > 4 && woodland && chapterNumber == 2) "The last known stop and route checks are recorded in your journal." else if (total > 4) "The recovered journal and survey appendix are complete." else if (!woodland) "Every coastal discovery is recorded in your journal." else when (chapterNumber) {
                 3 -> "You recorded the return route and reached the trailhead."
                 2 -> "You traced the supplies to their last known stop."
                 else -> "Every lost page has been recovered. Your field journal is whole."
@@ -846,7 +876,7 @@ internal fun ExpeditionJournalDialog(
                         Image(painterResource(R.drawable.gh_tool_notebook), contentDescription = null,
                             modifier = Modifier.size(52.dp))
                         Column(Modifier.weight(1f)) {
-                            Text((if (woodland) "LITTLE WOODLAND" else "WHISPERING COAST") + " · CHAPTER $chapterNumber",
+                            Text((if (mission === GrandExpedition.run) "OUTER WOODLAND" else if (woodland) "LITTLE WOODLAND" else "WHISPERING COAST") + " · CHAPTER $chapterNumber",
                                 color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             Text(mission.chapter.name, color = Ink, fontWeight = FontWeight.ExtraBold,
                                 fontSize = 15.sp)
@@ -894,7 +924,7 @@ internal fun ExpeditionJournalDialog(
                         modifier = Modifier.fillMaxWidth().testTag("journalEntry_${objective.id}")
                     ) {
                         Column(Modifier.padding(10.dp)) {
-                            Text(if (expanded && index >= 4) "${if (!woodland) { when (chapterNumber) { 3 -> "VERIFICATION"; 2 -> "ROUTE"; else -> "CHART" } } else when (chapterNumber) { 3 -> "NAVIGATION"; 2 -> "ROUTE"; else -> "SURVEY" }} · ENTRY ${index - 3}" else "RECOVERED · $unit ${index + 1}", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                            Text(if (mission === GrandExpedition.run) "RECOVERED · Discovery ${index + 1}" else if (expanded && index >= 4) "${if (!woodland) { when (chapterNumber) { 3 -> "VERIFICATION"; 2 -> "ROUTE"; else -> "CHART" } } else when (chapterNumber) { 3 -> "NAVIGATION"; 2 -> "ROUTE"; else -> "SURVEY" }} · ENTRY ${index - 3}" else "RECOVERED · $unit ${index + 1}", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                             Text(objective.title, color = Ink,
                                 fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(objective.discovery.ifBlank { "Discovery recorded." },
