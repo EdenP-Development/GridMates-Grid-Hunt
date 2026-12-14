@@ -462,7 +462,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
             .statusBarsPadding().navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
-        val wide = maxWidth > maxHeight
+        val wide = maxWidth > maxHeight && maxWidth >= 600.dp
         val sideWidth = (maxWidth * 0.45f).coerceAtMost(365.dp)
         val selected = if (active?.verb == ExpeditionVerb.FIND_SQUARE) {
             selectedCell?.let { runCatching { GridReference.parse(it) }.getOrNull() }
@@ -553,6 +553,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     }
     if (missionPlan != null && showMissionBriefing) {
         AlertDialog(onDismissRequest = { showMissionBriefing = false },
+            containerColor = Color(0xFFFFFBF1), titleContentColor = Ink, textContentColor = Ink,
             title = { Text(activeMission?.title ?: "Chapter complete") },
             text = { Text(activeMission?.briefing ?: missionPlan.missions.last().conclusion) },
             confirmButton = { TextButton(onClick = { showMissionBriefing = false }) { Text("Got it") } })
@@ -561,6 +562,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     val completedMission = missionPlan?.missions?.find { it.id == missionNotice }
     if (completedMission != null) {
         AlertDialog(onDismissRequest = { missionNotice = null },
+            containerColor = Color(0xFFFFFBF1), titleContentColor = Ink, textContentColor = Ink,
             title = { Text("Mission complete", modifier = Modifier.testTag("missionPilotComplete")) },
             text = { Text(completedMission.title + "\n\n" + completedMission.conclusion) },
             confirmButton = { TextButton(onClick = { missionNotice = null }, modifier = Modifier.testTag("missionPilotContinue")) { Text("Continue") } })
@@ -602,7 +604,7 @@ private fun MixedExpeditionHeader(
 ) {
     Column(Modifier.fillMaxWidth()) {
         Text(chapterName, color = Ink,
-            fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, maxLines = 1)
+            fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, maxLines = 2)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(if (total > 4) "$step of $total discoveries recorded"
              else if (chapterTwo) "$step of $total clues solved"
