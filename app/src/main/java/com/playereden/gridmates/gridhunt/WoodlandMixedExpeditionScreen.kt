@@ -469,9 +469,10 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         } else null
         if (wide) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f).fillMaxHeight()) {
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    MixedMapZoomStatus(zoom)
                     HuntMapPanel(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                         bounds = bounds, camera = camera,
                         selectedCell = selected, completed = mission.solvedCells(step),
                         viewport = viewport, onViewport = onViewport, onCamera = ::setCamera,
@@ -479,15 +480,6 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                         enableSelect = active?.verb == ExpeditionVerb.FIND_SQUARE,
                         mapLook = mapLook, onLook = onLook, scene = scene, map = map
                     )
-                    Surface(
-                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                        shape = RoundedCornerShape(8.dp), color = Color(0xFFFFFBF1)
-                    ) {
-                        Text(if (zoom <= 1.001) "Overview" else "${(zoom * 100).roundToInt()}%",
-                            color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                .testTag("mixedMapZoom"))
-                    }
                 }
                 Column(
                     Modifier.width(sideWidth).fillMaxHeight()
@@ -517,9 +509,10 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                     onGuide = { showGuide = true }, onJournal = { showJournal = true })
                 if (missionPlan != null) MissionPilotHeader(missionPlan, step) { showMissionBriefing = true }
                 if (active != null) MixedExpeditionPrompt(active, clueChapter, step + 1, mission.size)
-                Box(Modifier.fillMaxWidth().weight(1f)) {
+                Column(Modifier.fillMaxWidth().weight(1f)) {
+                    MixedMapZoomStatus(zoom)
                     HuntMapPanel(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                         bounds = bounds, camera = camera,
                         selectedCell = selected, completed = mission.solvedCells(step),
                         viewport = viewport, onViewport = onViewport, onCamera = ::setCamera,
@@ -527,15 +520,6 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                         enableSelect = active?.verb == ExpeditionVerb.FIND_SQUARE,
                         mapLook = mapLook, onLook = onLook, scene = scene, map = map
                     )
-                    Surface(
-                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                        shape = RoundedCornerShape(8.dp), color = Color(0xFFFFFBF1)
-                    ) {
-                        Text(if (zoom <= 1.001) "Overview" else "${(zoom * 100).roundToInt()}%",
-                            color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                .testTag("mixedMapZoom"))
-                    }
                 }
                 if (finished) MixedExpeditionFinish(chapterNumber, mission.size, onHome, replay, woodland = woodland, chapterName = mission.chapter.name, grand = grand,
                         onJournal = { showJournal = true }, onNextChapter = onNextChapter)
@@ -577,6 +561,18 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
             confirmButton = { TextButton(onClick = { showGuide = false }) { Text("Done") } })
         else if (woodland) WoodlandMapGuideDialog(mapLook = mapLook, onDismiss = { showGuide = false })
         else CoastalMapGuideDialog(mapLook, onDismiss = { showGuide = false })
+    }
+}
+
+@Composable
+private fun MixedMapZoomStatus(zoom: Double) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("North is up", color = Muted, fontSize = 11.sp)
+        Text(if (zoom <= 1.001) "Overview" else "${(zoom * 100).roundToInt()}%",
+            color = Forest, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.testTag("mixedMapZoom"))
     }
 }
 
@@ -763,7 +759,11 @@ private fun MixedExpeditionControls(
                     }
                 }
             }
-            Text("Swipe to see more landmarks", color = Muted, fontSize = 11.sp)
+            val chosenName = active.map.landmarks.firstOrNull { it.id == chosenLandmark }?.name
+            Text(if (chosenName == null) "Swipe to browse ${active.map.landmarks.size} landmarks"
+                else "Selected: $chosenName · Swipe to browse",
+                color = if (chosenName == null) Muted else Forest, fontSize = 11.sp,
+                modifier = Modifier.testTag("mixedLandmarkSelection"))
         }
     }
     Surface(
