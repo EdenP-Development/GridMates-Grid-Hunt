@@ -43,7 +43,7 @@ private val expandedRuns = listOf(WoodlandFieldSurveyCandidate.run, WoodlandSupp
     CoastalLightSurveyCandidate.run)
 
 @Composable
-internal fun ExpandedAdventureSelector(onExit: () -> Unit) {
+internal fun ExpandedAdventureSelector(onExit: () -> Unit, hapticsEnabled: Boolean = false, onCue: (HuntCue) -> Unit = {}) {
     val context = LocalContext.current
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     val returnToSelector = { selected = -1 }
@@ -57,7 +57,7 @@ internal fun ExpandedAdventureSelector(onExit: () -> Unit) {
         5 -> ExpandedLightSurveyPreview(returnToSelector)
         expandedRuns.size -> FullFieldNotesPreview(returnToSelector)
         expandedRuns.size + 1 -> SearchPrototypePlaytest(returnToSelector)
-        expandedRuns.size + 2 -> GrandExpeditionPreview(returnToSelector)
+        expandedRuns.size + 2 -> GrandExpeditionPreview(returnToSelector, hapticsEnabled, onCue)
         else -> Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -197,9 +197,9 @@ private fun ExpandedCoastalSurveyPreview(chapterNumber: Int, onExit: () -> Unit)
 }
 
 @Composable
-internal fun GrandExpeditionPreview(onExit: () -> Unit) {
+internal fun GrandExpeditionPreview(onExit: () -> Unit, hapticsEnabled: Boolean = false, onCue: (HuntCue) -> Unit = {}) {
     key(GrandExpedition.chapter.id, GrandExpedition.chapter.revision) {
-        MapExpeditionContent(GrandExpedition.run, 1, onExit, MapLook.FIELD_GUIDE, {}, false, null)
+        MapExpeditionContent(GrandExpedition.run, 1, onExit, MapLook.FIELD_GUIDE, {}, hapticsEnabled, null, onCue)
     }
 }
 

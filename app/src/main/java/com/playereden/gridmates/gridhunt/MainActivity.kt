@@ -264,7 +264,8 @@ internal fun GridHuntScreen(music: GridHuntMusic, allowQaRoutes: Boolean = true)
             onClassic = { adventureOrigin = "adventureChoice"; screen = "adventure" }, onExpanded = { screen = "expandedAdventure" },
             onBack = goBack) else LaunchedEffect(Unit) { atlasOrigin = adventureChoiceOrigin; screen = "atlas" }
         "expandedAdventure" -> if (expandedPlaytestEnabled) ExpandedAdventureSelector(
-            onExit = { screen = "adventureChoice" }) else LaunchedEffect(Unit) { atlasOrigin = adventureChoiceOrigin; screen = "atlas" }
+            onExit = { screen = "adventureChoice" }, hapticsEnabled = hapticsEnabled,
+            onCue = music::playCue) else LaunchedEffect(Unit) { atlasOrigin = adventureChoiceOrigin; screen = "atlas" }
         "adventure" -> WoodlandAdventureJourney(
             progress = expeditionProgress,
             secondStatus = supplyState.status,
