@@ -4,6 +4,15 @@ Before investigating a material issue, search the [Eden shared lessons learned l
 
 # GridMates: Grid Hunt — current development handoff
 
+## CURRENT — GH-V59-E Grand Expedition cumulative acceptance (2026-12-14)
+- Latest verified fallback QA840, source f9caf01027d3b22282443a8f6aa6c63d5a37d95c, run 49210963706 all three jobs passed; APK 16716966012 (13085109 bytes), UI 16717462591, upgrade evidence 16716484889. Includes accepted compact HUD, feedback/replay correction, camera restore/zoom indicator and exploration tests. Grand Expedition authored but not reachable in that fallback.
+- Candidate ee5625a42f63c2b09e9eea9be64d1c4a226e38d5, run 49333986187: core/APK and Android instrumentation active; upgrade not started at check. Prior integration runs cancelled by cumulative commits. Do not claim candidate playable or accepted until results checked.
+- Grand Expedition core f9caf01, validation d735e87, mixed engine binding 0fc8245, QA selector 32a0885, full playthrough test ee5625a. 12x12 exact Outer Woodland prototype map, 20 landmarks, 16 discoveries (2 square, 10 locate, 4 identify), four phases. Independent gridhunt_grand_expedition_r1 save, no published registry/earned writes. QA path Adventure > Expanded Adventure > Grand Expedition. Existing search lab remains separate.
+- QA test covers all objectives, retry, phase completion, leave/reenter, journal, replay and protected save comparisons; planned screenshot files 59–63 grand survey/journal. Test directly mounts GrandExpeditionPreview, not full selector route; add explicit route test after cumulative result. Actual screenshot review and device enjoyment not established.
+- Next inspect cumulative CI and fix real failures if any. If green, retrieve artifact metadata and inspect visual evidence, add bounded selector-route coverage, arrange physical demonstration and archive accepted build before expiration. Review map guide, selection strip for 20 landmarks, zoom badge placement, short viewport, authored story/terrain consistency, audio/haptic parity (preview currently passes false haptics and default no-op cue). Difficulty remains provisional. No release/Codex.
+- QA797 pinned upgrade artifact recovery still outstanding; preserve independent archive and validate byte identity before expiry. Hub ESIP/LL-041 audio adoption review remains separate.
+
+
 ## CURRENT — GH-V58-I map-first HUD and Grand Expedition boundary
 - Fully accepted HUD baseline fc332a1d77a174a12050d8fdb4fed5bbc1e54d30, run 49161543624 all three jobs passed: bounded horizontal landmark strip, updated 11 test files, consolidated clue instructions.
 - Feedback, replay reset, chapter-scoped camera restoration, zoom indicator and exploration acceptance tests committed through cba920f9358427dee83c40ce58bec56aa7e31298. Run 49209814852 JVM/APK and instrumentation compile passed; UI and signed upgrade still active. Do not treat as accepted yet. Avoid unnecessary cancellation.
