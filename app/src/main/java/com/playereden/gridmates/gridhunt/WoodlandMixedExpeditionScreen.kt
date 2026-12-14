@@ -7,6 +7,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -231,6 +232,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
     var showGuide by rememberSaveable(mission.chapter.id) { mutableStateOf(false) }
     var showJournal by rememberSaveable(mission.chapter.id) { mutableStateOf(false) }
     var discoveryEarned by rememberSaveable(mission.chapter.id) { mutableStateOf(false) }
+    var retryFeedback by rememberSaveable(mission.chapter.id) { mutableStateOf(false) }
     var feedback by rememberSaveable(mission.chapter.id) {
         mutableStateOf(mission.chapter.objectives.getOrNull(step - 1)?.discovery
             ?.takeIf { it.isNotBlank() } ?: if (!woodland) mission.chapter.story
@@ -343,6 +345,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                 enteredCode = ""
                 chosenLandmark = null
                 discoveryEarned = true
+                retryFeedback = false
                 onCue(if (mission.finished(step)) HuntCue.COMPLETE else HuntCue.DISCOVERY)
                 feedback = current.discovery.takeIf { it.isNotBlank() } ?: if (mission.finished(step)) {
                     if (!woodland) "Your coastal chapter is complete!"
@@ -353,6 +356,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                 else "A page found! The next clue asks for something different."
             } else {
                 discoveryEarned = false
+                retryFeedback = true
                 feedback = when (current.verb) {
                     ExpeditionVerb.FIND_SQUARE ->
                         "Try reading the first two digits along the bottom, then the last two up the side. Pick the square above-right."
@@ -459,7 +463,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                         MixedExpeditionPrompt(active, clueChapter, step + 1, mission.size)
                         MixedExpeditionControls(
                             active, mapLook, selectedCell, enteredCode, chosenLandmark,
-                            feedback, discoveryEarned, onSelected = { selectedCell = it },
+                            feedback, discoveryEarned, retryFeedback, onSelected = { selectedCell = it },
                             onCode = { enteredCode = it }, onChoose = { chosenLandmark = it },
                             onMove = ::moveSelection, onZoom = ::zoomBy,
                             onFit = ::fit, onCheck = check
@@ -487,7 +491,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
                 else if (active != null) {
                     MixedExpeditionControls(
                         active, mapLook, selectedCell, enteredCode, chosenLandmark,
-                        feedback, discoveryEarned, onSelected = { selectedCell = it },
+                        feedback, discoveryEarned, retryFeedback, onSelected = { selectedCell = it },
                         onCode = { enteredCode = it }, onChoose = { chosenLandmark = it },
                         onMove = ::moveSelection, onZoom = ::zoomBy,
                         onFit = ::fit, onCheck = check
@@ -598,6 +602,7 @@ private fun MixedExpeditionControls(
     chosenLandmark: String?,
     feedback: String,
     discoveryEarned: Boolean,
+    retryFeedback: Boolean,
     onSelected: (String?) -> Unit,
     onCode: (String) -> Unit,
     onChoose: (String) -> Unit,
@@ -702,10 +707,31 @@ private fun MixedExpeditionControls(
             Text("Swipe to see more landmarks", color = Muted, fontSize = 11.sp)
         }
     }
-    Text(if (discoveryEarned) "✓ $feedback" else feedback,
-        fontSize = 11.sp, color = if (discoveryEarned) Forest else Muted,
-        fontWeight = if (discoveryEarned) FontWeight.SemiBold else FontWeight.Normal,
-        modifier = Modifier.fillMaxWidth().testTag("mixedFeedback"))
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        color = when {
+            discoveryEarned -> Color(0xFFE0EBD4)
+            retryFeedback -> Color(0xFFFFE8BF)
+            else -> Color.Transparent
+        }
+    ) {
+        Text(when {
+            discoveryEarned -> "✓ $feedback"
+            retryFeedback -> "Try again · $feedback"
+            else -> feedback
+        }, fontSize = 11.sp,
+            color = when {
+                discoveryEarned -> Forest
+                retryFeedback -> Color(0xFF69451F)
+                else -> Muted
+            },
+            fontWeight = if (discoveryEarned || retryFeedback) FontWeight.SemiBold else FontWeight.Normal,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                .testTag("mixedFeedback").semantics {
+                    liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
+                })
+    }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         HuntToolButton(ExplorerTool.ZOOM_IN, Modifier.weight(0.85f), { onZoom(1.6) })
