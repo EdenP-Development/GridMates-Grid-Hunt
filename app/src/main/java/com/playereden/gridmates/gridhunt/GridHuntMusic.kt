@@ -263,6 +263,22 @@ internal class GridHuntMusic(context: Context) : AutoCloseable {
         }
     }
 
+    /** Refresh in-memory preferences after a confirmed full local reset. */
+    fun reloadDefaultsAfterReset() {
+        if (closed) return
+        stopEffects()
+        releasePlayer()
+        abandonFocus()
+        rotation.reset()
+        track = TabletopSoundtrack.resolve("")
+        mode = SoundtrackMode.restore("")
+        paused = true
+        volume = 60
+        effectsVolume = 0
+        unavailable = false
+        publish()
+    }
+
     override fun close() {
         if (closed) return
         stopEffects()

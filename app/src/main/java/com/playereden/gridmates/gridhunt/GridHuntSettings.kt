@@ -18,7 +18,8 @@ import androidx.compose.ui.graphics.Color
 @Composable
 internal fun GridHuntSettings(
     haptics: Boolean, onHaptics: (Boolean) -> Unit, mapLook: MapLook,
-    onBack: () -> Unit, onMusic: () -> Unit
+    onBack: () -> Unit, onMusic: () -> Unit,
+    onReset: (GameResetScope, String) -> Boolean = { _, _ -> false }
 ) {
     val context = LocalContext.current
     val controls = remember(context) {
@@ -29,6 +30,9 @@ internal fun GridHuntSettings(
         (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
     var ambientPreview by remember { mutableStateOf(controls.savedBoolean("ambient_woodland_preview", false)) }
     var guide by remember { mutableStateOf(false) }
+    var resetScope by remember { mutableStateOf<GameResetScope?>(null) }
+    var resetText by remember { mutableStateOf("") }
+    var resetFailed by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
             .journalScroll().padding(17.dp),
@@ -101,7 +105,41 @@ internal fun GridHuntSettings(
                 Text("Play offline. Puzzle progress stays on your device.", color = Muted, fontSize = 12.sp)
             }
         }
+        Text("RESET & DATA", color = Forest, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+        GameResetScope.values().forEach { scope ->
+            OutlinedButton(onClick = { resetScope = scope; resetText = ""; resetFailed = false },
+                shape = JournalActionShape, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .testTag("settingsReset_${scope.name}")) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(scope.title, color = Ink, fontWeight = FontWeight.Bold)
+                    Text(scope.explanation, color = Muted, fontSize = 11.sp)
+                }
+            }
+        }
         WoodlandPostcard(Modifier.fillMaxWidth().height(96.dp), showLabel = false)
+    }
+    resetScope?.let { scope ->
+        AlertDialog(onDismissRequest = { resetScope = null },
+            title = { Text(scope.title) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(scope.explanation)
+                    Text("This cannot be undone.", fontWeight = FontWeight.Bold)
+                    if (scope == GameResetScope.FULL) OutlinedTextField(
+                        value = resetText, onValueChange = { resetText = it },
+                        label = { Text("Type RESET to confirm") }, singleLine = true,
+                        modifier = Modifier.testTag("resetVerification"))
+                    if (resetFailed) Text("Reset could not be completed. Some data may have been cleared. Please retry.",
+                        color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = { TextButton(enabled = scope.confirms(resetText), onClick = {
+                if (onReset(scope, resetText)) resetScope = null else resetFailed = true
+            }, modifier = Modifier.testTag("resetConfirm")) {
+                Text("Confirm reset", color = if (scope.confirms(resetText)) MaterialTheme.colorScheme.error else Muted)
+            } },
+            dismissButton = { TextButton(onClick = { resetScope = null },
+                modifier = Modifier.testTag("resetCancel")) { Text("Cancel") } })
     }
     if (guide) WoodlandMapGuideDialog(mapLook = mapLook, onDismiss = { guide = false })
 }

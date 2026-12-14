@@ -251,7 +251,24 @@ internal fun GridHuntScreen(music: GridHuntMusic, allowQaRoutes: Boolean = true)
         "atlas" -> PublishedRegionalGameplay(hapticsEnabled = hapticsEnabled, onCue = music::playCue,
             onExit = { screen = atlasOrigin })
         "settings" -> GridHuntSettings(hapticsEnabled, { hapticsEnabled = it }, mapLook,
-            onBack = { screen = settingsOrigin }, onMusic = { screen = "music" })
+            onBack = { screen = settingsOrigin }, onMusic = { screen = "music" },
+            onReset = { scope, typed ->
+                val success = GameResetStore.reset(context, scope, typed)
+                if (success) {
+                    if (scope == GameResetScope.FULL) {
+                        music.reloadDefaultsAfterReset()
+                        hapticsEnabled = true
+                    }
+                    returnHub = "originalQuick"
+                    adventureChoiceOrigin = "home"
+                    adventureOrigin = "home"
+                    atlasOrigin = "home"
+                    settingsOrigin = "home"
+                    generatedMode = "grid"
+                    screen = "home"
+                }
+                success
+            })
         "music" -> MusicCorner(music, onBack = { screen = "settings" })
         "academy" -> ExplorerAcademyScreen(onHome = { screen = "home" }, mapLook = mapLook, onLook = { _ -> },
             onAdventure = {
