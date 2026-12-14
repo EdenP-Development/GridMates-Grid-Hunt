@@ -21,15 +21,40 @@ internal fun UnifiedAdventureScreen(onExit: () -> Unit, hapticsEnabled: Boolean,
     val store = remember(context) { UnifiedAdventureStore(context) }
     var progress by remember { mutableStateOf(store.read()) }
     var open by rememberSaveable { mutableStateOf(false) }
+    var recapId by rememberSaveable { mutableStateOf<String?>(null) }
     val current = progress
     val entry = current?.let { UnifiedAdventureCandidate.next(it.completed) }
     val missions = UnifiedAdventureCandidate.missions
-    BackHandler(enabled = open) { open = false }
-    if (open && entry != null && current != null) {
+    val recap = missions.firstOrNull { it.id == recapId && it.id == current?.completed?.lastOrNull() }
+    BackHandler(enabled = open || recap != null) { open = false; recapId = null }
+    if (recap != null && current != null) {
+        Column(Modifier.fillMaxSize().journalPaper().statusBarsPadding().navigationBarsPadding()
+            .journalScroll().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            val regionFinished = entry?.region != recap.region
+            Text(if (entry == null) "Adventure complete!" else if (regionFinished) "Expedition complete!" else "Mission complete!",
+                color = Forest, fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("unifiedRecap"))
+            Text(recap.mission.title, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(recap.mission.conclusion, color = Ink)
+            Text("${recap.objectives.size} discoveries recorded · ${current.completed.size} of ${missions.size} missions complete", color = Forest)
+            LinearProgressIndicator(progress = { current.completed.size.toFloat() / missions.size }, modifier = Modifier.fillMaxWidth())
+            if (entry != null) {
+                Text(if (regionFinished) "Next region: ${regionName(entry.region)}" else "Next mission", color = Forest, fontWeight = FontWeight.Bold)
+                Text(entry.mission.title, color = Ink)
+                Button(onClick = { recapId = null; open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("unifiedNextMission")) { Text("Continue") }
+            }
+            OutlinedButton(onClick = { recapId = null; open = false }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("unifiedRecapJournal")) { Text("Return to journal") }
+        }
+    } else if (open && entry != null && current != null) {
         key(entry.id) {
             UnifiedMissionPreview(entry, current, onExit = { open = false },
                 onSubmit = { expected, answer ->
-                    store.submit(expected, answer)?.also { progress = it }
+                    store.submit(expected, answer)?.also {
+                        if (it.completed.size > expected.completed.size) {
+                            recapId = it.completed.last()
+                            open = false
+                        }
+                        progress = it
+                    }
                 }, hapticsEnabled = hapticsEnabled, onCue = onCue)
         }
     } else {
@@ -57,8 +82,8 @@ internal fun UnifiedAdventureScreen(onExit: () -> Unit, hapticsEnabled: Boolean,
                     Text("Adventure complete! Your expedition journal is finished.", color = Forest,
                         modifier = Modifier.testTag("unifiedComplete"))
                 }
-                missions.groupBy { it.region }.forEach { (_, group) ->
-                    Text(group.first().source.map.name, color = Forest, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                missions.groupBy { it.region }.forEach { (region, group) ->
+                    Text(regionName(region), color = Forest, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     group.forEach { item ->
                         val index = missions.indexOf(item)
                         val status = when {
@@ -73,4 +98,12 @@ internal fun UnifiedAdventureScreen(onExit: () -> Unit, hapticsEnabled: Boolean,
             }
         }
     }
+}
+
+private fun regionName(region: String): String = when (region) {
+    "little-woodland" -> "Little Woodland"
+    "survey-grounds" -> "Woodland Survey Grounds"
+    "outer-woodland" -> "Outer Woodland"
+    "whispering-coast" -> "Whispering Coast"
+    else -> region
 }
