@@ -426,7 +426,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         }
     }
     val replay: () -> Unit = replayAction@{
-        if (replayPending) return@replayAction
+        if (unified || replayPending) return@replayAction
         replayPending = true
         scope.launch {
             try {
@@ -744,7 +744,7 @@ private fun MixedExpeditionControls(
                 verticalAlignment = Alignment.CenterVertically) {
                 if (active.verb == ExpeditionVerb.LOCATE_LANDMARK) {
                     if (active.map == ExplorationMaps.woodland) WoodlandLandmarkSwatch(active.landmarkId!!, mapLook, symbolSize = 48.dp)
-                    else if (active.map == GrandExpedition.map) SearchPrototypeSwatch(requireNotNull(active.map.landmark(active.landmarkId!!)),48.dp)
+                    else if (isExpandedSearchMap(active.map)) SearchPrototypeSwatch(requireNotNull(active.map.landmark(active.landmarkId!!)),48.dp)
                     else CoastalLandmarkSwatch(requireNotNull(active.map.landmark(active.landmarkId!!)),mapLook,48.dp)
                 }
                 OutlinedTextField(
@@ -794,7 +794,7 @@ private fun MixedExpeditionControls(
                         Row(verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (active.map == ExplorationMaps.woodland) WoodlandLandmarkSwatch(landmark.id,mapLook,symbolSize=32.dp)
-                            else if (active.map == GrandExpedition.map) SearchPrototypeSwatch(landmark,32.dp)
+                            else if (isExpandedSearchMap(active.map)) SearchPrototypeSwatch(landmark,32.dp)
                             else CoastalLandmarkSwatch(landmark,mapLook,32.dp)
                             Text(landmark.name, fontSize = 11.sp, color = Ink,
                                 modifier = Modifier.weight(1f))
@@ -921,7 +921,7 @@ internal fun ExpeditionJournalDialog(
                         Image(painterResource(R.drawable.gh_tool_notebook), contentDescription = null,
                             modifier = Modifier.size(52.dp))
                         Column(Modifier.weight(1f)) {
-                            Text((if (mission === GrandExpedition.run) "OUTER WOODLAND" else if (woodland) "LITTLE WOODLAND" else "WHISPERING COAST") + " · CHAPTER $chapterNumber",
+                            Text((mission.chapter.map.name.uppercase(java.util.Locale.ROOT)) + " · CHAPTER $chapterNumber",
                                 color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             Text(mission.chapter.name, color = Ink, fontWeight = FontWeight.ExtraBold,
                                 fontSize = 15.sp)
