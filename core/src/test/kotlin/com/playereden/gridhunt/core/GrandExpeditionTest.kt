@@ -62,4 +62,32 @@ class GrandExpeditionTest {
         assertEquals(0,run.restoreStep(-1))
         assertEquals(16,run.restoreStep(17))
     }
+
+    @Test fun chainedCluesAgreeWithCanonicalGridDirections() {
+        val byId = chapter.objectives.associateBy { it.id }
+        fun delta(from: String, to: String): Pair<Int, Int> {
+            val a = byId.getValue(from).expectedCell
+            val b = byId.getValue(to).expectedCell
+            return Pair(b.eastIndex - a.eastIndex, b.northIndex - a.northIndex)
+        }
+        assertEquals(Pair(0, -1), delta("entry", "gate"))
+        assertEquals(Pair(5, 2), delta("gate", "bridge"))
+        assertEquals(Pair(7, -1), delta("cabin", "arch"))
+        assertEquals(Pair(-3, 2), delta("arch", "cairn"))
+        assertEquals(Pair(-6, -2), delta("cairn", "wheel"))
+        assertEquals(Pair(1, 9), delta("pond", "lookout"))
+        assertEquals(Pair(10, -5), delta("lookout", "boulder"))
+        assertEquals(Pair(1, 1), delta("shelter", "stump"))
+        assertEquals(Pair(-3, -11), delta("stump", "flowers"))
+        assertEquals(map.bounds.south, byId.getValue("flowers").expectedCell.southMeters)
+    }
+
+    @Test fun bridgeAndPoolAreAnchoredToAuthoredWatercourse() {
+        val terrain = SearchTerrainPrototype.forMap(map)
+        val bridge = requireNotNull(map.landmark("wooden-bridge")).point
+        val pool = requireNotNull(map.landmark("reed-pool")).point
+        assertTrue(bridge in terrain.stream)
+        assertTrue(pool in terrain.stream)
+        assertTrue(terrain.trails.any { bridge in it })
+    }
 }
