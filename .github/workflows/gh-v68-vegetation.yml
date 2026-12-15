@@ -1,0 +1,59 @@
+name: GH-V68-J vegetation extraction
+on:
+  push:
+    branches: [feature/gh-v66-painted-renderer]
+    paths: ['.github/workflows/gh-v68-vegetation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Extract and validate preserved candidates
+        run: |
+          python - <<'PY'
+          import hashlib, json, zipfile, io
+          from pathlib import Path, PurePosixPath
+          from PIL import Image
+          src = Path('artwork/transport/GH-V68-vegetation-candidates.zip')
+          digest = hashlib.sha256(src.read_bytes()).hexdigest()
+          assert digest == '756a42a15ccefbe085635f2b6d1af5d86986d69aad8e50964587473ba1669b6f'
+          out = Path('build/gh-v68-vegetation')
+          out.mkdir(parents=True, exist_ok=True)
+          rows = []
+          with zipfile.ZipFile(src) as z:
+              assert z.testzip() is None
+              seen = set()
+              for member in z.infolist():
+                  if member.is_dir():
+                      continue
+                  p = PurePosixPath(member.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and p.name not in seen
+                  seen.add(p.name)
+                  raw = z.read(member)
+                  if p.suffix.lower() == '.png':
+                      with Image.open(io.BytesIO(raw)) as im:
+                          im.load()
+                          assert im.format == 'PNG' and im.size == (512, 512), p.name
+                          alpha = im.convert('RGBA').getchannel('A')
+                          lo, hi = alpha.getextrema()
+                          bounds = alpha.getbbox()
+                          assert lo == 0 and hi > 0 and bounds, p.name
+                          rows.append(dict(name=p.name, size=list(im.size), alpha_range=[lo,hi], alpha_bounds=list(bounds), sha256=hashlib.sha256(raw).hexdigest()))
+                  (out / p.name).write_bytes(raw)
+          assert len(rows) == 9, rows
+          receipt = dict(archive_sha256=digest, candidates=rows, runtime_integrated=False, visual_acceptance=False)
+          (out / 'validation-receipt.json').write_text(json.dumps(receipt, indent=2))
+          print(json.dumps(receipt, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gh-v68-vegetation-validated
+          path: build/gh-v68-vegetation/
+          if-no-files-found: error
