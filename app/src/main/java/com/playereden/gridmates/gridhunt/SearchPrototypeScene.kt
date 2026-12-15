@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -118,10 +119,29 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
                 if (side < 3f || ground.x + side < 0 || ground.x - side > size.width ||
                     ground.y + side < 0 || ground.y - side > size.height) continue
                 val pixels = side.roundToInt().coerceAtLeast(1)
-                drawImage(bitmap, dstOffset = IntOffset(
+                val origin = IntOffset(
                     (ground.x - pixels * plant.artwork.anchorX).roundToInt(),
-                    (ground.y - pixels * plant.artwork.anchorY).roundToInt()),
-                    dstSize = IntSize(pixels, pixels), alpha = .82f)
+                    (ground.y - pixels * plant.artwork.anchorY).roundToInt())
+                val extent = IntSize(pixels, pixels)
+                // Warm printed contact shadow, sized to the visible artwork rather
+                // than the padded source canvas. No change to world geometry.
+                val width = side * plant.artwork.visibleWidth / 512f * .76f
+                val height = (width * .22f).coerceAtLeast(1f)
+                drawOval(Color(0x24665E40),
+                    topLeft = ground - Offset(width / 2f, height / 2f),
+                    size = Size(width, height))
+                // A restrained ink edge at readable scales. Keep tiny overview
+                // silhouettes clean and cap thickness at high zoom.
+                if (pixels >= 12) {
+                    val edge = (pixels * .018f).roundToInt().coerceIn(1, 2)
+                    val ink = ColorFilter.tint(Color(0xFF75664A))
+                    for (offset in listOf(IntOffset(-edge, 0), IntOffset(edge, 0),
+                        IntOffset(0, -edge), IntOffset(0, edge))) {
+                        drawImage(bitmap, dstOffset = origin + offset, dstSize = extent,
+                            alpha = .20f, colorFilter = ink)
+                    }
+                }
+                drawImage(bitmap, dstOffset = origin, dstSize = extent, alpha = .76f)
             }
             // Water and trails are below every canonical landmark and grid overlay.
             fun route(points: List<WorldPoint>, color: Color, width: Float) {
