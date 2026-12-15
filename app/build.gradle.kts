@@ -1,3 +1,4 @@
+import java.nio.ByteBuffer
 import java.net.URI
 import java.util.zip.ZipFile
 import java.security.MessageDigest
@@ -217,7 +218,7 @@ val prepareExpandedWoodland by tasks.registering {
                 check(bytes.size in 33..(512 * 1024)) { "Invalid woodland sprite size" }
                 val signature = byteArrayOf(0x89.toByte(), 80, 78, 71, 13, 10, 26, 10)
                 check(bytes.copyOfRange(0, 8).contentEquals(signature))
-                val header = java.nio.ByteBuffer.wrap(bytes)
+                val header = ByteBuffer.wrap(bytes)
                 check(header.getInt(8) == 13 && header.getInt(12) == 0x49484452 &&
                     header.getInt(16) == 256 && header.getInt(20) == 256 &&
                     bytes[24].toInt() == 8 && bytes[25].toInt() == 6) {
