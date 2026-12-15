@@ -76,17 +76,39 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
         drawTerrain = { bounds, camera, p ->
             require(bounds == map.bounds)
             val cellSize = (camera.pixelsPerMeter * 1000.0).toFloat()
-            // Subtle noninteractive ground patches, independent of the target.
-            for (cell in map.cells) {
-                if ((cell.eastIndex * 17 + cell.northIndex * 31) % 5 == 0) {
-                    val point = p(cell.westMeters + 500.0, cell.southMeters + 500.0)
-                    if (point.x in -cellSize..(size.width + cellSize) &&
-                        point.y in -cellSize..(size.height + cellSize)) {
-                        drawOval(Color(0x226D9566),
-                            topLeft = point - Offset(cellSize * .35f, cellSize * .28f),
-                            size = Size(cellSize * .7f, cellSize * .56f))
-                    }
+            // Overlapping, irregular woodland washes rather than repeated cell circles.
+            // These are purely decorative: no contours, named terrain or answer changes.
+            fun wash(e: Double, n: Double, re: Double, rn: Double, seed: Int, ink: Color) {
+                val points = (0 until 14).map { i ->
+                    val angle = i * Math.PI / 7.0
+                    val variation = .82 + Math.floorMod(i * 37 + seed * 19, 19) / 100.0
+                    p(e + kotlin.math.cos(angle) * re * variation,
+                        n + kotlin.math.sin(angle) * rn * variation)
                 }
+                val patch = Path().apply {
+                    val first = (points.last() + points.first()) / 2f
+                    moveTo(first.x, first.y)
+                    points.forEachIndexed { i, point ->
+                        val next = points[(i + 1) % points.size]
+                        val mid = (point + next) / 2f
+                        quadraticBezierTo(point.x, point.y, mid.x, mid.y)
+                    }
+                    close()
+                }
+                drawPath(patch, ink)
+            }
+            for (cell in map.cells) {
+                val seed = Math.floorMod(cell.eastIndex * 37 + cell.northIndex * 19, 997)
+                if (seed % 5 > 1) continue
+                val e = cell.westMeters + 500.0 + (seed % 7 - 3) * 95.0
+                val n = cell.southMeters + 500.0 + (seed % 9 - 4) * 65.0
+                val center = p(e,n)
+                if (center.x !in -cellSize*2..(size.width + cellSize*2) ||
+                    center.y !in -cellSize*2..(size.height + cellSize*2)) continue
+                val re = 750.0 + (seed % 5) * 110.0
+                val rn = 500.0 + (seed % 4) * 100.0
+                wash(e,n,re,rn,seed,Color(0x26799A67))
+                wash(e+130,n-90,re*.66,rn*.75,seed+11,Color(0x1C91AC73))
             }
             // Ground-anchored decoration, independent of objective and camera.
             for (plant in placements) {
