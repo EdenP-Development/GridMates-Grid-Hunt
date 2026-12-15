@@ -249,3 +249,66 @@ val prepareExpandedWoodland by tasks.registering {
 }
 android.sourceSets.getByName("main").res.srcDir(woodlandRes)
 tasks.named("preBuild").configure { dependsOn(prepareExpandedWoodland) }
+
+
+// GH-V68-L: offline, integrity-pinned decorative vegetation resources.
+// Candidate artwork is packaged for development; visual acceptance remains separate.
+val vegetationArchive = rootProject.file("artwork/transport/GH-V68-vegetation-candidates.zip")
+val vegetationPins = rootProject.file("docs/vision/GH_V68_VEGETATION_PINS.json")
+val vegetationRes = layout.buildDirectory.dir("generated/vegetation/res")
+val prepareVegetation by tasks.registering {
+    inputs.files(vegetationArchive, vegetationPins)
+    outputs.dir(vegetationRes)
+    doLast {
+        fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        val receipt = JsonSlurper().parse(vegetationPins) as Map<*, *>
+        check(vegetationArchive.length() == (receipt["archive_bytes"] as Number).toLong())
+        check(hash(vegetationArchive.readBytes()) == receipt["archive_sha256"])
+        val records = (receipt["candidates"] as List<*>).map { it as Map<*, *> }
+        val pins = records.associate { (it["name"] as String) to (it["sha256"] as String) }
+        val names = setOf("fern_cluster", "young_pine", "mature_pine", "mature_oak",
+            "flowering_shrub", "ground_flowers", "young_oak", "autumn_broadleaf", "berry_shrub")
+            .map { "$it.png" }.toSet()
+        check(records.size == 9 && pins.keys == names)
+        val verified = mutableMapOf<String, ByteArray>()
+        ZipFile(vegetationArchive).use { zip ->
+            val entries = zip.entries().toList()
+            check(entries.size <= 20 && entries.all { it.size in 0..(1024L * 1024L) })
+            check(entries.sumOf { it.size } <= 8L * 1024L * 1024L)
+            val files = entries.filterNot { it.isDirectory }
+            val basenames = files.map { it.name.substringAfterLast('/') }
+            check(basenames.size == 10 && basenames.toSet() == names + "manifest.json")
+            check(entries.all { !it.name.startsWith("/") && !it.name.contains(92.toChar()) &&
+                ".." !in it.name.split('/') })
+            val manifestEntry = files.single { it.name.substringAfterLast('/') == "manifest.json" }
+            val raw = zip.getInputStream(manifestEntry).use { it.readNBytes(65537) }
+            check(raw.size <= 65536)
+            val manifest = JsonSlurper().parseText(raw.toString(Charsets.UTF_8)) as Map<*, *>
+            val assets = (manifest["assets"] as List<*>).map { it as Map<*, *> }
+            check(assets.size == 9 && assets.associate {
+                (it["file"] as String) to (it["sha256"] as String)
+            } == pins)
+            files.filter { it != manifestEntry }.forEach { entry ->
+                val name = entry.name.substringAfterLast('/')
+                val bytes = zip.getInputStream(entry).use { it.readNBytes(1024 * 1024 + 1) }
+                check(bytes.size in 33..(1024 * 1024) && hash(bytes) == pins[name])
+                val signature = byteArrayOf(0x89.toByte(), 80, 78, 71, 13, 10, 26, 10)
+                check(bytes.copyOfRange(0, 8).contentEquals(signature))
+                val header = ByteBuffer.wrap(bytes)
+                check(header.getInt(8) == 13 && header.getInt(12) == 0x49484452 &&
+                    header.getInt(16) == 512 && header.getInt(20) == 512)
+                verified["gh_veg_" + name] = bytes
+            }
+        }
+        check(verified.size == 9)
+        val output = vegetationRes.get().asFile
+        check(!output.exists() || output.deleteRecursively())
+        val dest = output.resolve("drawable-nodpi")
+        check(dest.mkdirs())
+        verified.forEach { (name, bytes) -> dest.resolve(name).writeBytes(bytes) }
+        println("Verified vegetation resources: " + verified.size)
+    }
+}
+android.sourceSets.getByName("main").res.srcDir(vegetationRes)
+tasks.named("preBuild").configure { dependsOn(prepareVegetation) }
