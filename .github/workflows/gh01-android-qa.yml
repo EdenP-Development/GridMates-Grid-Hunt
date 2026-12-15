@@ -8,7 +8,7 @@ on:
       - 'core/**'
       - '.github/workflows/gh01-android-qa.yml'
   push:
-    branches: [main, feature/gh-v47-audio-focus-staging, feature/gh-v47-soundtrack-packaging, feature/gh-v51-field-notes-content, feature/gh-v53-landmark-art]
+    branches: [main, feature/gh-v47-audio-focus-staging, feature/gh-v47-soundtrack-packaging, feature/gh-v51-field-notes-content, feature/gh-v53-landmark-art, feature/gh-v66-painted-renderer]
     paths:
       - 'core/**'
       - 'app/**'
