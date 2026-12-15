@@ -1,0 +1,169 @@
+{
+  "archive_sha256": "756a42a15ccefbe085635f2b6d1af5d86986d69aad8e50964587473ba1669b6f",
+  "archive_bytes": 1606991,
+  "source_run": 49474831353,
+  "candidates": [
+    {
+      "name": "fern_cluster.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        54,
+        191,
+        457,
+        480
+      ],
+      "sha256": "80ef53cdc1efe4dfb3d8347887adeb2d9e50016e0ee672c7199c15e64d321164"
+    },
+    {
+      "name": "young_pine.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        142,
+        129,
+        369,
+        480
+      ],
+      "sha256": "d15938cf3b199c3155d0ab79c83837a75508a42f4ab025009cf8f218c9087b75"
+    },
+    {
+      "name": "mature_pine.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        100,
+        32,
+        412,
+        480
+      ],
+      "sha256": "62d48a1b304cb66ee83fd77517c6af30ec69f6d3ff738e0bdb9ad966baa2b2eb"
+    },
+    {
+      "name": "mature_oak.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        32,
+        54,
+        480,
+        480
+      ],
+      "sha256": "8e561773a5d4de5d6117f8cce99573298adfed8e407bf8a810ba709e301fed2a"
+    },
+    {
+      "name": "flowering_shrub.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        78,
+        190,
+        434,
+        480
+      ],
+      "sha256": "dbaf251a13e690c430b39e405fa7fb1541e77af833a857b3aca47100c2b2b151"
+    },
+    {
+      "name": "ground_flowers.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        50,
+        217,
+        462,
+        480
+      ],
+      "sha256": "847eda750d6896637fbd2bfe372a499d1f3a6f115561268b108c98416954b31c"
+    },
+    {
+      "name": "young_oak.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        130,
+        144,
+        382,
+        480
+      ],
+      "sha256": "0eb83d7c4836dc449fabb2fb02adcbc007acdad88c9b9e03949de1a0b529e638"
+    },
+    {
+      "name": "autumn_broadleaf.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        89,
+        106,
+        423,
+        480
+      ],
+      "sha256": "8d7783d059ac9e789f32edd48c077271b0dfa8b86912e99301b19bd684be36a2"
+    },
+    {
+      "name": "berry_shrub.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_range": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        75,
+        207,
+        437,
+        480
+      ],
+      "sha256": "86d8176308bc21a29820ef88f05ce579b19f05a85deec68838855d030676b63c"
+    }
+  ]
+}
