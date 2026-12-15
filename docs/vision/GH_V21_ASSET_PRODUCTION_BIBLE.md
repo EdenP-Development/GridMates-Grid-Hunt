@@ -31,3 +31,28 @@ Cozy woodland field journal meets illustrated cartography. Warm parchment, muted
 5. Final phone review and owner approval before release or PR merge.
 
 This document is the production plan, not a claim that generated assets exist. Existing native visuals remain functional until approved replacement artwork is integrated.
+
+
+## Revision 2 — Whole-game art cohesion (GH-V68, 2026-12-14)
+
+Owner authorizes material visual overhaul, including replacing existing artwork when needed; preserve prior masters and stable gameplay identities. QA872 screenshots are integrated evidence, not final visual acceptance. The existing hand-painted woodland field-journal direction remains the identity; do not blindly accept the latest generated batch as the anchor. Establish a small reference set from inspected actual assets, then review any proposed replacement against those anchors at real gameplay scale. Reference Sudoku's Collection and Mode Art Bibles for comparison discipline, not its portrait geometry or mandatory visual duplication. Hub reviewed at 1bc0fa52b2c5ffef1fd83df5c6655b0e90ab832c; apply ESIP and ARTWORK_PIPELINE.md.
+
+### Canonical visual grammar
+- World: cozy illustrated cartography, warm matte materials, controlled natural palette, gently imperfect readable contours, coherent elevated perspective, consistent diffuse daylight and contact shadows. Avoid photorealism, glossy 3D, generic clip art, heavy black sticker outlines and gratuitous detail.
+- Map landmarks: recognizable primary silhouette, deliberate optical mass and canonical anchor. Do not confuse decoration and searchable landmarks. Compare forked oak versus ordinary trees, cairn versus arch, round pond versus reed pool, bridge versus gate. Keep terrain and landmarks spatially coherent; no duplicate Old Jetty sprite over the terrain pier.
+- Environment: terrain, water, trails, vegetation and buildings should feel physically situated in one world. Regional colors may vary (woodland moss/timber; coast sand/sea/weathered wood), but perspective, material treatment and lighting stay coherent. Scenic illustrations may carry richer detail than small map symbols.
+- Interface: map-first field journal, cream paper, forest ink, restrained brass accents, reusable controls and typography, compact contextual actions. No arbitrary platform-purple controls, unnecessary repeated headings, giant empty panels or baked labels. Preserve accessible names, contrast, 48dp targets, readable clues, large-font/narrow-screen alternatives and actual live coordinates.
+- Tool icons and rewards: distinct semantic symbols, common stroke/optical scale, no generic emoji or mandatory decorative frames. Keep selected/disabled/pressed states readable without color alone.
+- Journal, atlas and region cards: consistent framing and narrative treatment, live titles and progress; do not reuse map sprites as stretched hero illustrations. Coastal scenic sheet is an unapproved journal candidate, not runtime map artwork.
+
+### Golden reference set and decision ledger
+First inspect existing original oak/pine/waystone, environment pond/log, new forked-oak/cabin/split-boulder, actual QA872 map captures, shared tool controls, journal/atlas and regional postcard. Compare a representative tree, building, rock, water feature, tool icon, button, journal panel and scenic illustration. Record exact asset paths/revisions and hashes when selecting anchors; no blanket acceptance from this document. Use four verdicts: RETAIN (compatible), REFINE (specific defect), REPLACE (material mismatch), REPURPOSE (suitable elsewhere); uninspected assets are HOLD. Technical validity is separate from appearance. Inspect each candidate beside original relatives at fit, zoom, actual selector sizes and normal/large text where applicable. Preserve old masters and fallback until replacement is proven.
+
+### Implementation order
+1. Small reference set and actual-screen comparisons; identify strongest anchors, not arbitrary new style.
+2. Establish shared map-first UI tokens and compact controls through actual representative screen improvements.
+3. Refine woodland terrain and landmark integration; resolve indistinguishable sprites and clipping; then apply coherent coastal kit.
+4. Refine atlas, journal, rewards, mission briefing/recap and remaining screens.
+5. Execute GH_V67_VISUAL_ACCEPTANCE.md whole-game audit, correct material defects, then consolidated owner physical playtest. No repeated intermediate owner installs required. Preserve canonical coordinates, answers, save compatibility, signing, offline behavior and regression gates.
+
+Status: Revision 2 direction documented; golden reference verdicts, overhaul implementation and final visual approval are open. No existing artwork is silently approved or discarded by this revision.
