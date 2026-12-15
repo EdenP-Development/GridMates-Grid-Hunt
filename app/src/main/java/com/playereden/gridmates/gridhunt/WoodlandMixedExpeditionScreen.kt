@@ -237,7 +237,7 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
         mission === CoastalLightSurveyCandidate.run
     val clueChapter = !woodland || chapterTwo || chapterThree || expandedPreview
     val scene = when {
-        searchMap -> remember(map) { searchPrototypeScene(map) }
+        searchMap -> searchPrototypeScene(map)
         woodland -> publishedMapScene(map,mapLook)
         else -> coastalTerrainDraftScene(map,mapLook)
     }

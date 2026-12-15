@@ -78,7 +78,7 @@ private fun SearchPrototypeStage(plan: ExpeditionMissionPlan, prefs: android.con
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     var camera by remember { mutableStateOf<MapCamera?>(null) }
     val scene = if (map == ExplorationMaps.woodland) woodlandMapScene(MapLook.FIELD_GUIDE)
-        else remember(map) { searchPrototypeScene(map) }
+        else searchPrototypeScene(map)
     val objective = run.objectiveAt(step)
     val focus = LocalFocusManager.current
     val submit: () -> Unit = {

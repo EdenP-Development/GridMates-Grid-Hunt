@@ -7,6 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -33,7 +37,13 @@ internal fun isExpandedSearchMap(map: ExplorationMap): Boolean =
  * All features (including distractors) are drawn from canonical map data.
  * No active objective, answer or target selection is supplied to this renderer.
  */
-internal fun DrawScope.drawSearchPrototypeSymbol(landmark: WoodlandLandmark, center: Offset, radius: Float) {
+internal fun DrawScope.drawSearchPrototypeSymbol(landmark: WoodlandLandmark, center: Offset, radius: Float, sprite: ImageBitmap? = null) {
+    if (sprite != null) {
+        val side = (radius * 2f).roundToInt().coerceAtLeast(1)
+        drawImage(sprite, dstOffset = IntOffset((center.x - side / 2f).roundToInt(),
+            (center.y - side / 2f).roundToInt()), dstSize = IntSize(side, side))
+        return
+    }
     if (WoodlandLandmarks.byId(landmark.id) == landmark) {
         drawWoodlandLandmark(landmark.id, center, radius * .72f, false)
         return
@@ -43,15 +53,18 @@ internal fun DrawScope.drawSearchPrototypeSymbol(landmark: WoodlandLandmark, cen
 
 @Composable
 internal fun SearchPrototypeSwatch(landmark: WoodlandLandmark, symbolSize: Dp) {
+    val sprite = expandedWoodlandBitmap(landmark.id)
     Canvas(Modifier.size(symbolSize).background(Color(0xFFF3E8CE))
         .semantics { contentDescription = landmark.name + " map symbol" }) {
-        drawSearchPrototypeSymbol(landmark, center, size.minDimension * .35f)
+        drawSearchPrototypeSymbol(landmark, center, size.minDimension * .43f, sprite)
     }
 }
 
+@Composable
 internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
     require(isExpandedSearchMap(map))
     val terrain = SearchTerrainPrototype.forMap(map)
+    val sprites = expandedWoodlandBitmaps(map.landmarks.map { it.id })
     return MapScene(
         map = map,
         backdrop = listOf(Color(0xFFCFDBCB), Color(0xFFB4C9B3)),
@@ -137,7 +150,7 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
                 val point = p(landmark.point.easting, landmark.point.northing)
                 if (point.x in -radius..(size.width + radius) &&
                     point.y in -radius..(size.height + radius)) {
-                    drawSearchPrototypeSymbol(landmark, point, radius)
+                    drawSearchPrototypeSymbol(landmark, point, radius, sprites[landmark.id])
                 }
             }
         }
