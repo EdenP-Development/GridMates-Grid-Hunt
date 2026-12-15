@@ -187,3 +187,52 @@ tasks.named("preBuild").configure { dependsOn(prepareTabletopSoundtrack) }
 tasks.matching { it.name in setOf("preBetaBuild", "preReleaseBuild") }.configureEach {
     dependsOn(requireDistributionSoundtrack)
 }
+
+
+// GH-V66-M: pinned, offline expanded woodland runtime artwork.
+val woodlandArchive = rootProject.file("artwork/transport/GridHunt-Woodland-Runtime-v1.zip")
+val woodlandRes = layout.buildDirectory.dir("generated/expandedWoodland/res")
+val prepareExpandedWoodland by tasks.registering {
+    inputs.file(woodlandArchive)
+    outputs.dir(woodlandRes)
+    doLast {
+        val expected = setOf("forked_oak", "stone_arch", "wooden_bridge", "reed_pool",
+            "survey_cabin", "fallen_log", "fern_patch", "stone_cairn", "lookout",
+            "trail_shelter", "round_pond", "split_boulder", "wildflower_bank",
+            "trail_gate", "hollow_stump", "water_wheel")
+            .map { "runtime/gh_search_$it.png" }.toSet()
+        check(woodlandArchive.length() == 1399300L) { "Woodland archive size mismatch" }
+        val hash = MessageDigest.getInstance("SHA-256").digest(woodlandArchive.readBytes())
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        check(hash == "2e72921fa604b28fe34d8d28346c4e5c1a3f51c33f94669bb76fe80b3fd08739") {
+            "Woodland archive checksum mismatch"
+        }
+        val verified = mutableMapOf<String, ByteArray>()
+        ZipFile(woodlandArchive).use { zip ->
+            val entries = zip.entries().toList()
+            check(entries.size == expected.size && entries.map { it.name }.toSet() == expected &&
+                entries.none { it.isDirectory }) { "Unexpected woodland archive inventory" }
+            entries.forEach { entry ->
+                val bytes = zip.getInputStream(entry).use { it.readNBytes(512 * 1024 + 1) }
+                check(bytes.size in 33..(512 * 1024)) { "Invalid woodland sprite size" }
+                val signature = byteArrayOf(0x89.toByte(), 80, 78, 71, 13, 10, 26, 10)
+                check(bytes.copyOfRange(0, 8).contentEquals(signature))
+                val header = java.nio.ByteBuffer.wrap(bytes)
+                check(header.getInt(8) == 13 && header.getInt(12) == 0x49484452 &&
+                    header.getInt(16) == 256 && header.getInt(20) == 256 &&
+                    bytes[24].toInt() == 8 && bytes[25].toInt() == 6) {
+                    "Expected 256x256 RGBA PNG: " + entry.name
+                }
+                verified[entry.name.substringAfterLast('/')] = bytes
+            }
+        }
+        val output = woodlandRes.get().asFile
+        check(!output.exists() || output.deleteRecursively())
+        val dest = output.resolve("drawable-nodpi")
+        check(dest.mkdirs())
+        verified.forEach { (name, bytes) -> dest.resolve(name).writeBytes(bytes) }
+        println("Verified expanded woodland: " + verified.size + " sprites; SHA-256 " + hash)
+    }
+}
+android.sourceSets.getByName("main").res.srcDir(woodlandRes)
+tasks.named("preBuild").configure { dependsOn(prepareExpandedWoodland) }
