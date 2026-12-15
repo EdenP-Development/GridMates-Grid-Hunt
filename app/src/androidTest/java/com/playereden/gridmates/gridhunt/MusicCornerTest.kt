@@ -62,7 +62,7 @@ class MusicCornerTest {
             assertTrue(prefs.getBoolean("paused", false))
             compose.onNodeWithTag("musicPlayPause").assertTextContains("Play")
             assertEquals(before, protected.map { it.all.toMap() })
-            tap("musicBack")
+            compose.onNodeWithTag("musicBack").assertIsDisplayed().performClick()
             compose.onNodeWithTag("settingsMusic").assertExists()
             tap("settingsBack")
             compose.onNodeWithTag("openQuickPlay").assertExists()
