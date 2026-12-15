@@ -211,9 +211,18 @@ val prepareExpandedWoodland by tasks.registering {
         val verified = mutableMapOf<String, ByteArray>()
         ZipFile(woodlandArchive).use { zip ->
             val entries = zip.entries().toList()
-            check(entries.size == expected.size && entries.map { it.name }.toSet() == expected &&
+            val manifestName = "runtime/manifest.json"
+            val inventory = expected + manifestName
+            check(entries.size == inventory.size && entries.map { it.name }.toSet() == inventory &&
                 entries.none { it.isDirectory }) { "Unexpected woodland archive inventory" }
-            entries.forEach { entry ->
+            val manifestBytes = zip.getInputStream(zip.getEntry(manifestName)).use { it.readNBytes(65537) }
+            check(manifestBytes.size <= 65536) { "Woodland manifest too large" }
+            val records = (JsonSlurper().parseText(manifestBytes.toString(Charsets.UTF_8)) as List<*>)
+                .map { it as Map<*, *> }
+            val pins = records.associate { "runtime/" + (it["file"] as String) to (it["sha256"] as String) }
+            check(records.size == expected.size && pins.keys == expected &&
+                pins.values.all { it.matches(Regex("[0-9a-f]{64}")) }) { "Invalid woodland manifest" }
+            entries.filter { it.name in expected }.forEach { entry ->
                 val bytes = zip.getInputStream(entry).use { it.readNBytes(512 * 1024 + 1) }
                 check(bytes.size in 33..(512 * 1024)) { "Invalid woodland sprite size" }
                 val signature = byteArrayOf(0x89.toByte(), 80, 78, 71, 13, 10, 26, 10)
@@ -224,6 +233,9 @@ val prepareExpandedWoodland by tasks.registering {
                     bytes[24].toInt() == 8 && bytes[25].toInt() == 6) {
                     "Expected 256x256 RGBA PNG: " + entry.name
                 }
+                val memberHash = MessageDigest.getInstance("SHA-256").digest(bytes)
+                    .joinToString("") { "%02x".format(it.toInt() and 255) }
+                check(memberHash == pins[entry.name]) { "Woodland sprite checksum mismatch: " + entry.name }
                 verified[entry.name.substringAfterLast('/')] = bytes
             }
         }
