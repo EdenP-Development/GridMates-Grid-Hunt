@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -65,6 +66,8 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
     require(isExpandedSearchMap(map))
     val terrain = SearchTerrainPrototype.forMap(map)
     val sprites = expandedWoodlandBitmaps(map.landmarks.map { it.id })
+    val vegetation = vegetationBitmaps()
+    val placements = remember(map) { searchVegetationPlacements(map) }
     return MapScene(
         map = map,
         backdrop = listOf(Color(0xFFCFDBCB), Color(0xFFB4C9B3)),
@@ -85,41 +88,18 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
                     }
                 }
             }
-            // Low-contrast woodland clusters, deliberately excluded from landmark
-            // cells and drawn below paths so they cannot hide searchable objects.
-            val occupied = map.landmarks.map { it.cell }.toSet()
-            for (cell in map.cells) {
-                if (cell in occupied || (cell.eastIndex * 37 + cell.northIndex * 19) % 7 > 1) continue
-                val point = p(cell.westMeters + 500.0, cell.southMeters + 500.0)
-                if (point.x !in -cellSize..(size.width + cellSize) ||
-                    point.y !in -cellSize..(size.height + cellSize)) continue
-                // Decorative groves use a stable cell seed, never the objective.
-                val seed = cell.eastIndex * 37 + cell.northIndex * 19
-                drawOval(Color(0x18728A58), point - Offset(cellSize * .37f, cellSize * .22f),
-                    Size(cellSize * .74f, cellSize * .44f))
-                for (i in 0..2) {
-                    val c = point + Offset((i - 1) * cellSize * .21f,
-                        (((seed + i * 7) % 5) - 2) * cellSize * .055f)
-                    val r = cellSize * (.105f + ((seed + i * 3) % 4) * .012f)
-                    drawOval(Color(0x224A6644), c + Offset(-r, r * .38f), Size(r * 2.2f, r * .95f))
-                    if ((seed + i) % 3 == 0) {
-                        // Quiet tapered evergreen silhouette, distinct from named landmark art.
-                        val tree = Path().apply {
-                            moveTo(c.x, c.y - r * 1.55f)
-                            lineTo(c.x - r * .72f, c.y - r * .12f)
-                            lineTo(c.x - r * .4f, c.y - r * .12f)
-                            lineTo(c.x - r, c.y + r * .66f)
-                            lineTo(c.x + r, c.y + r * .66f)
-                            lineTo(c.x + r * .4f, c.y - r * .12f)
-                            lineTo(c.x + r * .72f, c.y - r * .12f)
-                            close()
-                        }
-                        drawPath(tree, Color(0x66728F62))
-                    } else {
-                        drawOval(Color(0x6686A370), c - Offset(r, r * .9f), Size(r * 2f, r * 1.8f))
-                        drawOval(Color(0x559EAF7A), c - Offset(r * .72f, r * .75f), Size(r * 1.2f, r))
-                    }
-                }
+            // Ground-anchored decoration, independent of objective and camera.
+            for (plant in placements) {
+                val bitmap = vegetation[plant.artwork] ?: continue
+                val ground = p(plant.easting, plant.northing)
+                val side = (plant.meters * camera.pixelsPerMeter).toFloat()
+                if (side < 3f || ground.x + side < 0 || ground.x - side > size.width ||
+                    ground.y + side < 0 || ground.y - side > size.height) continue
+                val pixels = side.roundToInt().coerceAtLeast(1)
+                drawImage(bitmap, dstOffset = IntOffset(
+                    (ground.x - pixels * plant.artwork.anchorX).roundToInt(),
+                    (ground.y - pixels * plant.artwork.anchorY).roundToInt()),
+                    dstSize = IntSize(pixels, pixels), alpha = .82f)
             }
             // Water and trails are below every canonical landmark and grid overlay.
             fun route(points: List<WorldPoint>, color: Color, width: Float) {
