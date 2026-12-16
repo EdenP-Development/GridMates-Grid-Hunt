@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performImeAction
@@ -400,6 +401,17 @@ class HomeNavigationTest {
         compose.onNodeWithText("GOLDEN SPOT 1 OF 5").assertExists()
     }
 
+    // Use the same deterministic text replacement used by generated-hunt tests.
+    // Wait for the input value before tapping the real visible submit control.
+    private fun submitTreasureCode(code: String) {
+        val input = compose.onNodeWithTag("treasureCodeInput")
+        input.performTextReplacement(code)
+        input.assertTextContains(code)
+        compose.waitForIdle()
+        compose.onNodeWithTag("checkTreasure").assertIsEnabled().performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
     @Test fun treasureChecklistMarksCorrectLandmarkAndResumes() {
         InstrumentationRegistry.getInstrumentation().targetContext
             .getSharedPreferences("gridhunt_treasure_checklist_v1", Context.MODE_PRIVATE)
@@ -410,17 +422,14 @@ class HomeNavigationTest {
         compose.onNodeWithTag("openTreasure").performScrollTo().performClick()
         compose.onNodeWithText("0 of 4 woodland discoveries").assertExists()
         compose.onNodeWithTag("treasureItem_mushroom-nook").assertExists()
-        compose.onNodeWithTag("treasureCodeInput").performTextInput("2539")
-        compose.onNodeWithTag("checkTreasure").performClick()
+        submitTreasureCode("2539")
         // A wrong number must not cross off the target.
         compose.onNodeWithText("0 of 4 woodland discoveries").assertExists()
-        compose.onNodeWithTag("treasureCodeInput").performTextReplacement("2538")
-        compose.onNodeWithTag("checkTreasure").performClick()
+        submitTreasureCode("2538")
         compose.onNodeWithText("1 of 4 woodland discoveries").assertExists()
 
         compose.onNodeWithTag("treasureItem_acorn-nook").performClick()
-        compose.onNodeWithTag("treasureCodeInput").performTextInput("2641")
-        compose.onNodeWithTag("checkTreasure").performClick()
+        submitTreasureCode("2641")
         compose.onNodeWithText("2 of 4 woodland discoveries").assertExists()
         compose.onNodeWithTag("treasureHome").performClick()
         compose.activityRule.scenario.recreate()
@@ -452,8 +461,7 @@ class HomeNavigationTest {
         compose.onNodeWithTag("treasureItem_mushroom-nook").assertExists()
         compose.onNodeWithTag("activeTreasurePreview").assertExists()
         compose.onNodeWithContentDescription("Mushroom Nook map symbol").assertExists()
-        compose.onNodeWithTag("treasureCodeInput").performTextInput("2538")
-        compose.onNodeWithTag("checkTreasure").performClick()
+        submitTreasureCode("2538")
         compose.onNodeWithText("1 of 4 woodland discoveries").assertExists()
     }
 
