@@ -312,3 +312,68 @@ val prepareVegetation by tasks.registering {
 }
 android.sourceSets.getByName("main").res.srcDir(vegetationRes)
 tasks.named("preBuild").configure { dependsOn(prepareVegetation) }
+
+
+// GH-V68-N5: reproduce the verified top-down landmark archive offline.
+// Environmental candidates remain staged until explicit renderer bindings.
+val storybookParts = rootProject.fileTree("artwork/transport/gh-v68-n4") { include("part-*") }
+val storybookRes = layout.buildDirectory.dir("generated/storybook/res")
+val prepareStorybookLandmarks by tasks.registering {
+    inputs.files(storybookParts)
+    outputs.dir(storybookRes)
+    doLast {
+        fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        val parts = storybookParts.files.sortedBy { it.name }
+        check(parts.map { it.name } == (0 until 15).map { "part-" + it.toString().padStart(3, '0') })
+        check(parts.sumOf { it.length() } == 5796054L)
+        val raw = java.io.ByteArrayOutputStream().apply {
+            parts.forEach { part -> part.inputStream().use { it.copyTo(this) } }
+        }.toByteArray()
+        check(hash(raw) == "7a12b6d737d3b761acb01f1a9a46b165da1b7dde316f1f7c03762cf293ea058c")
+        val temporary = java.io.File.createTempFile("storybook-", ".zip", temporaryDir)
+        try {
+            temporary.writeBytes(raw)
+            val verified = mutableMapOf<String, ByteArray>()
+            ZipFile(temporary).use { zip ->
+                val entries = zip.entries().toList()
+                check(entries.size == 35 && entries.map { it.name }.toSet().size == 35)
+                check(entries.all { !it.isDirectory && it.size in 0..(8L * 1024 * 1024) &&
+                    !it.name.startsWith("/") && !it.name.contains(92.toChar()) && ".." !in it.name.split('/') })
+                check(entries.sumOf { it.size } <= 8L * 1024 * 1024)
+                val meta = zip.getInputStream(zip.getEntry("manifest.json")).use { it.readNBytes(262145) }
+                check(meta.size <= 262144)
+                val manifest = JsonSlurper().parseText(meta.toString(Charsets.UTF_8)) as Map<*, *>
+                val assets = (manifest["assets"] as List<*>).map { it as Map<*, *> }
+                val pins = assets.associate { (it["file"] as String) to (it["sha256"] as String) }
+                check(assets.size == 31 && pins.size == 31)
+                check(entries.map { it.name }.toSet() == pins.keys + setOf("manifest.json",
+                    "processing_recipe.py", "review/landmarks-scale.png", "review/environment-scale.png"))
+                for ((name, pin) in pins) {
+                    check(name.matches(Regex("(environment|landmarks)/[a-z0-9_-]+[.]png")))
+                    val bytes = zip.getInputStream(zip.getEntry(name)).use { it.readNBytes(1024 * 1024 + 1) }
+                    check(bytes.size in 33..(1024 * 1024) && hash(bytes) == pin)
+                    val header = ByteBuffer.wrap(bytes)
+                    check(header.getInt(0) == 0x89504e47.toInt() && header.getInt(4) == 0x0d0a1a0a &&
+                        header.getInt(8) == 13 && header.getInt(12) == 0x49484452 &&
+                        header.getInt(16) == 512 && header.getInt(20) == 512)
+                    if (name.startsWith("landmarks/")) {
+                        val resource = "gh_story_" + name.substringAfterLast('/').replace('-', '_')
+                        check(verified.put(resource, bytes) == null)
+                    }
+                }
+            }
+            check(verified.size == 16)
+            val output = storybookRes.get().asFile
+            check(!output.exists() || output.deleteRecursively())
+            val dest = output.resolve("drawable-nodpi")
+            check(dest.mkdirs())
+            verified.forEach { (name, bytes) -> dest.resolve(name).writeBytes(bytes) }
+            println("Verified storybook landmark resources: " + verified.keys.sorted().joinToString())
+        } finally {
+            temporary.delete()
+        }
+    }
+}
+android.sourceSets.getByName("main").res.srcDir(storybookRes)
+tasks.named("preBuild").configure { dependsOn(prepareStorybookLandmarks) }
