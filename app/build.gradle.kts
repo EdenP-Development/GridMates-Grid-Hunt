@@ -1,3 +1,5 @@
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.nio.ByteBuffer
 import java.net.URI
 import java.util.zip.ZipFile
@@ -327,11 +329,11 @@ val prepareStorybookLandmarks by tasks.registering {
         val parts = storybookParts.files.sortedBy { it.name }
         check(parts.map { it.name } == (0 until 15).map { "part-" + it.toString().padStart(3, '0') })
         check(parts.sumOf { it.length() } == 5796054L)
-        val raw = java.io.ByteArrayOutputStream().apply {
+        val raw = ByteArrayOutputStream().apply {
             parts.forEach { part -> part.inputStream().use { it.copyTo(this) } }
         }.toByteArray()
         check(hash(raw) == "7a12b6d737d3b761acb01f1a9a46b165da1b7dde316f1f7c03762cf293ea058c")
-        val temporary = java.io.File.createTempFile("storybook-", ".zip", temporaryDir)
+        val temporary = File.createTempFile("storybook-", ".zip", temporaryDir)
         try {
             temporary.writeBytes(raw)
             val verified = mutableMapOf<String, ByteArray>()
