@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -82,7 +81,7 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
             fun wash(e: Double, n: Double, re: Double, rn: Double, seed: Int, ink: Color) {
                 val points = (0 until 14).map { i ->
                     val angle = i * Math.PI / 7.0
-                    val variation = .82 + Math.floorMod(i * 37 + seed * 19, 19) / 100.0
+                    val variation = .87 + .12 * kotlin.math.sin(angle * 3 + seed * .71) + .08 * kotlin.math.cos(angle * 5 + seed * .39)
                     p(e + kotlin.math.cos(angle) * re * variation,
                         n + kotlin.math.sin(angle) * rn * variation)
                 }
@@ -100,16 +99,16 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
             }
             for (cell in map.cells) {
                 val seed = Math.floorMod(cell.eastIndex * 37 + cell.northIndex * 19, 997)
-                if (seed % 5 > 1) continue
+                if (seed % 7 > 1) continue
                 val e = cell.westMeters + 500.0 + (seed % 7 - 3) * 95.0
                 val n = cell.southMeters + 500.0 + (seed % 9 - 4) * 65.0
                 val center = p(e,n)
                 if (center.x !in -cellSize*2..(size.width + cellSize*2) ||
                     center.y !in -cellSize*2..(size.height + cellSize*2)) continue
-                val re = 750.0 + (seed % 5) * 110.0
-                val rn = 500.0 + (seed % 4) * 100.0
-                wash(e,n,re,rn,seed,Color(0x26799A67))
-                wash(e+130,n-90,re*.66,rn*.75,seed+11,Color(0x1C91AC73))
+                val re = 950.0 + (seed % 5) * 150.0
+                val rn = 650.0 + (seed % 4) * 140.0
+                wash(e,n,re,rn,seed,Color(0x20799A67))
+                wash(e+130,n-90,re*.66,rn*.75,seed+11,Color(0x1291AC73))
             }
             // Ground-anchored decoration, independent of objective and camera.
             for (plant in placements) {
@@ -123,35 +122,45 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
                     (ground.x - pixels * plant.artwork.anchorX).roundToInt(),
                     (ground.y - pixels * plant.artwork.anchorY).roundToInt())
                 val extent = IntSize(pixels, pixels)
-                // Warm printed contact shadow, sized to the visible artwork rather
-                // than the padded source canvas. No change to world geometry.
-                val width = side * plant.artwork.visibleWidth / 512f * .76f
-                val height = (width * .22f).coerceAtLeast(1f)
-                drawOval(Color(0x24665E40),
-                    topLeft = ground - Offset(width / 2f, height / 2f),
+                // Overhead canopy shadow follows the actual visible footprint.
+                // The illustrated PNG already contains its own ink outline.
+                val width = side * plant.artwork.visibleWidth / 512f * .83f
+                val height = side * plant.artwork.visibleHeight / 512f * .78f
+                drawOval(Color(0x20665E40),
+                    topLeft = ground - Offset(width / 2f, height / 2f) + Offset(side * .025f, side * .035f),
                     size = Size(width, height))
-                // A restrained ink edge at readable scales. Keep tiny overview
-                // silhouettes clean and cap thickness at high zoom.
-                if (pixels >= 12) {
-                    val edge = (pixels * .018f).roundToInt().coerceIn(1, 2)
-                    val ink = ColorFilter.tint(Color(0xFF75664A))
-                    for (offset in listOf(IntOffset(-edge, 0), IntOffset(edge, 0),
-                        IntOffset(0, -edge), IntOffset(0, edge))) {
-                        drawImage(bitmap, dstOffset = origin + offset, dstSize = extent,
-                            alpha = .20f, colorFilter = ink)
-                    }
-                }
-                drawImage(bitmap, dstOffset = origin, dstSize = extent, alpha = .76f)
+                drawImage(bitmap, dstOffset = origin, dstSize = extent, alpha = .92f)
             }
             // Water and trails are below every canonical landmark and grid overlay.
             fun route(points: List<WorldPoint>, color: Color, width: Float) {
                 val path = Path().apply {
                     val first = p(points.first().easting, points.first().northing)
                     moveTo(first.x, first.y)
-                    points.drop(1).forEach { point ->
-                        val next = p(point.easting, point.northing)
-                        lineTo(next.x, next.y)
+                    // Round only a short portion of each corner. The canonical
+                    // segments remain authoritative for placement and puzzles.
+                    // Preserve endpoints and keep the deviation bounded to 35 m.
+                    val projected = points.map { p(it.easting, it.northing) }
+                    val cap = (camera.pixelsPerMeter * 35.0).toFloat()
+                    for (i in 1 until projected.lastIndex) {
+                        val prev = projected[i - 1]
+                        val corner = projected[i]
+                        val next = projected[i + 1]
+                        val incoming = prev - corner
+                        val outgoing = next - corner
+                        val a = incoming.getDistance()
+                        val b = outgoing.getDistance()
+                        if (a <= 0f || b <= 0f) {
+                            lineTo(corner.x, corner.y)
+                            continue
+                        }
+                        val trim = minOf(cap, a * .22f, b * .22f)
+                        val enter = corner + incoming * (trim / a)
+                        val exit = corner + outgoing * (trim / b)
+                        lineTo(enter.x, enter.y)
+                        quadraticBezierTo(corner.x, corner.y, exit.x, exit.y)
                     }
+                    val last = projected.last()
+                    lineTo(last.x, last.y)
                 }
                 drawPath(path, color, style = Stroke(width = width,
                     cap = StrokeCap.Round, join = StrokeJoin.Round))
