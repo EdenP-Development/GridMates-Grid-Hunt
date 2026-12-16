@@ -1,0 +1,53 @@
+name: GH-V68-N5 artwork integrity
+on:
+  push:
+    branches: [feature/gh-v66-painted-renderer]
+    paths:
+      - 'artwork/transport/gh-v68-n4/**'
+      - '.github/workflows/gh-v68-n4-artwork.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import hashlib, io, json, zipfile
+          from PIL import Image
+          parts = sorted(Path('artwork/transport/gh-v68-n4').glob('part-*'))
+          assert [p.name for p in parts] == [f'part-{i:03}' for i in range(15)]
+          raw = b''.join(p.read_bytes() for p in parts)
+          assert len(raw) == 5796054
+          assert hashlib.sha256(raw).hexdigest() == '7a12b6d737d3b761acb01f1a9a46b165da1b7dde316f1f7c03762cf293ea058c'
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              entries = z.infolist()
+              assert len(entries) == 35 and len(set(z.namelist())) == 35
+              assert sum(e.file_size for e in entries) <= 8*1024*1024
+              assert all(not PurePosixPath(e.filename).is_absolute() and '..' not in PurePosixPath(e.filename).parts for e in entries)
+              assert z.testzip() is None
+              manifest = json.loads(z.read('manifest.json'))['assets']
+              assert len(manifest) == 31
+              names = {a['file'] for a in manifest}
+              assert len(names) == 31
+              assert set(z.namelist()) == names | {'manifest.json','processing_recipe.py','review/landmarks-scale.png','review/environment-scale.png'}
+              assert sum(n.startswith('environment/') for n in names) == 15
+              assert sum(n.startswith('landmarks/') for n in names) == 16
+              for a in manifest:
+                  data = z.read(a['file'])
+                  assert hashlib.sha256(data).hexdigest() == a['sha256'], a['file']
+                  with Image.open(io.BytesIO(data)) as im:
+                      im.load()
+                      assert im.format == 'PNG' and im.size == (512,512)
+                      alpha = im.convert('RGBA').getchannel('A')
+                      assert list(alpha.getbbox()) == a['alpha_bounds']
+                      assert alpha.getextrema()[0] == 0 and alpha.getextrema()[1] > 0
+              print('PASS: 31 independently verified sprites, archive and manifest')
+          PY
