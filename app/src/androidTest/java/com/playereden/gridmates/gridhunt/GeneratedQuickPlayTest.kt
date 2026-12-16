@@ -48,8 +48,11 @@ class GeneratedQuickPlayTest {
             (store.read() as QuickPlayStore.ReadResult.Ready).session
         fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
         fun solve(code: String) {
-            compose.onNodeWithTag("customGoldInput").performTextReplacement(code)
-            compose.onNodeWithTag("customGoldCheck").performClick()
+            val input = compose.onNodeWithTag("customGoldInput")
+            input.performTextReplacement(code)
+            input.assertTextContains(code)
+            compose.onNodeWithTag("customGoldCheck").assertIsEnabled()
+            input.performImeAction()
             compose.waitForIdle()
         }
         try {

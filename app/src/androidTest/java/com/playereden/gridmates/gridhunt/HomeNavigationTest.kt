@@ -960,8 +960,11 @@ class HomeNavigationTest {
         org.junit.Assert.assertEquals(3, checklist.toSet().size)
         checklist.forEachIndexed { index, code ->
             compose.onNodeWithTag("customChecklistItem_${ids.getValue(code)}").assertExists()
-            compose.onNodeWithTag("customChecklistInput").performTextReplacement(code)
-            compose.onNodeWithTag("customChecklistCheck").performClick()
+            val input = compose.onNodeWithTag("customChecklistInput")
+            input.performTextReplacement(code)
+            input.assertTextContains(code)
+            compose.onNodeWithTag("customChecklistCheck").assertIsEnabled()
+            input.performImeAction()
             compose.waitForIdle()
             org.junit.Assert.assertEquals("Checklist objective $index ($code), sequence=$checklist", index + 1, custom.getInt("step", 0))
         }

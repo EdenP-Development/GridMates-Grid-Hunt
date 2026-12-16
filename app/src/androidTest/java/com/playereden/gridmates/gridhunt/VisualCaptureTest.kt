@@ -142,8 +142,12 @@ class VisualCaptureTest {
     }
 
     private fun enterSpotCode(reference: String) {
-        compose.onNodeWithTag("reverseCodeInput").performTextInput(reference)
-        compose.onNodeWithTag("checkReverse").performClick()
+        val input = compose.onNodeWithTag("reverseCodeInput")
+        input.performTextReplacement(reference)
+        input.assertTextContains(reference)
+        compose.onNodeWithTag("checkReverse").assertIsEnabled()
+        input.performImeAction()
+        compose.waitForIdle()
     }
 
     @Test fun captureExplorerHomeAdventureAndCustomShell() {
