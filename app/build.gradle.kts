@@ -360,7 +360,7 @@ val prepareStorybookLandmarks by tasks.registering {
                         header.getInt(8) == 13 && header.getInt(12) == 0x49484452 &&
                         header.getInt(16) == 512 && header.getInt(20) == 512)
                     if (name.startsWith("landmarks/") || name.startsWith("environment/")) {
-                        val resource = (if (name.startsWith("environment/")) "gh_env_" else "gh_story_") + name.substringAfterLast('/').replace('-', '_')
+                        val resource = (if (name.startsWith("environment/")) "gh_story_env_" else "gh_story_") + name.substringAfterLast('/').replace('-', '_')
                         check(verified.put(resource, bytes) == null)
                     }
                 }
