@@ -408,7 +408,7 @@ class HomeNavigationTest {
         input.performTextReplacement(code)
         input.assertTextContains(code)
         compose.waitForIdle()
-        compose.onNodeWithTag("checkTreasure").assertIsEnabled().performScrollTo().performClick()
+        compose.onNodeWithTag("checkTreasure").assertIsEnabled().performClick()
         compose.waitForIdle()
     }
 
