@@ -359,13 +359,13 @@ val prepareStorybookLandmarks by tasks.registering {
                     check(header.getInt(0) == 0x89504e47.toInt() && header.getInt(4) == 0x0d0a1a0a &&
                         header.getInt(8) == 13 && header.getInt(12) == 0x49484452 &&
                         header.getInt(16) == 512 && header.getInt(20) == 512)
-                    if (name.startsWith("landmarks/")) {
-                        val resource = "gh_story_" + name.substringAfterLast('/').replace('-', '_')
+                    if (name.startsWith("landmarks/") || name.startsWith("environment/")) {
+                        val resource = (if (name.startsWith("environment/")) "gh_env_" else "gh_story_") + name.substringAfterLast('/').replace('-', '_')
                         check(verified.put(resource, bytes) == null)
                     }
                 }
             }
-            check(verified.size == 16)
+            check(verified.size == 31)
             val output = storybookRes.get().asFile
             check(!output.exists() || output.deleteRecursively())
             val dest = output.resolve("drawable-nodpi")

@@ -43,7 +43,7 @@ internal fun searchVegetationPlacements(map: ExplorationMap): List<VegetationPla
             if (!map.bounds.contains(WorldPoint(e - half, bottom)) ||
                 !map.bounds.contains(WorldPoint(e + half, top))) continue
             // Circumscribed envelope around ground anchor conservatively protects routes.
-            val reach = hypot(half, meters * kind.anchorY)
+            val reach = hypot(half, meters * maxOf(kind.anchorY, 1f - kind.anchorY))
             if (map.landmarks.any { hypot(it.point.easting - e, it.point.northing - n) < reach + 350.0 }) continue
             if (streams.any { line -> line.zipWithNext().any { (a,b) -> distanceToSegment(e,n,a,b) < reach + 170.0 } }) continue
             if (terrain.trails.any { line -> line.zipWithNext().any { (a,b) -> distanceToSegment(e,n,a,b) < reach + 85.0 } }) continue
