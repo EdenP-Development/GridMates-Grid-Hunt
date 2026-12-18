@@ -27,6 +27,54 @@ class SearchPrototypePlaytestTest {
         assertNull(expandedWoodlandResources["not-a-canonical-landmark"])
     }
 
+    @Test fun expandedVegetationIsStableVariedAndClearOfCanonicalFeatures() {
+        fun segmentDistance(plant: VegetationPlacement, a: WorldPoint, b: WorldPoint): Double {
+            val dx = b.easting - a.easting
+            val dy = b.northing - a.northing
+            val squared = dx * dx + dy * dy
+            val along = if (squared == 0.0) 0.0 else
+                (((plant.easting - a.easting) * dx + (plant.northing - a.northing) * dy) / squared)
+                    .coerceIn(0.0, 1.0)
+            return kotlin.math.hypot(plant.easting - (a.easting + along * dx),
+                plant.northing - (a.northing + along * dy))
+        }
+        for (map in listOf(SearchExpeditionPrototype.survey.chapter.map,
+            SearchExpeditionPrototype.milestone.chapter.map)) {
+            val plants = searchVegetationPlacements(map)
+            assertEquals(plants, searchVegetationPlacements(map))
+            assertTrue("Nonempty, bounded decoration", plants.size in 10..(map.cells.size * 4))
+            assertTrue("Multiple artwork families", plants.map { it.artwork.resourceId }.distinct().size >= 3)
+            assertTrue("Nonuniform optical sizes", plants.map { it.meters }.distinct().size > 10)
+            val terrain = SearchTerrainPrototype.forMap(map)
+            val streams = listOf(terrain.stream, SearchTerrainPrototype.westernStream)
+            for ((index, plant) in plants.withIndex()) {
+                val half = plant.meters / 2
+                val top = plant.northing + plant.meters * plant.artwork.anchorY
+                val bottom = plant.northing - plant.meters * (1 - plant.artwork.anchorY)
+                assertTrue(map.bounds.contains(WorldPoint(plant.easting - half, bottom)))
+                assertTrue(map.bounds.contains(WorldPoint(plant.easting + half, top)))
+                val reach = kotlin.math.hypot(half, plant.meters *
+                    maxOf(plant.artwork.anchorY, 1f - plant.artwork.anchorY))
+                for (landmark in map.landmarks) {
+                    assertFalse(landmark.cell.eastIndex == (plant.easting / 1000).toInt() &&
+                        landmark.cell.northIndex == (plant.northing / 1000).toInt())
+                    assertTrue(kotlin.math.hypot(landmark.point.easting - plant.easting,
+                        landmark.point.northing - plant.northing) >= reach + 350.0)
+                }
+                for (line in streams) for ((a, b) in line.zipWithNext()) {
+                    assertTrue(segmentDistance(plant, a, b) >= reach + 170.0 - .000001)
+                }
+                for (line in terrain.trails) for ((a, b) in line.zipWithNext()) {
+                    assertTrue(segmentDistance(plant, a, b) >= reach + 85.0 - .000001)
+                }
+                for (other in plants.drop(index + 1)) {
+                    assertTrue(kotlin.math.hypot(plant.easting - other.easting,
+                        plant.northing - other.northing) >= (plant.meters + other.meters) * .38 + 30.0)
+                }
+            }
+        }
+    }
+
     @Test fun completeAllFourStagesAndResumePartialSearch() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val prefs = context.getSharedPreferences("gridhunt_search_prototype_r1", Context.MODE_PRIVATE)
