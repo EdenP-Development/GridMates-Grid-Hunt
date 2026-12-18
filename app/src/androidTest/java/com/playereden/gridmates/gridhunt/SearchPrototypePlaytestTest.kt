@@ -27,6 +27,61 @@ class SearchPrototypePlaytestTest {
         assertNull(expandedWoodlandResources["not-a-canonical-landmark"])
     }
 
+    @Test fun cartographicCurvesPreserveVerticesAndStayInsideReservedCorridors() {
+        // Outermost visible stroke radius plus the maximum curve deviation
+        // must fit within the decoration clearance even at maximum zoom.
+        assertTrue(STREAM_DECORATION_CLEARANCE_METERS >= STREAM_ROUTE_DEVIATION_METERS + 150.0)
+        assertTrue(TRAIL_DECORATION_CLEARANCE_METERS >= TRAIL_ROUTE_DEVIATION_METERS + 75.0)
+        var curvedSegments = 0
+        for (map in listOf(SearchExpeditionPrototype.survey.chapter.map,
+            SearchExpeditionPrototype.milestone.chapter.map)) {
+            val terrain = SearchTerrainPrototype.forMap(map)
+            val routes = listOf(terrain.stream, SearchTerrainPrototype.westernStream)
+                .map { it to STREAM_ROUTE_DEVIATION_METERS } +
+                terrain.trails.map { it to TRAIL_ROUTE_DEVIATION_METERS }
+            for ((points, budget) in routes) {
+                val curves = cartographicRouteCurves(points, budget)
+                assertEquals(curves, cartographicRouteCurves(points, budget))
+                assertEquals(points.size - 1, curves.size)
+                for ((i, segment) in curves.withIndex()) {
+                    assertEquals(points[i], segment.start)
+                    assertEquals(points[i + 1], segment.end)
+                    val dx = segment.end.easting - segment.start.easting
+                    val dy = segment.end.northing - segment.start.northing
+                    val length = kotlin.math.hypot(dx, dy)
+                    if (length == 0.0) continue
+                    fun check(point: WorldPoint): Double {
+                        val x = point.easting - segment.start.easting
+                        val y = point.northing - segment.start.northing
+                        val along = (x * dx + y * dy) / length
+                        val across = kotlin.math.abs(-x * dy + y * dx) / length
+                        assertTrue(along >= -.000001 && along <= length + .000001)
+                        assertTrue(across <= budget + .000001)
+                        return across
+                    }
+                    val firstOffset = check(segment.control1)
+                    val secondOffset = check(segment.control2)
+                    if (firstOffset > 1.0 || secondOffset > 1.0) curvedSegments++
+                    // Also inspect samples of the actual cubic, not only its controls.
+                    for (step in 0..20) {
+                        val x = step / 20.0
+                        val u = 1.0 - x
+                        fun blend(a: Double, b: Double, c: Double, d: Double) =
+                            u*u*u*a + 3*u*u*x*b + 3*u*x*x*c + x*x*x*d
+                        check(WorldPoint(blend(segment.start.easting, segment.control1.easting,
+                            segment.control2.easting, segment.end.easting),
+                            blend(segment.start.northing, segment.control1.northing,
+                                segment.control2.northing, segment.end.northing)))
+                    }
+                }
+            }
+        }
+        assertTrue("Actual curves are not just straight segments", curvedSegments > 0)
+        val point = WorldPoint(25000.0, 38000.0)
+        assertEquals(CartographicCubic(point, point, point, point),
+            cartographicRouteCurves(listOf(point, point), STREAM_ROUTE_DEVIATION_METERS).single())
+    }
+
     @Test fun expandedVegetationIsStableVariedAndClearOfCanonicalFeatures() {
         fun segmentDistance(plant: VegetationPlacement, a: WorldPoint, b: WorldPoint): Double {
             val dx = b.easting - a.easting
@@ -62,10 +117,10 @@ class SearchPrototypePlaytestTest {
                         landmark.point.northing - plant.northing) >= reach + 350.0)
                 }
                 for (line in streams) for ((a, b) in line.zipWithNext()) {
-                    assertTrue(segmentDistance(plant, a, b) >= reach + 170.0 - .000001)
+                    assertTrue(segmentDistance(plant, a, b) >= reach + STREAM_DECORATION_CLEARANCE_METERS - .000001)
                 }
                 for (line in terrain.trails) for ((a, b) in line.zipWithNext()) {
-                    assertTrue(segmentDistance(plant, a, b) >= reach + 85.0 - .000001)
+                    assertTrue(segmentDistance(plant, a, b) >= reach + TRAIL_DECORATION_CLEARANCE_METERS - .000001)
                 }
                 for (other in plants.drop(index + 1)) {
                     assertTrue(kotlin.math.hypot(plant.easting - other.easting,

@@ -84,8 +84,8 @@ internal fun searchVegetationPlacements(map: ExplorationMap): List<VegetationPla
             // Keep the existing conservative route/landmark envelopes.
             val reach = hypot(half, meters * maxOf(kind.anchorY, 1f - kind.anchorY))
             if (map.landmarks.any { hypot(it.point.easting - e, it.point.northing - n) < reach + 350.0 }) return@repeat
-            if (streams.any { line -> line.zipWithNext().any { (a,b) -> distanceToSegment(e,n,a,b) < reach + 170.0 } }) return@repeat
-            if (terrain.trails.any { line -> line.zipWithNext().any { (a,b) -> distanceToSegment(e,n,a,b) < reach + 85.0 } }) return@repeat
+            if (streams.any { line -> line.zipWithNext().any { (a,b) -> distanceToSegment(e,n,a,b) < reach + STREAM_DECORATION_CLEARANCE_METERS } }) return@repeat
+            if (terrain.trails.any { line -> line.zipWithNext().any { (a,b) -> distanceToSegment(e,n,a,b) < reach + TRAIL_DECORATION_CLEARANCE_METERS } }) return@repeat
             // Allow close vegetation groups but reject almost-coincident canopies.
             // This includes neighboring cells, not just the current candidate cell.
             if (result.any { hypot(it.easting - e, it.northing - n) < (it.meters + meters) * .38 + 30.0 }) return@repeat

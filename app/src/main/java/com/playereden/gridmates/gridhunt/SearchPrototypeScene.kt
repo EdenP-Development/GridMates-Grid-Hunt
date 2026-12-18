@@ -67,6 +67,13 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
     val terrain = SearchTerrainPrototype.forMap(map)
     val sprites = expandedWoodlandBitmaps(map.landmarks.map { it.id })
     val vegetation = vegetationBitmaps()
+    val waterCurves = remember(map) {
+        listOf(terrain.stream, SearchTerrainPrototype.westernStream)
+            .map { cartographicRouteCurves(it, STREAM_ROUTE_DEVIATION_METERS) }
+    }
+    val trailCurves = remember(map) {
+        terrain.trails.map { cartographicRouteCurves(it, TRAIL_ROUTE_DEVIATION_METERS) }
+    }
     val placements = remember(map) { searchVegetationPlacements(map) }
     return MapScene(
         map = map,
@@ -132,49 +139,35 @@ internal fun searchPrototypeScene(map: ExplorationMap): MapScene {
                 drawImage(bitmap, dstOffset = origin, dstSize = extent, alpha = .92f)
             }
             // Water and trails are below every canonical landmark and grid overlay.
-            fun route(points: List<WorldPoint>, color: Color, width: Float) {
-                val path = Path().apply {
-                    val first = p(points.first().easting, points.first().northing)
+            fun routePath(segments: List<CartographicCubic>): Path =
+                Path().apply {
+                    val first = p(segments.first().start.easting, segments.first().start.northing)
                     moveTo(first.x, first.y)
-                    // Round only a short portion of each corner. The canonical
-                    // segments remain authoritative for placement and puzzles.
-                    // Preserve endpoints and keep the deviation bounded to 35 m.
-                    val projected = points.map { p(it.easting, it.northing) }
-                    val cap = (camera.pixelsPerMeter * 35.0).toFloat()
-                    for (i in 1 until projected.lastIndex) {
-                        val prev = projected[i - 1]
-                        val corner = projected[i]
-                        val next = projected[i + 1]
-                        val incoming = prev - corner
-                        val outgoing = next - corner
-                        val a = incoming.getDistance()
-                        val b = outgoing.getDistance()
-                        if (a <= 0f || b <= 0f) {
-                            lineTo(corner.x, corner.y)
-                            continue
-                        }
-                        val trim = minOf(cap, a * .22f, b * .22f)
-                        val enter = corner + incoming * (trim / a)
-                        val exit = corner + outgoing * (trim / b)
-                        lineTo(enter.x, enter.y)
-                        quadraticBezierTo(corner.x, corner.y, exit.x, exit.y)
+                    for (segment in segments) {
+                        val c1 = p(segment.control1.easting, segment.control1.northing)
+                        val c2 = p(segment.control2.easting, segment.control2.northing)
+                        val end = p(segment.end.easting, segment.end.northing)
+                        cubicTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y)
                     }
-                    val last = projected.last()
-                    lineTo(last.x, last.y)
                 }
+            fun route(path: Path, color: Color, width: Float) {
                 drawPath(path, color, style = Stroke(width = width,
                     cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
-            for (stream in listOf(terrain.stream, SearchTerrainPrototype.westernStream)) {
-                route(stream, Color(0x4483A783), cellSize * .32f)
-                route(stream, Color(0xFF9BB5A2), cellSize * .22f)
-                route(stream, Color(0xFF79A7AE), cellSize * .15f)
-                route(stream, Color(0x669BC4C7), cellSize * .065f)
+            for (stream in waterCurves) {
+                val path = routePath(stream)
+                // A subdued wet bank, darker river edge and broad water surface
+                // read as one watercourse rather than three parallel stripes.
+                route(path, Color(0x337A9D78), cellSize * .30f)
+                route(path, Color(0xFF91AA93), cellSize * .22f)
+                route(path, Color(0xFF6F9D9F), cellSize * .17f)
+                route(path, Color(0xFF94B9B8), cellSize * .11f)
             }
-            for (trail in terrain.trails) {
-                route(trail, Color(0x338E7953), cellSize * .15f)
-                route(trail, Color(0xFFB69B70), cellSize * .105f)
-                route(trail, Color(0xFFDDC49B), cellSize * .065f)
+            for (trail in trailCurves) {
+                val path = routePath(trail)
+                route(path, Color(0x268D7855), cellSize * .15f)
+                route(path, Color(0xFFC3AB83), cellSize * .115f)
+                route(path, Color(0xFFDDC9A4), cellSize * .078f)
             }
             val radius = (cellSize * .32f).coerceIn(4f, 28f)
             for (landmark in map.landmarks) {
