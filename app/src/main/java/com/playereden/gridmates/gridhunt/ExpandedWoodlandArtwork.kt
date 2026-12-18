@@ -5,10 +5,14 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.imageResource
 
 /** Canonical landmark identity only; never depends on the active puzzle target.
- * GH-V68-N6: verified overhead storybook artwork. Previous gh_search resources
- * remain packaged as the recoverable baseline; coordinates and identities are unchanged.
+ * GH-V68-N9A: 20 storybook landmark images for expanded search maps only.
+ * Classic woodland artwork, coordinates, and identities remain unchanged.
  */
 internal val expandedWoodlandResources = mapOf(
+    "mushroom-nook" to R.drawable.gh_story_mushroom_nook,
+    "buttercup-glade" to R.drawable.gh_story_buttercup_glade,
+    "acorn-nook" to R.drawable.gh_story_acorn_nook,
+    "old-waystone" to R.drawable.gh_story_old_waystone,
     "forked-oak" to R.drawable.gh_story_forked_oak,
     "stone-arch" to R.drawable.gh_story_stone_arch,
     "wooden-bridge" to R.drawable.gh_story_wooden_bridge,

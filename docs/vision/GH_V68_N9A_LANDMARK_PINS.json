@@ -1,0 +1,81 @@
+{
+  "revision": 2,
+  "master_sha256": "e02e322425d1509691a42a755308dd0526d9224542fca4a5cfef57f73a6416e1",
+  "master_size": [
+    1254,
+    1254
+  ],
+  "recipe": "Split four equal quadrants, zero alpha below 4, crop to nonzero alpha bounds, fit within 432x432 preserving aspect ratio (no upscale), center on transparent 512x512 output, PNG optimize.",
+  "assets": [
+    {
+      "id": "mushroom-nook",
+      "resource": "gh_story_mushroom_nook.png",
+      "sha256": "33aac9ba3fd0152b4f0f273b6ff5710bd2f55ac7eea5958b43e204054a65d208",
+      "bytes": 237489,
+      "bounds": [
+        53,
+        44,
+        458,
+        468
+      ]
+    },
+    {
+      "id": "buttercup-glade",
+      "resource": "gh_story_buttercup_glade.png",
+      "sha256": "c3c419c703c47d391dc6e26e97f25b55ffe9e2794997a055817f1094699f3091",
+      "bytes": 230137,
+      "bounds": [
+        40,
+        66,
+        472,
+        445
+      ]
+    },
+    {
+      "id": "acorn-nook",
+      "resource": "gh_story_acorn_nook.png",
+      "sha256": "960cf356d36fd0212d94e821e5953a2838d8c53674db3ee791d6108c54f4c8b5",
+      "bytes": 255755,
+      "bounds": [
+        51,
+        54,
+        461,
+        458
+      ]
+    },
+    {
+      "id": "old-waystone",
+      "resource": "gh_story_old_waystone.png",
+      "sha256": "2de478fa491c35d60e524e22f7ccb8e72e063d21a8d466a93bdfc516afaef66b",
+      "bytes": 220888,
+      "bounds": [
+        59,
+        67,
+        453,
+        445
+      ]
+    }
+  ],
+  "archive_name": "GH-V68-N9A-storybook-overhead-landmarks-v2.zip",
+  "archive_sha256": "bc45164cb26239a21d9475719df2cd5647ef8607d14a411213b995a679a46ef5",
+  "archive_bytes": 1974568,
+  "provenance": "Original generated storybook art, revision 2 after owner perspective review; revision 1 preserved privately. Non-directional carved diamond on waystone. Runtime PNG exports committed directly; private master archive independently retrieved and byte-compared.",
+  "git_blobs": [
+    {
+      "path": "app/src/main/res/drawable-nodpi/gh_story_mushroom_nook.png",
+      "sha": "23e867b00e7b29652e1e5e01641a9678ea5fc9d2"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/gh_story_buttercup_glade.png",
+      "sha": "fca4a04791351764d6c11d2f5af2767d6f466788"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/gh_story_acorn_nook.png",
+      "sha": "4090f1cb348c63701b870168f0fcc54df321faf5"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/gh_story_old_waystone.png",
+      "sha": "1a0b70ee91da1a7cba814b192d218ac537a66dd2"
+    }
+  ]
+}

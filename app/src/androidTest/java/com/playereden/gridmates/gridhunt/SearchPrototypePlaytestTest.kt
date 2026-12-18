@@ -12,6 +12,21 @@ import org.junit.Test
 class SearchPrototypePlaytestTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun expandedWoodlandHasDistinctDecodableArtworkForEveryCanonicalLandmark() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val canonicalIds = SearchExpeditionPrototype.milestone.chapter.map.landmarks.map { it.id }.toSet()
+        assertEquals(20, canonicalIds.size)
+        assertEquals(canonicalIds, expandedWoodlandResources.keys)
+        assertEquals(20, expandedWoodlandResources.values.toSet().size)
+        for ((id, resource) in expandedWoodlandResources) {
+            val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeResource(context.resources, resource, options)
+            assertEquals("$id width", 512, options.outWidth)
+            assertEquals("$id height", 512, options.outHeight)
+        }
+        assertNull(expandedWoodlandResources["not-a-canonical-landmark"])
+    }
+
     @Test fun completeAllFourStagesAndResumePartialSearch() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val prefs = context.getSharedPreferences("gridhunt_search_prototype_r1", Context.MODE_PRIVATE)
