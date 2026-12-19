@@ -87,6 +87,24 @@ class GrandExpeditionPlaytestTest {
             }
             progress(0)
             capture("59_grand_survey_opening.png")
+            // N9D: actual Outer Woodland viewport, not the classic woodland
+            // zoom capture in VisualCaptureTest. Navigation must not earn clues.
+            compose.onNodeWithTag("mixedMapZoom").assertTextEquals("Overview")
+            compose.onNodeWithContentDescription("Zoom in").performClick()
+            compose.onNodeWithTag("mixedMapZoom").assertTextEquals("160%")
+            capture("64_grand_survey_zoom_bridge.png")
+            compose.onNodeWithContentDescription("Zoom in").performClick()
+            compose.onNodeWithTag("mixedMapZoom").assertTextEquals("256%")
+            capture("65_grand_survey_zoom_landmarks.png")
+            compose.onNodeWithContentDescription(
+                "Fictional training grid. Tap a square to select; drag and pinch to navigate.")
+                .performTouchInput { swipeRight() }
+            capture("66_grand_survey_zoom_west.png")
+            compose.onNodeWithTag("mixedCheck").assertIsNotEnabled()
+            progress(0)
+            compose.onNodeWithContentDescription("See all").performClick()
+            compose.onNodeWithTag("mixedMapZoom").assertTextEquals("Overview")
+            capture("67_grand_survey_return_overview.png")
             compose.onNodeWithTag("missionPilotBriefing").performClick()
             compose.onNodeWithText(plan.missions.first().briefing).assertExists()
             compose.onNodeWithText("Got it").performClick()
