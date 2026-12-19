@@ -61,4 +61,114 @@ class UnifiedAdventureNavigationTest {
             check(editor.commit())
         }
     }
+
+    @Test fun outerWoodlandCompletionOpensCoastWithoutLegacyWrites() {
+        val missions = UnifiedAdventureCandidate.missions
+        val outer = missions[17]
+        val coast = missions[18]
+        assertEquals("outer-woodland", outer.region)
+        assertEquals("whispering-coast", coast.region)
+        withCampaignFixture(17, outer.objectives.lastIndex) { context, _ ->
+            compose.onNodeWithTag("unifiedContinue").performScrollTo().performClick()
+            answerObjective(outer.objectives.last())
+            compose.onNodeWithTag("unifiedRecap").assertTextEquals("Expedition complete!")
+            compose.onNodeWithText("Next region: Whispering Coast").assertExists()
+            compose.onNodeWithText(coast.mission.title).assertExists()
+            assertEquals(18, UnifiedAdventureStore(context).read()?.completed?.size)
+            compose.onNodeWithTag("unifiedNextMission").performScrollTo().performClick()
+            compose.onNodeWithText(coast.mission.title).assertExists()
+            compose.onNodeWithTag("mixedProgress").assertTextContains("0 of", substring = true)
+            compose.onNodeWithTag("mixedHome").performClick()
+            compose.onNodeWithTag("unifiedProgress").assertTextEquals("18 of 24 missions complete")
+            assertEquals(0, UnifiedAdventureStore(context).read()?.step)
+        }
+    }
+
+    @Test fun completeFinalMissionAndReturnToFinishedJournal() {
+        val finalEntry = UnifiedAdventureCandidate.missions.last()
+        withCampaignFixture(23, 0) { context, visible ->
+            compose.onNodeWithTag("unifiedContinue").performScrollTo().performClick()
+            finalEntry.objectives.forEachIndexed { index, objective ->
+                answerObjective(objective)
+                val completed = index == finalEntry.objectives.lastIndex
+                compose.waitUntil(10000) {
+                    val progress = UnifiedAdventureStore(context).read()
+                    progress?.completed?.size == (if (completed) 24 else 23) &&
+                        progress?.step == (if (completed) 0 else index + 1)
+                }
+            }
+            compose.onNodeWithTag("unifiedRecap").assertTextEquals("Adventure complete!")
+            compose.onNodeWithTag("unifiedNextMission").assertDoesNotExist()
+            compose.onNodeWithText(finalEntry.mission.conclusion).assertExists()
+            compose.onNodeWithTag("unifiedRecapJournal").performScrollTo().performClick()
+            compose.onNodeWithTag("unifiedProgress").assertTextEquals("24 of 24 missions complete")
+            compose.onNodeWithTag("unifiedComplete").assertExists()
+            compose.onNodeWithTag("unifiedContinue").assertDoesNotExist()
+            compose.onNodeWithTag("unifiedBack").performClick()
+            compose.runOnIdle { visible.value = true }
+            compose.onNodeWithTag("unifiedComplete").assertExists()
+            assertEquals(UnifiedAdventureCandidate.missions.map { it.id },
+                UnifiedAdventureStore(context).read()?.completed)
+        }
+    }
+
+    private fun answerObjective(objective: ExpeditionObjective) {
+        when (objective.verb) {
+            ExpeditionVerb.FIND_SQUARE -> {
+                val minE = objective.map.cells.minOf { it.eastIndex }
+                val minN = objective.map.cells.minOf { it.northIndex }
+                val width = objective.map.cells.maxOf { it.eastIndex } - minE + 1
+                val height = objective.map.cells.maxOf { it.northIndex } - minN + 1
+                fun move(direction: String) =
+                    compose.onNodeWithContentDescription("Expedition move $direction").performClick()
+                repeat(width) { move("west") }
+                repeat(height) { move("south") }
+                repeat(objective.expectedCell.eastIndex - minE) { move("east") }
+                repeat(objective.expectedCell.northIndex - minN) { move("north") }
+                compose.onNodeWithTag("mixedSquarePick")
+                    .assertTextEquals("YOUR PICK  " + objective.expectedCell.reference)
+            }
+            ExpeditionVerb.READ_MARKER, ExpeditionVerb.LOCATE_LANDMARK ->
+                compose.onNodeWithTag("mixedCodeInput").performTextReplacement(objective.expectedCell.reference)
+            ExpeditionVerb.IDENTIFY_LANDMARK ->
+                compose.onNodeWithTag("mixedOption_" + objective.landmarkId).performScrollTo().performClick()
+        }
+        compose.onNodeWithTag("mixedCheck").assertIsEnabled().performClick()
+    }
+
+    private fun withCampaignFixture(completedCount: Int, step: Int,
+        test: (Context, androidx.compose.runtime.MutableState<Boolean>) -> Unit) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val prefs = context.getSharedPreferences(UnifiedAdventureStore.namespace, Context.MODE_PRIVATE)
+        val original = prefs.all.toMap()
+        val protected = GameResetStore.namespaces(GameResetScope.FULL)
+            .filterNot { it == UnifiedAdventureStore.namespace }
+            .map { context.getSharedPreferences(it, Context.MODE_PRIVATE) }
+        val before = protected.map { it.all.toMap() }
+        val visible = mutableStateOf(true)
+        try {
+            val completed = UnifiedAdventureCandidate.missions.take(completedCount).map { it.id }
+            check(prefs.edit().clear().putInt("schema", 1)
+                .putString("completed", completed.joinToString("|")).putInt("step", step).commit())
+            compose.setContent {
+                if (visible.value) UnifiedAdventureScreen({ visible.value = false }, false, {})
+            }
+            test(context, visible)
+            assertEquals(before, protected.map { it.all.toMap() })
+        } finally {
+            compose.runOnIdle { visible.value = false }
+            val editor = prefs.edit().clear()
+            original.forEach { (key, value) ->
+                when (value) {
+                    is Int -> editor.putInt(key, value)
+                    is String -> editor.putString(key, value)
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            check(editor.commit())
+        }
+    }
 }
