@@ -112,6 +112,37 @@ class UnifiedAdventureNavigationTest {
         }
     }
 
+
+    // GH-V69-B: reproduce the actual cross-mission context gap at the start of
+    // Beyond Familiar Paths. Its first clue refers to the already earned cairn.
+    @Test fun priorMissionDiscoveryRemainsAvailableInJournalAfterReentry() {
+        val missions = UnifiedAdventureCandidate.missions
+        val prior = missions[15]
+        val current = missions[16]
+        val cairn = prior.objectives.single { it.id == "cairn" }
+        assertEquals("wheel", current.objectives.first().id)
+        assertEquals(prior.source.map, current.source.map)
+        withCampaignFixture(16, 0) { context, visible ->
+            fun openAndCheckJournal() {
+                compose.onNodeWithTag("unifiedContinue").performScrollTo().performClick()
+                compose.onNodeWithTag("mixedJournal").performClick()
+                compose.onNodeWithTag("expeditionJournal").assertExists()
+                compose.onNodeWithText(cairn.title, substring = false).assertExists()
+                compose.onNodeWithText("Grid ${cairn.expectedCell.reference}", substring = false).assertExists()
+                // The forthcoming pond answer must never be an earned entry.
+                compose.onNodeWithTag("journalEntry_pond").assertDoesNotExist()
+                compose.onNodeWithTag("closeJournal").performClick()
+                compose.onNodeWithTag("mixedHome").performClick()
+            }
+            val before = UnifiedAdventureStore(context).read()
+            openAndCheckJournal()
+            compose.onNodeWithTag("unifiedBack").performClick()
+            compose.runOnIdle { visible.value = true }
+            openAndCheckJournal()
+            assertEquals(before, UnifiedAdventureStore(context).read())
+        }
+    }
+
     private fun answerObjective(objective: ExpeditionObjective) {
         when (objective.verb) {
             ExpeditionVerb.FIND_SQUARE -> {
