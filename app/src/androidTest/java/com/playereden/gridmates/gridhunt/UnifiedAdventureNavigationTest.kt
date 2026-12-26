@@ -129,6 +129,9 @@ class UnifiedAdventureNavigationTest {
                 compose.onNodeWithTag("expeditionJournal").assertExists()
                 compose.onNodeWithText(cairn.title, substring = false).assertExists()
                 compose.onNodeWithText("Grid ${cairn.expectedCell.reference}", substring = false).assertExists()
+                compose.onNodeWithTag("journalHistory_${prior.id}_${cairn.id}")
+                    .performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("journalEntry_wheel").assertDoesNotExist()
                 // The forthcoming pond answer must never be an earned entry.
                 compose.onNodeWithTag("journalEntry_pond").assertDoesNotExist()
                 compose.onNodeWithTag("closeJournal").performClick()
@@ -139,6 +142,49 @@ class UnifiedAdventureNavigationTest {
             compose.onNodeWithTag("unifiedBack").performClick()
             compose.runOnIdle { visible.value = true }
             openAndCheckJournal()
+            assertEquals(before, UnifiedAdventureStore(context).read())
+        }
+    }
+
+    @Test fun freshMissionJournalHasNoEarnedLocations() {
+        withCampaignFixture(0, 0) { context, _ ->
+            val before = UnifiedAdventureStore(context).read()
+            compose.onNodeWithTag("unifiedContinue").performScrollTo().performClick()
+            compose.onNodeWithTag("mixedJournal").performClick()
+            compose.onNodeWithTag("journalHistory").assertDoesNotExist()
+            val current = UnifiedAdventureCandidate.missions.first().objectives.first()
+            compose.onNodeWithTag("journalEntry_${current.id}").assertDoesNotExist()
+            compose.onNodeWithTag("journalGrid_${current.id}").assertDoesNotExist()
+            assertEquals(before, UnifiedAdventureStore(context).read())
+        }
+    }
+
+    @Test fun newMapJournalDoesNotIncludePreviousMaps() {
+        val previous = UnifiedAdventureCandidate.missions[17]
+        val current = UnifiedAdventureCandidate.missions[18]
+        assertNotEquals(previous.source.map, current.source.map)
+        withCampaignFixture(18, 0) { context, _ ->
+            val before = UnifiedAdventureStore(context).read()
+            compose.onNodeWithTag("unifiedContinue").performScrollTo().performClick()
+            compose.onNodeWithTag("mixedJournal").performClick()
+            compose.onNodeWithTag("journalHistory").assertDoesNotExist()
+            compose.onNodeWithTag("journalEntry_${current.objectives.first().id}").assertDoesNotExist()
+            assertEquals(before, UnifiedAdventureStore(context).read())
+        }
+    }
+
+    @Test fun currentEarnedGridIsRecordedButNextObjectiveIsNot() {
+        val current = UnifiedAdventureCandidate.missions[16]
+        val earned = current.objectives.first()
+        val future = current.objectives[1]
+        withCampaignFixture(16, 1) { context, _ ->
+            val before = UnifiedAdventureStore(context).read()
+            compose.onNodeWithTag("unifiedContinue").performScrollTo().performClick()
+            compose.onNodeWithTag("mixedJournal").performClick()
+            compose.onNodeWithTag("journalGrid_${earned.id}").performScrollTo()
+                .assertTextEquals("Grid ${earned.expectedCell.reference}")
+            compose.onNodeWithTag("journalEntry_${future.id}").assertDoesNotExist()
+            compose.onNodeWithTag("journalGrid_${future.id}").assertDoesNotExist()
             assertEquals(before, UnifiedAdventureStore(context).read())
         }
     }

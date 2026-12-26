@@ -211,15 +211,23 @@ internal fun UnifiedMissionPreview(entry: UnifiedAdventureCandidate.Entry, progr
     val run = remember(entry.id) { ExpeditionPlaythrough(entry.source.copy(
         name = entry.mission.title, story = entry.mission.briefing, objectives = entry.objectives),
         UnifiedAdventureStore.namespace) }
+    // Reconstruct history from the exact ordered, completed mission prefix.
+    // A map revision (or a different map) must not lend answers to this map.
+    val completed = UnifiedAdventureCandidate.missions.take(progress.completed.size)
+    val earlierMissions = if (completed.map { it.id } == progress.completed &&
+        UnifiedAdventureCandidate.missions.getOrNull(completed.size)?.id == entry.id) {
+        completed.filter { it.source.map == entry.source.map }
+    } else emptyList()
     MapExpeditionContent(run, 1, onExit, MapLook.FIELD_GUIDE, {}, hapticsEnabled, null, onCue,
-        unifiedProgress = progress, unifiedSubmit = onSubmit)
+        unifiedProgress = progress, unifiedSubmit = onSubmit, earlierMissions = earlierMissions)
 }
 
 @Composable
 private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: Int, onHome: () -> Unit,
     mapLook: MapLook, onLook: (MapLook) -> Unit, hapticsEnabled: Boolean, onNextChapter: (() -> Unit)?, onCue: (HuntCue) -> Unit = {},
     unifiedProgress: UnifiedAdventureStore.Progress? = null,
-    unifiedSubmit: ((UnifiedAdventureStore.Progress, String) -> UnifiedAdventureStore.Progress?)? = null) {
+    unifiedSubmit: ((UnifiedAdventureStore.Progress, String) -> UnifiedAdventureStore.Progress?)? = null,
+    earlierMissions: List<UnifiedAdventureCandidate.Entry> = emptyList()) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val map = mission.chapter.map
@@ -582,7 +590,8 @@ private fun MapExpeditionContent(mission: ExpeditionPlaythrough, chapterNumber: 
             confirmButton = { TextButton(onClick = { missionNotice = null }, modifier = Modifier.testTag("missionPilotContinue")) { Text("Continue") } })
     }
     if (showJournal) {
-        ExpeditionJournalDialog(mission, step, chapterNumber) { showJournal = false }
+        ExpeditionJournalDialog(mission, step, chapterNumber,
+            earlierMissions = earlierMissions, includeEarnedLocation = unified) { showJournal = false }
     }
     if (showGuide) {
         if (searchMap) AlertDialog(onDismissRequest = { showGuide = false },
@@ -897,6 +906,13 @@ private fun MixedExpeditionFinish(
 internal fun ExpeditionJournalDialog(
     mission: ExpeditionPlaythrough, step: Int, chapterNumber: Int,
     onDismiss: () -> Unit
+) = ExpeditionJournalDialog(mission, step, chapterNumber, emptyList(), false, onDismiss)
+
+@Composable
+private fun ExpeditionJournalDialog(
+    mission: ExpeditionPlaythrough, step: Int, chapterNumber: Int,
+    earlierMissions: List<UnifiedAdventureCandidate.Entry>, includeEarnedLocation: Boolean,
+    onDismiss: () -> Unit
 ) {
     val earned = mission.discoveries(step)
     val active = mission.objectiveAt(step)
@@ -972,6 +988,8 @@ internal fun ExpeditionJournalDialog(
                             Text(if (mission === GrandExpedition.run) "RECOVERED · Discovery ${index + 1}" else if (expanded && index >= 4) "${if (!woodland) { when (chapterNumber) { 3 -> "VERIFICATION"; 2 -> "ROUTE"; else -> "CHART" } } else when (chapterNumber) { 3 -> "NAVIGATION"; 2 -> "ROUTE"; else -> "SURVEY" }} · ENTRY ${index - 3}" else "RECOVERED · $unit ${index + 1}", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                             Text(objective.title, color = Ink,
                                 fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            if (includeEarnedLocation) JournalEarnedLocation(objective,
+                                Modifier.testTag("journalGrid_${objective.id}"))
                             Text(objective.discovery.ifBlank { "Discovery recorded." },
                                 color = Ink, fontSize = 13.sp, lineHeight = 18.sp)
                         }
@@ -991,6 +1009,28 @@ internal fun ExpeditionJournalDialog(
                     Text("Expedition complete. All discoveries recorded.", color = Forest,
                         fontWeight = FontWeight.Bold, modifier = Modifier.testTag("journalComplete"))
                 }
+                if (earlierMissions.isNotEmpty()) {
+                    Text("Earlier discoveries on this map", color = Forest,
+                        fontWeight = FontWeight.Bold, modifier = Modifier.testTag("journalHistory"))
+                    earlierMissions.asReversed().forEach { entry ->
+                        Text(entry.mission.title, color = Forest, fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp)
+                        entry.objectives.asReversed().forEach { objective ->
+                            Surface(color = Color(0xFFFFFBF2), shape = RoundedCornerShape(10.dp),
+                                border = JournalPanelBorder,
+                                modifier = Modifier.fillMaxWidth()
+                                    .testTag("journalHistory_${entry.id}_${objective.id}")) {
+                                Column(Modifier.padding(10.dp)) {
+                                    Text(objective.title, color = Ink,
+                                        fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    JournalEarnedLocation(objective)
+                                    Text(objective.discovery.ifBlank { "Discovery recorded." },
+                                        color = Ink, fontSize = 13.sp, lineHeight = 18.sp)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
@@ -999,4 +1039,17 @@ internal fun ExpeditionJournalDialog(
             }
         }
     )
+}
+
+
+/** Canonical location is rendered only for an already earned objective. */
+@Composable
+private fun JournalEarnedLocation(objective: ExpeditionObjective, gridModifier: Modifier = Modifier) {
+    val landmark = objective.landmarkId?.let { objective.map.landmark(it)?.name }
+    if (landmark != null && landmark != objective.title) {
+        Text(landmark, color = Forest, fontSize = 12.sp)
+    }
+    objective.markerId?.let { Text("Marker $it", color = Forest, fontSize = 12.sp) }
+    Text("Grid ${objective.expectedCell.reference}", color = Forest,
+        fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = gridModifier)
 }
